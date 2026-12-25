@@ -15,6 +15,7 @@
     "dist:linux": "vite build && electron-builder --linux AppImage"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^0.460.0",
     "minecraft-launcher-core": "^3.18.2",
     "react": "^18.3.1",
@@ -44,8 +45,18 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "artifactName": "AbyssLauncher-PC-${version}-${arch}.${ext}"
     },
@@ -55,7 +66,9 @@
       "createDesktopShortcut": true
     },
     "linux": {
-      "target": ["AppImage"],
+      "target": [
+        "AppImage"
+      ],
       "category": "Game",
       "artifactName": "AbyssLauncher-PC-${version}-${arch}.${ext}"
     }
