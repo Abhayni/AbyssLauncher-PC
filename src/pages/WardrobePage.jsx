@@ -11,6 +11,8 @@ export default function WardrobePage({
   onAddAccount,
   onSelectAccount,
   onDeleteAccount,
+  eco,
+  onOpenFriends,
 }) {
   const [newUsername, setNewUsername] = useState('')
 
@@ -190,6 +192,98 @@ export default function WardrobePage({
             })}
           </div>
         </div>
+
+        {/* Built-in Abyss Cosmetics Shop & Synced Inventory */}
+        {eco && (
+          <div className="glass-panel rounded-2xl p-4 border border-fuchsia-400/30 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-white">Abyss Cosmetics Shop & Synced Inventory</h3>
+                <p className="text-[11px] text-slate-400">
+                  {eco.user
+                    ? `Synced as ${eco.user.username} (${eco.user.abyssId}) • ✦ ${eco.user.coins ?? 0} ABYSS COINS`
+                    : 'Sign in on the Friends & Chat tab to sync cosmetics across PC & Android!'}
+                </p>
+              </div>
+              {eco.user && (
+                <button
+                  onClick={() => eco.refresh()}
+                  className="px-3 py-1 rounded-lg bg-white/10 text-[11px] font-bold text-cyan-200 hover:bg-white/15"
+                >
+                  Sync Now
+                </button>
+              )}
+            </div>
+
+            {eco.user ? (
+              <div className="grid grid-cols-2 gap-2.5">
+                {(eco.catalog || []).map((item) => {
+                  const owned = (eco.user.ownedCosmetics || []).includes(item.id)
+                  const equipped = eco.user.equipped?.[item.slot] === item.id
+                  const fav = (eco.user.favorites || []).includes(item.id)
+                  return (
+                    <div
+                      key={item.id}
+                      className="p-3 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-1.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[9px] font-black uppercase text-fuchsia-300">{item.rarity} • {item.category.replace('_', ' ')}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${item.inGameSupported ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-600/30 text-slate-300'}`}>
+                            {item.inGameSupported ? 'IN-GAME' : 'PREVIEW'}
+                          </span>
+                          <button
+                            onClick={() => eco.toggleFavorite(item.id)}
+                            className={`text-xs ${fav ? 'text-amber-300' : 'text-slate-500'}`}
+                          >
+                            {fav ? '★' : '☆'}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="h-1.5 rounded-full" style={{ background: `linear-gradient(90deg, ${(item.colors || ['#a855f7', '#00e5ff']).join(', ')})` }} />
+                      <p className="text-xs font-bold text-white">{item.name}</p>
+                      <div className="flex gap-1.5 mt-1">
+                        {owned ? (
+                          <button
+                            onClick={() => eco.equipCosmetic(item.slot, equipped ? null : item.id)}
+                            className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold ${equipped ? 'bg-white/10 text-slate-200' : 'cyan-play-btn'}`}
+                          >
+                            {equipped ? 'Unequip' : 'Equip'}
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => eco.buyCosmetic(item.id)}
+                              className="flex-1 py-1.5 rounded-lg bg-fuchsia-500/30 border border-fuchsia-400/50 text-[11px] font-bold text-white hover:bg-fuchsia-500/45"
+                            >
+                              Buy ✦ {item.priceCoins}
+                            </button>
+                            {eco.friends?.length > 0 && (
+                              <button
+                                onClick={() => eco.giftCosmetic(eco.friends[0].id, item.id)}
+                                title={`Gift to ${eco.friends[0].username}`}
+                                className="px-2.5 py-1.5 rounded-lg bg-cyan-400/20 text-cyan-200 text-[10px] font-bold"
+                              >
+                                Gift
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <button
+                onClick={() => onOpenFriends?.()}
+                className="cyan-play-btn px-4 py-2 rounded-xl text-xs font-extrabold"
+              >
+                Open Friends & Sign In
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

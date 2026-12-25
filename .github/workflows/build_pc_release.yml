@@ -55,12 +55,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.0-pc
-          name: "Abyss Launcher PC v1.3.0 (Crash Doctor, Auto-Tune GC, Dep Resolver & Tauri 2 Core)"
+          tag_name: v1.4.0-pc
+          name: "Abyss Launcher PC v1.4.0 (Built-In Friends, Real-Time Chat & Cosmetics Shop)"
           body: |
-            ## Abyss Launcher PC v1.3.0
+            ## Abyss Launcher PC v1.4.0
             Created by **Abhay (@Abhayni)** — Cosmic, high-FPS **Minecraft: Java Edition** launcher for PC!
-            Toolkit features adapted from [`millida/launcher`](https://github.com/millida/launcher) (GPL-3.0).
+
+            ### New in v1.4.0 — Everything Directly Inside Your Launcher!
+            - **Built-In `Friends & Chat` Tab in Left Sidebar**: Search by username or Abyss ID (`ABY-XXXX-XXXX`), friend requests, accept/reject/cancel/remove/block, online/in-game presence + privacy-gated server IP, real-time private chat with emojis & read receipts (`✓`/`✓✓`), and live unread badge!
+            - **Built-In `Cosmetics Shop & Inventory` Inside Wardrobe**: Animated capes, dragon/angel/demon wings, hats, masks, shoulder/floating pets, auras, particles, trails, emotes, name tags, **ABYSS COINS**, favorites & gifting — synced live with Android via [`AbyssBackend`](https://github.com/Abhayni/AbyssBackend)!
 
             ### New in v1.3.0
             - **Crash Doctor**: Scans `crash-reports/`, `logs/latest.log`, and `hs_err_pid*.log` with 1-click fixes (Wardrobe blur crash → `v1.2.1`, missing Fabric dependencies via Modrinth, OOM Auto-Tune, Mixin culprit disable, Java version guide).

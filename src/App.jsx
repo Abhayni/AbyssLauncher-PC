@@ -9,7 +9,9 @@ import HomePage from './pages/HomePage'
 import InstancesPage from './pages/InstancesPage'
 import ModsPage from './pages/ModsPage'
 import WardrobePage from './pages/WardrobePage'
+import FriendsPage from './pages/FriendsPage'
 import SettingsPage from './pages/SettingsPage'
+import { ecoApi, connectEcoSocket, getEcoToken, setEcoToken } from './lib/abyssEcosystem'
 import { WALLPAPER_PRESETS } from './data/presets'
 
 const FALLBACK_CONFIG = {
@@ -67,6 +69,133 @@ export default function App() {
   const [launchStatus, setLaunchStatus] = useState({ phase: 'idle', message: 'Ready', percent: 0 })
   const [fpsProgress, setFpsProgress] = useState(null)
   const logEndRef = useRef(null)
+
+  // Built-in Abyss Ecosystem live state (shared by Wardrobe & Friends pages)
+  const [ecoUser, setEcoUser] = useState(null)
+  const [ecoWs, setEcoWs] = useState(false)
+  const [ecoCatalog, setEcoCatalog] = useState([])
+  const [ecoFriends, setEcoFriends] = useState([])
+  const [ecoIncoming, setEcoIncoming] = useState([])
+  const [ecoOutgoing, setEcoOutgoing] = useState([])
+  const [ecoMsgs, setEcoMsgs] = useState({})
+  const [ecoNotifs, setEcoNotifs] = useState([])
+  const [ecoUnreadNotifs, setEcoUnreadNotifs] = useState(0)
+  const ecoSockRef = useRef(null)
+  const ecoUserIdRef = useRef(null)
+  useEffect(() => { ecoUserIdRef.current = ecoUser?.id || null }, [ecoUser?.id])
+
+  const ecoRefresh = async () => {
+    try {
+      const cat = await ecoApi.catalog()
+      setEcoCatalog(cat.items || [])
+    } catch {}
+    if (!getEcoToken()) return
+    try {
+      const [meRes, inv, fr, rq, nt] = await Promise.all([
+        ecoApi.me(),
+        ecoApi.inventory(),
+        ecoApi.friends(),
+        ecoApi.requests(),
+        ecoApi.notifications(),
+      ])
+      setEcoUser({ ...meRes.user, coins: inv.coins, ownedCosmetics: inv.ownedCosmetics, equipped: inv.equipped, favorites: inv.favorites, loadouts: inv.loadouts })
+      setEcoCatalog(inv.catalog || [])
+      setEcoFriends(fr.friends || [])
+      setEcoIncoming(rq.incoming || [])
+      setEcoOutgoing(rq.outgoing || [])
+      setEcoNotifs(nt.notifications || [])
+      setEcoUnreadNotifs(nt.unread || 0)
+    } catch {}
+  }
+
+  const ecoAttach = (tok) => {
+    ecoSockRef.current?.()
+    ecoSockRef.current = connectEcoSocket(
+      tok,
+      (env) => {
+        if (env.event === 'message:new' && env.data?.message) {
+          const m = env.data.message
+          const meId = ecoUserIdRef.current
+          const peerId = meId && m.fromId === meId ? m.toId : m.fromId
+          setEcoMsgs((prev) => {
+            const list = prev[peerId] || []
+            if (list.some((x) => x.id === m.id)) return prev
+            return { ...prev, [peerId]: [...list, m] }
+          })
+          ecoRefresh()
+        } else if (['friend:request', 'friend:accepted', 'friend:removed', 'presence:update', 'cosmetics:equipped', 'cosmetics:inventory', 'cosmetics:favorites', 'cosmetics:gifted', 'notification:new', 'message:read'].includes(env.event)) {
+          ecoRefresh()
+        }
+      },
+      (ok) => setEcoWs(ok)
+    )
+  }
+
+  useEffect(() => {
+    ecoRefresh()
+    const tok = getEcoToken()
+    if (tok) ecoAttach(tok)
+    return () => ecoSockRef.current?.()
+  }, [])
+
+  const eco = {
+    user: ecoUser,
+    wsConnected: ecoWs,
+    catalog: ecoCatalog,
+    friends: ecoFriends,
+    incoming: ecoIncoming,
+    outgoing: ecoOutgoing,
+    messagesByPeer: ecoMsgs,
+    notifications: ecoNotifs,
+    unreadNotifs: ecoUnreadNotifs,
+    refresh: ecoRefresh,
+    login: async (u, p) => {
+      const res = await ecoApi.login(u, p)
+      setEcoToken(res.token)
+      setEcoUser(res.user)
+      ecoAttach(res.token)
+      await ecoRefresh()
+    },
+    register: async (u, p) => {
+      const res = await ecoApi.register(u, p)
+      setEcoToken(res.token)
+      setEcoUser(res.user)
+      ecoAttach(res.token)
+      await ecoRefresh()
+    },
+    logout: async () => {
+      try { await ecoApi.logout() } catch {}
+      ecoSockRef.current?.()
+      setEcoToken(null)
+      setEcoUser(null)
+      setEcoWs(false)
+      setEcoFriends([])
+      setEcoIncoming([])
+      setEcoOutgoing([])
+      setEcoMsgs({})
+      setEcoNotifs([])
+      setEcoUnreadNotifs(0)
+    },
+    openChat: async (peerId) => {
+      const res = await ecoApi.messages(peerId)
+      setEcoMsgs((prev) => ({ ...prev, [peerId]: res.messages || [] }))
+      await ecoApi.markRead(peerId).catch(() => {})
+      await ecoRefresh()
+    },
+    sendMessage: async (peerId, body) => {
+      const res = await ecoApi.sendMessage(peerId, body)
+      setEcoMsgs((prev) => {
+        const list = prev[peerId] || []
+        if (list.some((x) => x.id === res.message.id)) return prev
+        return { ...prev, [peerId]: [...list, res.message] }
+      })
+    },
+    buyCosmetic: async (id) => { await ecoApi.buy(id); await ecoRefresh() },
+    equipCosmetic: async (slot, id) => { await ecoApi.equip(slot, id); await ecoRefresh() },
+    toggleFavorite: async (id) => { await ecoApi.favorite(id); await ecoRefresh() },
+    giftCosmetic: async (uid, id) => { await ecoApi.gift(uid, id); await ecoRefresh() },
+  }
+  const socialBadge = ecoIncoming.length + ecoFriends.reduce((s, f) => s + (f.unreadCount || 0), 0)
 
   useEffect(() => {
     const api = window.abyssAPI
@@ -175,7 +304,8 @@ export default function App() {
     activePage === 'home' ? getGreeting() :
     activePage === 'instances' ? 'Instances' :
     activePage === 'mods' ? 'Mods & Abyss Pack' :
-    activePage === 'wardrobe' ? 'Wardrobe & Accounts' :
+    activePage === 'wardrobe' ? 'Cosmetics & Wardrobe' :
+    activePage === 'friends' ? 'Friends & Chat' :
     'Settings'
 
   return (
@@ -200,6 +330,7 @@ export default function App() {
         activePage={activePage}
         onNavigate={setActivePage}
         onOpenFiles={() => window.abyssAPI?.openFolder?.('')}
+        socialBadge={socialBadge}
       />
 
       {/* Main Content Column */}
@@ -258,7 +389,13 @@ export default function App() {
             onAddAccount={handleAddAccount}
             onSelectAccount={(id) => persist({ ...config, activeAccountId: id })}
             onDeleteAccount={handleDeleteAccount}
+            eco={eco}
+            onOpenFriends={() => setActivePage('friends')}
           />
+        )}
+
+        {activePage === 'friends' && (
+          <FriendsPage eco={eco} />
         )}
 
         {activePage === 'settings' && (
