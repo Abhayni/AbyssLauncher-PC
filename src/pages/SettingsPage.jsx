@@ -74,22 +74,66 @@ export default function SettingsPage({ settings, systemInfo, onUpdateSettings })
       {/* Java & System */}
       <div className="glass-panel rounded-2xl p-5 space-y-3">
         <h2 className="text-base font-bold text-white">Java Runtime & System</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input
             type="text"
             value={settings.javaPath}
             onChange={(e) => onUpdateSettings({ javaPath: e.target.value })}
             placeholder="java"
-            className="flex-1 px-3 py-2 rounded-xl bg-slate-950/70 border border-white/15 text-xs font-mono text-cyan-200"
+            className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-950/70 border border-white/15 text-xs font-mono text-cyan-200"
           />
           <button onClick={checkJava} className="cyan-play-btn px-4 py-2 rounded-xl text-xs font-extrabold">
-            Verify Java
+            Verify
+          </button>
+          <button
+            onClick={async () => {
+              const res = await window.abyssAPI?.autoFindJava?.('1.21.4')
+              if (res?.ok) {
+                onUpdateSettings({ javaPath: res.path })
+                setJavaStatus({ found: true, version: `Found Java ${res.major}: ${res.path}` })
+              } else {
+                setJavaStatus({ found: false, error: res?.error || 'Java 21 not found' })
+              }
+            }}
+            className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-cyan-200"
+          >
+            Auto-Find
+          </button>
+          <button
+            onClick={async () => {
+              setJavaStatus({ found: true, version: 'Downloading Adoptium Java 21...' })
+              const res = await window.abyssAPI?.installJava?.(21)
+              if (res?.ok) {
+                onUpdateSettings({ javaPath: res.path })
+                setJavaStatus({ found: true, version: `Installed Java ${res.major}: ${res.path}` })
+              } else {
+                setJavaStatus({ found: false, error: res?.error || 'Install failed' })
+              }
+            }}
+            className="px-3 py-2 rounded-xl bg-fuchsia-500/25 hover:bg-fuchsia-500/40 border border-fuchsia-400/40 text-xs font-bold text-white"
+          >
+            Install Java 21
+          </button>
+          <button
+            onClick={async () => {
+              setJavaStatus({ found: true, version: 'Downloading Adoptium Java 17...' })
+              const res = await window.abyssAPI?.installJava?.(17)
+              if (res?.ok) {
+                onUpdateSettings({ javaPath: res.path })
+                setJavaStatus({ found: true, version: `Installed Java ${res.major}: ${res.path}` })
+              } else {
+                setJavaStatus({ found: false, error: res?.error || 'Install failed' })
+              }
+            }}
+            className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200"
+          >
+            Install Java 17
           </button>
         </div>
         {javaStatus && (
           <div className={`text-xs flex items-center gap-2 ${javaStatus.found ? 'text-emerald-300' : 'text-rose-300'}`}>
-            {javaStatus.found ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-            <span>{javaStatus.found ? javaStatus.version : `Java not found (${javaStatus.error})`}</span>
+            {javaStatus.found ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+            <span className="break-all">{javaStatus.found ? javaStatus.version : `Java not found (${javaStatus.error})`}</span>
           </div>
         )}
         {systemInfo && (
@@ -104,9 +148,9 @@ export default function SettingsPage({ settings, systemInfo, onUpdateSettings })
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-base font-extrabold text-white">Abyss Launcher PC</h2>
-            <p className="text-xs text-cyan-300 font-semibold mt-0.5">Created by Abhay (@Abhayni) • v1.0.0</p>
+            <p className="text-xs text-cyan-300 font-semibold mt-0.5">Created by Abhay (@Abhayni) • v1.5.0</p>
             <p className="text-[11px] text-slate-400 mt-2 max-w-xl">
-              Acknowledgements: Abhay (@Abhayni) — Design, Cosmic UI, Capes & FPS Mod Flow. Powered by open-source technologies: Electron, React, skinview3d, minecraft-launcher-core, FabricMC Meta & Modrinth API. Companion Android edition powered by ZalithLauncher 2 (MovTery, GPL-3.0).
+              Acknowledgements: Abhay (@Abhayni) — Design, Cosmic UI, Capes & FPS Mod Flow. Powered by open-source technologies: Electron, React, skinview3d, minecraft-launcher-core, FabricMC Meta, Modrinth API & Supabase. Companion ideas adapted from millida/launcher (GPL-3.0).
             </p>
           </div>
           <button

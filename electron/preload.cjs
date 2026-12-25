@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('abyssAPI', {
   saveConfig: (cfg) => ipcRenderer.invoke('config:save', cfg),
   offlineUuid: (name) => ipcRenderer.invoke('account:offlineUuid', name),
   checkJava: (javaPath) => ipcRenderer.invoke('java:check', javaPath),
+  autoFindJava: (mcVersion) => ipcRenderer.invoke('java:autoFind', mcVersion),
+  installJava: (major) => ipcRenderer.invoke('java:install', major),
   openFolder: (subpath) => ipcRenderer.invoke('folder:open', subpath),
   openExternal: (url) => ipcRenderer.invoke('external:open', url),
   pickImage: () => ipcRenderer.invoke('dialog:pickImage'),
@@ -33,6 +35,7 @@ contextBridge.exposeInMainWorld('abyssAPI', {
   applyCrashFix: (params) => ipcRenderer.invoke('abyss:applyCrashFix', params),
   searchCurseForge: (params) => ipcRenderer.invoke('curseforge:search', params),
   launchGame: (params) => ipcRenderer.invoke('game:launch', params),
+  stopGame: () => ipcRenderer.invoke('game:stop'),
 
   onLaunchLog: (cb) => {
     const fn = (_e, data) => cb(data)

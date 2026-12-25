@@ -283,12 +283,22 @@ export default function App() {
       return
     }
     setLogs((prev) => [...prev, `[Abyss] Launching ${inst.name} as ${activeAccount?.username || 'Player'}...`])
-    const res = await window.abyssAPI.launchGame({
-      instance: inst,
-      account: activeAccount,
-      settings: config.settings,
-    })
-    if (!res?.ok) {
+    try {
+      const res = await window.abyssAPI.launchGame({
+        instance: inst,
+        account: activeAccount,
+        settings: config.settings,
+      })
+      if (!res?.ok) {
+        if (res?.error) {
+          setLaunchStatus({ phase: 'error', message: res.error, percent: 0 })
+        }
+        setConsoleOpen(true)
+      }
+    } catch (err) {
+      const msg = err?.message || String(err)
+      setLaunchStatus({ phase: 'error', message: msg, percent: 0 })
+      setLogs((prev) => [...prev, `[ERROR] ${msg}`])
       setConsoleOpen(true)
     }
   }
@@ -352,7 +362,12 @@ export default function App() {
             onOpenInstanceSwitcher={() => setShowInstanceSwitcher(true)}
             onOpenInstanceSettings={(id) => { setSelectedEditId(id); setActivePage('instances') }}
             onPlay={() => handleLaunch(activeInstance)}
+            onStop={() => window.abyssAPI?.stopGame?.()}
             onOpenWardrobe={() => setActivePage('wardrobe')}
+            onOpenMods={() => setActivePage('mods')}
+            onOpenFriends={() => setActivePage('friends')}
+            onOpenConsole={() => setConsoleOpen(true)}
+            onOpenSettings={() => setActivePage('settings')}
           />
         )}
 

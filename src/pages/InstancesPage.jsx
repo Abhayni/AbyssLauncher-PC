@@ -114,7 +114,7 @@ export default function InstancesPage({
                       <span className="text-sm font-bold text-white truncate">{inst.name}</span>
                       {isActive && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-400/25 text-cyan-200">ACTIVE</span>}
                     </div>
-                    <p className="text-[11px] text-slate-400">{inst.mcVersion} • {inst.loader} • {inst.fpsProfile.replace('_', ' ')}</p>
+                    <p className="text-[11px] text-slate-400">{inst.mcVersion} • {inst.loader} • {(inst.fpsProfile || 'BALANCED').replace(/_/g, ' ')}</p>
                   </div>
                 </div>
               </div>

@@ -55,22 +55,23 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0-pc
-          name: "Abyss Launcher PC v1.4.0 (Built-In Friends, Real-Time Chat & Cosmetics Shop)"
+          tag_name: v1.5.0-pc
+          name: "Abyss Launcher PC v1.5.0 (Fabric & Java Launch Fixes, Auto-Java & Polished Home UI)"
           body: |
-            ## Abyss Launcher PC v1.4.0
+            ## Abyss Launcher PC v1.5.0
             Created by **Abhay (@Abhayni)** — Cosmic, high-FPS **Minecraft: Java Edition** launcher for PC!
 
-            ### New in v1.4.0 — Everything Directly Inside Your Launcher!
-            - **Built-In `Friends & Chat` Tab in Left Sidebar**: Search by username or Abyss ID (`ABY-XXXX-XXXX`), friend requests, accept/reject/cancel/remove/block, online/in-game presence + privacy-gated server IP, real-time private chat with emojis & read receipts (`✓`/`✓✓`), and live unread badge!
-            - **Built-In `Cosmetics Shop & Inventory` Inside Wardrobe**: Animated capes, dragon/angel/demon wings, hats, masks, shoulder/floating pets, auras, particles, trails, emotes, name tags, **ABYSS COINS**, favorites & gifting — synced live with Android via [`AbyssBackend`](https://github.com/Abhayni/AbyssBackend)!
+            ### New in v1.5.0 — Critical Launch & UI Fixes!
+            - **Fixed Fabric Launch Crash (`custom.jar`)**: Automatically downloads vanilla `<mc>.json` + `<mc>.jar` from Mojang and copies it to `versions/<fabric-id>/<fabric-id>.jar` with explicit `overrides.minecraftJar` so `minecraft-launcher-core` never fails to launch Fabric.
+            - **Smart Java Auto-Detect & 1-Click Adoptium Installer**: Safe `-version` prober (`probeJava`) replaces the fragile `mclc` regex crash, scans managed runtimes / `JAVA_HOME` / Windows/macOS/Linux JDK folders, and adds **Auto-Find**, **Install Java 21**, and **Install Java 17** buttons in Settings.
+            - **Shared Cache & Fast Parallel Downloads**: Shared assets/libraries/versions cache (`~/.abysslauncher/shared`) with `maxSockets: 16` so downloads are dramatically faster.
+            - **JVM Argument Sanitizer**: Strips malformed `--Xms`/`--Xmx` typos and duplicate heap flags while keeping low-pause G1GC defaults active.
+            - **Polished Home UI & Persistent Error Banner**: `millida`-inspired glass hero card, quick nav chips (`Mods`, `Cosmetics`, `Friends`), live progress banner, persistent launch error banner (`Open Console` + `Fix Java / Settings`), and a **`STOP` button** while the game is running.
+            - **Safe Null Guards**: Fixed `fpsProfile.replace(...)` crash risks and updated stale `PC v1.0` badges to `v1.5`.
 
-            ### New in v1.3.0
-            - **Crash Doctor**: Scans `crash-reports/`, `logs/latest.log`, and `hs_err_pid*.log` with 1-click fixes (Wardrobe blur crash → `v1.2.1`, missing Fabric dependencies via Modrinth, OOM Auto-Tune, Mixin culprit disable, Java version guide).
-            - **Auto-Tune RAM & Low-Pause G1GC**: Detects heavy mods (`Distant Horizons`, `Create`, `GregTech`, `Iris`, `Terralith`, etc.) + shaders + system RAM using safe ceiling & `ReservedCodeCacheSize=400M` (≥4 GB).
-            - **SHA-1 Batch Mod Updates + MurmurHash2 Fingerprinting**: Scans installed JARs, computes CurseForge-compatible MurmurHash2 fingerprints + SHA-1 hashes, and checks/updates Modrinth mods in 1 click.
-            - **Auto Dependency Resolver + CurseForge Catalog**: Recursively resolves `required` Modrinth dependencies; optional `CURSEFORGE_API_KEY` unlocks CurseForge search.
-            - **Tauri 2 + Rust Core Scaffold (`src-tauri/`)**: Pure Rust core (`abyss_core.rs`) + manual GitHub Actions workflow (`build_tauri_pc.yml`) for future ~10–15 MB native builds.
+            ### Previous Highlights (v1.4.0 & v1.3.0)
+            - Built-in **Friends & Chat** tab and **Cosmetics Shop & Inventory** synced live via [`AbyssBackend`](https://github.com/Abhayni/AbyssBackend) (plus Supabase client support ready).
+            - **Crash Doctor**, **Auto-Tune RAM & G1GC**, **SHA-1 + MurmurHash2 Mod Updater**, **Auto Dependency Resolver**, and `src-tauri/` Rust core scaffold.
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage

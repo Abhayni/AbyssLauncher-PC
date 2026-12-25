@@ -7,12 +7,15 @@ const crypto = require('crypto')
 const { execFile } = require('child_process')
 const { Client, Authenticator } = require('minecraft-launcher-core')
 const abyssToolkit = require('./abyss-toolkit.cjs')
+const javaManager = require('./java-manager.cjs')
 
 const DATA_ROOT = path.join(os.homedir(), '.abysslauncher')
 const INSTANCES_DIR = path.join(DATA_ROOT, 'instances')
+const SHARED_ROOT = path.join(DATA_ROOT, 'shared')
+const RUNTIMES_ROOT = path.join(DATA_ROOT, 'runtimes')
 const SKINS_DIR = path.join(DATA_ROOT, 'skins')
 const CONFIG_FILE = path.join(DATA_ROOT, 'config.json')
-const USER_AGENT = 'AbyssLauncherPC/1.3.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
+const USER_AGENT = 'AbyssLauncherPC/1.5.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
 
 const CORE_FPS_SLUGS = [
   ['fabric-api', 'Fabric API'],
@@ -244,15 +247,10 @@ ipcMain.handle('config:save', (_e, cfg) => {
 ipcMain.handle('account:offlineUuid', (_e, name) => offlineUuid(name))
 
 // Detect Java version
-ipcMain.handle('java:check', (_e, javaPath = 'java') => {
-  return new Promise((resolve) => {
-    execFile(javaPath, ['-version'], (err, stdout, stderr) => {
-      if (err) return resolve({ found: false, version: null, error: err.message })
-      const out = `${stdout}\n${stderr}`.trim()
-      const line = out.split('\n')[0] || 'Java detected'
-      resolve({ found: true, version: line })
-    })
-  })
+ipcMain.handle('java:check', async (_e, javaPath = 'java') => {
+  const probe = await javaManager.probeJava(javaPath)
+  if (!probe.ok) return { found: false, version: null, major: null, error: probe.error || 'Java not found' }
+  return { found: true, version: probe.version || `Java ${probe.major}`, major: probe.major, path: probe.path }
 })
 
 // Folders & File Picker
@@ -582,32 +580,93 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
   }
 }
 
-// Launch Minecraft Java with optional Fabric profile installation
+// Auto-find compatible Java for any MC version
+ipcMain.handle('java:autoFind', async (_e, mcVersion = '1.21.4') => {
+  const needed = javaManager.javaMajorForMc(mcVersion)
+  const cfg = loadConfig()
+  const info = await javaManager.autoFindJava(needed, cfg.settings?.javaPath, RUNTIMES_ROOT)
+  return { ...info, requiredMajor: needed }
+})
+
+// One-click Adoptium Temurin JDK installer
+ipcMain.handle('java:install', async (_e, major = 21) => {
+  try {
+    const info = await javaManager.installAdoptiumJava(Number(major), RUNTIMES_ROOT, (msg, pct) => {
+      sendEvent('launch:log', `[Java] ${msg}`)
+      sendEvent('launch:status', { phase: 'preparing', message: msg, percent: pct })
+    })
+    sendEvent('launch:status', { phase: 'idle', message: `Java ${major} installed!`, percent: 0 })
+    const cfg = loadConfig()
+    cfg.settings = { ...(cfg.settings || {}), javaPath: info.path }
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2))
+    return { ok: true, ...info }
+  } catch (err) {
+    sendEvent('launch:log', `[ERROR] Java ${major} install failed: ${err.message}`)
+    sendEvent('launch:status', { phase: 'error', message: err.message, percent: 0 })
+    return { ok: false, error: err.message }
+  }
+})
+
+ipcMain.handle('game:stop', async () => {
+  if (activeLauncherProcess) {
+    try { activeLauncherProcess.kill() } catch {}
+    activeLauncherProcess = null
+    sendEvent('launch:status', { phase: 'idle', message: 'Game stopped', percent: 0 })
+    sendEvent('launch:log', '[Abyss] Stopped running Minecraft process.')
+    return { ok: true }
+  }
+  return { ok: false }
+})
+
+// Launch Minecraft Java (Vanilla & Fabric) with real Java auto-detection, JAR verification & shared cache
 ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
   try {
+    if (!instance || !instance.mcVersion) {
+      throw new Error('No Minecraft instance selected')
+    }
     const instRoot = path.join(INSTANCES_DIR, instance.id)
     fs.mkdirSync(instRoot, { recursive: true })
+    fs.mkdirSync(SHARED_ROOT, { recursive: true })
+    const versionsRoot = path.join(SHARED_ROOT, 'versions')
+    fs.mkdirSync(versionsRoot, { recursive: true })
 
-    sendEvent('launch:log', `[Abyss] Preparing ${instance.name} (${instance.mcVersion} ${instance.loader})...`)
-    sendEvent('launch:status', { phase: 'preparing', message: 'Preparing launch environment...', percent: 5 })
+    sendEvent('launch:log', `[Abyss] Preparing ${instance.name} (MC ${instance.mcVersion} • ${instance.loader})...`)
+    sendEvent('launch:status', { phase: 'preparing', message: 'Checking Java runtime...', percent: 5 })
 
-    // Sync Skin & Abyss Cape + auto-install Abyss Wardrobe mod JAR
-    await syncWardrobeAndMod(instance, settings || {})
+    // 1. Auto-detect compatible Java major (8 / 17 / 21 / 25)
+    const requiredMajor = javaManager.javaMajorForMc(instance.mcVersion)
+    const javaInfo = await javaManager.autoFindJava(requiredMajor, settings?.javaPath, RUNTIMES_ROOT)
+    if (!javaInfo.ok) {
+      throw new Error(
+        `Java ${requiredMajor} not found for MC ${instance.mcVersion}. Open Settings → Click "Install Java ${requiredMajor}"!`
+      )
+    }
+    if (requiredMajor >= 17 && javaInfo.major > 0 && javaInfo.major < requiredMajor) {
+      throw new Error(
+        `MC ${instance.mcVersion} needs Java ${requiredMajor}+ (found Java ${javaInfo.major}). Open Settings → "Install Java ${requiredMajor}"!`
+      )
+    }
+    sendEvent('launch:log', `[Abyss] Using Java ${javaInfo.major}: ${javaInfo.path} (${javaInfo.version})`)
 
+    // 2. Sync active Skin & Abyss Cape PNGs cleanly
+    await syncWardrobeAndMod(instance, settings || {}, false)
+
+    // 3. Resolve Fabric profile JSON (if Fabric)
     let versionObj = { number: instance.mcVersion, type: 'release' }
-
+    let customId = null
     if (instance.loader === 'fabric') {
-      sendEvent('launch:status', { phase: 'fabric', message: `Resolving Fabric loader for ${instance.mcVersion}...`, percent: 12 })
+      sendEvent('launch:status', { phase: 'fabric', message: `Resolving Fabric loader for ${instance.mcVersion}...`, percent: 10 })
       let loaderVer = instance.loaderVersion
       if (!loaderVer || loaderVer === 'latest') {
         const loaders = await fetchJson(
           `https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(instance.mcVersion)}`
         )
-        if (!loaders.length) throw new Error(`No Fabric loader available for ${instance.mcVersion}`)
-        loaderVer = loaders[0].loader.version
+        if (!loaders || !loaders.length) throw new Error(`No Fabric loader available for MC ${instance.mcVersion}`)
+        const stable = loaders.find((l) => l.loader?.stable) || loaders[0]
+        loaderVer = stable.loader.version
       }
-      const customId = `fabric-loader-${loaderVer}-${instance.mcVersion}`
-      const versionJsonDir = path.join(instRoot, 'versions', customId)
+      customId = `fabric-loader-${loaderVer}-${instance.mcVersion}`
+      const versionJsonDir = path.join(versionsRoot, customId)
       const versionJsonPath = path.join(versionJsonDir, `${customId}.json`)
       if (!fs.existsSync(versionJsonPath)) {
         fs.mkdirSync(versionJsonDir, { recursive: true })
@@ -620,36 +679,51 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
       versionObj = { number: instance.mcVersion, type: 'release', custom: customId }
     }
 
-    const auth = Authenticator.getAuth(account.username || 'Player')
-    const launcher = new Client()
-    const customArgs = (instance.jvmArgs || '')
-      .split(/\s+/)
-      .filter(Boolean)
+    // 4. CRITICAL FIX: Ensure Mojang vanilla JSON + client JAR exist (AND copied to Fabric customId.jar!)
+    const mcJarPath = await javaManager.ensureVanillaFiles(
+      instance.mcVersion,
+      versionsRoot,
+      customId,
+      (msg, pct) => {
+        sendEvent('launch:log', `[Abyss] ${msg}`)
+        sendEvent('launch:status', { phase: 'downloading', message: msg, percent: pct })
+      }
+    )
 
+    // 5. Sanitize JVM arguments so duplicate/typo -Xmx/-Xms never collide with memory.max
+    const customArgs = javaManager.sanitizeJvmArgs(instance.jvmArgs)
+    const maxRamMb = Math.max(1536, Math.min(12288, Number(instance.ramMb) || 3584))
+    const minRamMb = Math.min(1024, maxRamMb)
+
+    const auth = Authenticator.getAuth(account?.username || 'Player')
+    const launcher = new Client()
     const opts = {
       authorization: auth,
-      root: instRoot,
+      root: SHARED_ROOT,
       version: versionObj,
-      javaPath: settings.javaPath || 'java',
+      javaPath: javaInfo.path,
       memory: {
-        max: `${instance.ramMb || 4096}M`,
-        min: '1024M',
+        max: `${maxRamMb}M`,
+        min: `${minRamMb}M`,
       },
       window: {
-        width: instance.width || 1280,
-        height: instance.height || 720,
+        width: Number(instance.width) || 1280,
+        height: Number(instance.height) || 720,
         fullscreen: Boolean(instance.fullscreen),
       },
       customArgs,
       overrides: {
         detached: false,
+        gameDirectory: instRoot,
+        minecraftJar: mcJarPath,
+        maxSockets: 16,
       },
     }
 
     launcher.on('debug', (e) => sendEvent('launch:log', `[DEBUG] ${e}`))
-    launcher.on('data', (e) => sendEvent('launch:log', e.toString().trim()))
+    launcher.on('data', (e) => sendEvent('launch:log', String(e).trim()))
     launcher.on('progress', (p) => {
-      const pct = p.total > 0 ? Math.min(99, Math.round((p.task / p.total) * 100)) : 50
+      const pct = p.total > 0 ? Math.min(98, Math.round((p.task / p.total) * 100)) : 50
       sendEvent('launch:status', {
         phase: 'downloading',
         message: `Downloading ${p.type || 'assets'} (${p.task}/${p.total})`,
@@ -658,14 +732,26 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
     })
     launcher.on('close', (code) => {
       activeLauncherProcess = null
-      sendEvent('launch:status', { phase: 'idle', message: `Game exited (code ${code})`, percent: 0 })
+      if (code && code !== 0) {
+        sendEvent('launch:status', { phase: 'error', message: `Minecraft exited with error code ${code}. Open Console or Crash Doctor.`, percent: 0 })
+      } else {
+        sendEvent('launch:status', { phase: 'idle', message: 'Ready', percent: 0 })
+      }
       sendEvent('launch:log', `[Abyss] Minecraft exited with code ${code}`)
     })
 
-    sendEvent('launch:status', { phase: 'starting', message: 'Launching Minecraft Java...', percent: 95 })
-    activeLauncherProcess = await launcher.launch(opts)
+    sendEvent('launch:status', { phase: 'starting', message: `Launching MC ${instance.mcVersion}...`, percent: 94 })
+    const proc = await launcher.launch(opts)
+    if (!proc) {
+      throw new Error('Minecraft process did not start — check Java & Live Console logs.')
+    }
+    proc.on?.('error', (err) => {
+      sendEvent('launch:log', `[ERROR] Process spawn error: ${err.message}`)
+      sendEvent('launch:status', { phase: 'error', message: `Failed to start Java: ${err.message}`, percent: 0 })
+    })
+    activeLauncherProcess = proc
     sendEvent('launch:status', { phase: 'running', message: `Running ${instance.name}`, percent: 100 })
-    return { ok: true }
+    return { ok: true, javaPath: javaInfo.path, javaMajor: javaInfo.major }
   } catch (err) {
     sendEvent('launch:log', `[ERROR] ${err.message}`)
     sendEvent('launch:status', { phase: 'error', message: err.message, percent: 0 })
