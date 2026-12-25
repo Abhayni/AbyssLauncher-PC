@@ -230,7 +230,16 @@ ipcMain.handle('system:info', () => ({
 }))
 
 ipcMain.handle('config:load', () => loadConfig())
-ipcMain.handle('config:save', (_e, cfg) => saveConfig(cfg))
+ipcMain.handle('config:save', (_e, cfg) => {
+  const saved = saveConfig(cfg)
+  // Best-effort live sync to all instances when skin/cape changes in launcher
+  if (Array.isArray(saved.instances)) {
+    for (const inst of saved.instances) {
+      syncWardrobeAndMod(inst, saved.settings || {}).catch(() => {})
+    }
+  }
+  return saved
+})
 ipcMain.handle('account:offlineUuid', (_e, name) => offlineUuid(name))
 
 // Detect Java version
@@ -382,8 +391,108 @@ ipcMain.handle('abyss:installFpsMods', async (_e, { instanceId, mcVersion }) => 
     }
   }
 
+  // Also auto-install bundled Abyss Wardrobe mod & sync active Skin/Cape
+  await syncWardrobeAndMod({ id: instanceId, mcVersion, loader: 'fabric' }, loadConfig().settings || {})
+  installed.push('Abyss Wardrobe')
+
   return { installed, skipped }
 })
+
+const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.0.0'
+const SUPPORTED_WARDROBE_MC = new Set(['1.21.4', '1.21.1'])
+
+function writeDataUrlToFile(dataUrl, dest) {
+  if (!dataUrl || typeof dataUrl !== 'string') return false
+  const idx = dataUrl.indexOf(',')
+  if (idx === -1) return false
+  const buf = Buffer.from(dataUrl.slice(idx + 1), 'base64')
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.writeFileSync(dest, buf)
+  return true
+}
+
+function getCapeSourcePath(capePreset) {
+  if (!capePreset || capePreset === 'none' || capePreset === 'custom') return null
+  const distPath = path.join(__dirname, `../dist/assets/capes/${capePreset}.png`)
+  if (fs.existsSync(distPath)) return distPath
+  const pubPath = path.join(__dirname, `../public/assets/capes/${capePreset}.png`)
+  if (fs.existsSync(pubPath)) return pubPath
+  return null
+}
+
+async function syncWardrobeAndMod(instance, settings) {
+  try {
+    const instRoot = path.join(INSTANCES_DIR, instance.id)
+    const wardrobeDir = path.join(instRoot, 'abyss_wardrobe')
+    fs.mkdirSync(path.join(wardrobeDir, 'skins'), { recursive: true })
+    fs.mkdirSync(path.join(wardrobeDir, 'capes'), { recursive: true })
+
+    // 1. Export active skin PNG
+    const skinDest = path.join(wardrobeDir, 'active_skin.png')
+    const hasSkin = settings.customSkinData
+      ? writeDataUrlToFile(settings.customSkinData, skinDest)
+      : fs.existsSync(skinDest)
+
+    // 2. Export active cape PNG
+    const capeDest = path.join(wardrobeDir, 'active_cape.png')
+    let hasCape = false
+    if (settings.showCape !== false) {
+      if (settings.customCapeData) {
+        hasCape = writeDataUrlToFile(settings.customCapeData, capeDest)
+      } else {
+        const src = getCapeSourcePath(settings.capePreset)
+        if (src) {
+          fs.copyFileSync(src, capeDest)
+          hasCape = true
+        }
+      }
+    }
+
+    // 3. Write config.json
+    const cfgPath = path.join(wardrobeDir, 'config.json')
+    let existing = null
+    if (fs.existsSync(cfgPath)) {
+      try { existing = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) } catch {}
+    }
+    const autoSync = existing ? existing.autoSyncLauncher !== false : true
+    const nextCfg = existing || {}
+    nextCfg.autoSyncLauncher = autoSync
+    if (autoSync || !existing) {
+      nextCfg.skinEnabled = Boolean(hasSkin)
+      nextCfg.capeEnabled = Boolean(settings.showCape !== false && hasCape)
+      nextCfg.selectedSkin = hasSkin ? 'launcher' : 'default'
+      nextCfg.selectedCape = (settings.showCape !== false && hasCape) ? 'launcher' : 'none'
+      nextCfg.skinModel = nextCfg.skinModel || 'auto'
+    }
+    fs.writeFileSync(cfgPath, JSON.stringify(nextCfg, null, 2))
+
+    // 4. Auto-install Abyss Wardrobe Fabric mod JAR for supported MC versions
+    if (instance.loader === 'fabric' && SUPPORTED_WARDROBE_MC.has(instance.mcVersion)) {
+      const modsDir = path.join(instRoot, 'mods')
+      fs.mkdirSync(modsDir, { recursive: true })
+      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.0.0.jar`
+      const already = fs.readdirSync(modsDir).some((f) => f.startsWith(`abyss-wardrobe-${instance.mcVersion}`) && f.endsWith('.jar'))
+      if (!already) {
+        const localAsset = path.join(__dirname, `../dist/assets/mods/${jarName}`)
+        const destJar = path.join(modsDir, jarName)
+        if (fs.existsSync(localAsset)) {
+          fs.copyFileSync(localAsset, destJar)
+          sendEvent('launch:log', `[Abyss] Installed bundled ${jarName}`)
+        } else {
+          sendEvent('launch:log', `[Abyss] Downloading Abyss Wardrobe mod (${jarName})...`)
+          try {
+            await downloadFile(`${WARDROBE_MOD_RELEASE_BASE}/${jarName}`, destJar)
+            sendEvent('launch:log', `[Abyss] Installed ${jarName} (press K in-game for Wardrobe!)`)
+          } catch (err) {
+            sendEvent('launch:log', `[Abyss] Wardrobe mod download skipped: ${err.message}`)
+          }
+        }
+      }
+    }
+  } catch (err) {
+    sendEvent('launch:log', `[Abyss] Wardrobe sync warning: ${err.message}`)
+  }
+}
 
 // Launch Minecraft Java with optional Fabric profile installation
 ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
@@ -393,6 +502,9 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
 
     sendEvent('launch:log', `[Abyss] Preparing ${instance.name} (${instance.mcVersion} ${instance.loader})...`)
     sendEvent('launch:status', { phase: 'preparing', message: 'Preparing launch environment...', percent: 5 })
+
+    // Sync Skin & Abyss Cape + auto-install Abyss Wardrobe mod JAR
+    await syncWardrobeAndMod(instance, settings || {})
 
     let versionObj = { number: instance.mcVersion, type: 'release' }
 

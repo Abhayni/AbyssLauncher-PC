@@ -55,22 +55,16 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-pc
-          name: "Abyss Launcher PC v1.0.0 (Windows EXE + Linux AppImage)"
+          tag_name: v1.1.0-pc
+          name: "Abyss Launcher PC v1.1.0 (In-Game Abyss Wardrobe Mod + Auto-Sync)"
           body: |
-            ## Abyss Launcher PC v1.0.0
+            ## Abyss Launcher PC v1.1.0
             Created by **Abhay (@Abhayni)** — Cosmic, high-FPS **Minecraft: Java Edition** launcher for PC!
 
-            ### Downloads
-            - **Windows (x64)**: `AbyssLauncher-PC-1.0.0-x64.exe` (Installer & Portable)
-            - **Linux (x64)**: `AbyssLauncher-PC-1.0.0-x86_64.AppImage`
-
-            ### Highlights
-            - Cosmic Voxel Citadel wallpaper + frosted-glass left rail + floating launch dock
-            - Real interactive 3D **`skinview3d`** character + animated Abyss capes on glowing holographic cyan pedestal
-            - Manageable Instances with per-instance `ULTRA FPS / BALANCED / HIGH HD` profiles
-            - Live Modrinth search & 1-click **15-Mod Fabric FPS Pack** auto-installer for any Minecraft version
-            - 9 live particle animations + Quick Studio + live Console Drawer
+            ### New in v1.1.0 — In-Game Skins & Abyss Capes!
+            - **Auto-Installed `Abyss Wardrobe` Fabric Mod (MC 1.21.4 & 1.21.1)**: Automatically bundles/installs `abyss-wardrobe-<mc>-1.0.0.jar` into every Fabric instance's `mods/` folder!
+            - **Live Launcher → Game Sync**: Your active Skin PNG & Abyss Cape automatically sync to `instances/<id>/abyss_wardrobe/` on launch so they render **inside Minecraft** (F5, first-person hand, inventory paper doll, Elytra & WaveyCapes!).
+            - **Essential-Style In-Game Swapper**: Press **`K`** anytime in-game (or click **`✦ Wardrobe`** in the Pause Menu) to swap skins, capes, and Wide/Slim models live!
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage
