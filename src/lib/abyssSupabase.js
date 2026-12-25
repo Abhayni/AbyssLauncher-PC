@@ -62,6 +62,53 @@ export const abyssSupabase = {
     if (error) throw error
     return data
   },
+  getSession: async () => {
+    const sb = getSupabaseClient()
+    if (!sb) return null
+    const { data } = await sb.auth.getSession()
+    return data?.session || null
+  },
+  signInWithGoogle: async (redirectTo = 'http://localhost:5173') => {
+    const sb = getSupabaseClient()
+    if (!sb) throw new Error('Supabase URL & Publishable Key not configured yet.')
+    const { data, error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
+    })
+    if (error) throw error
+    if (data?.url) {
+      if (window.abyssAPI?.openExternal) await window.abyssAPI.openExternal(data.url)
+      else window.open(data.url, '_blank', 'noopener,noreferrer')
+    }
+    return data
+  },
+  completeOAuthFromUrl: async (rawUrl) => {
+    const sb = getSupabaseClient()
+    if (!sb) throw new Error('Supabase not configured')
+    const url = new URL(String(rawUrl || '').trim())
+    const code = url.searchParams.get('code')
+    if (code) {
+      const { data, error } = await sb.auth.exchangeCodeForSession(code)
+      if (error) throw error
+      return data
+    }
+    const hash = new URLSearchParams(url.hash.replace(/^#/, ''))
+    const access_token = hash.get('access_token')
+    const refresh_token = hash.get('refresh_token')
+    if (access_token && refresh_token) {
+      const { data, error } = await sb.auth.setSession({ access_token, refresh_token })
+      if (error) throw error
+      return data
+    }
+    throw new Error('Could not find ?code= or access_token in the pasted redirect URL.')
+  },
+  sendMagicLink: async (email) => {
+    const sb = getSupabaseClient()
+    if (!sb) throw new Error('Supabase not configured')
+    const { data, error } = await sb.auth.signInWithOtp({ email })
+    if (error) throw error
+    return data
+  },
   signOut: async () => { await getSupabaseClient()?.auth.signOut() },
   getMyProfile: async () => {
     const sb = getSupabaseClient()
@@ -69,8 +116,17 @@ export const abyssSupabase = {
     const { data: u } = await sb.auth.getUser()
     if (!u.user) return null
     const { data, error } = await sb.from('profiles').select('*').eq('id', u.user.id).single()
-    if (error) throw error
-    return data
+    if (error) {
+      // Fallback profile row from auth metadata if trigger hasn't populated yet
+      return {
+        id: u.user.id,
+        email: u.user.email,
+        username: u.user.user_metadata?.username || u.user.user_metadata?.full_name || u.user.email?.split('@')[0] || 'Player',
+        abyss_id: 'ABY-SYNC',
+        coins: 1000,
+      }
+    }
+    return { ...data, email: u.user.email }
   },
   getCatalog: async () => {
     const sb = getSupabaseClient()

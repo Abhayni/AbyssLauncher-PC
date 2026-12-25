@@ -432,6 +432,13 @@ function analyzeCrashLogs(instanceDir, mcVersion, totalRamMb) {
     actions.push({ kind: 'auto-tune', label: `Auto-Tune to ${tuned.ramMb} MB + G1GC`, arg: String(tuned.ramMb) })
   }
 
+  if (/Initial heap size set to a larger value|Picked up _JAVA_OPTIONS|JAVA_TOOL_OPTIONS/i.test(combined)) {
+    kind = 'java_options_override'
+    title = 'Global _JAVA_OPTIONS Override Detected'
+    cause = 'Windows environment variable _JAVA_OPTIONS (e.g. -Xmx512M) is overriding Minecraft RAM. Abyss Launcher v1.6+ automatically strips it on launch!'
+    actions.push({ kind: 'auto-tune', label: 'Apply Optimal RAM & G1GC', hint: 'Uses clean heap without _JAVA_OPTIONS' })
+  }
+
   const clsMatch = combined.match(/class file version (\d+)/i)
   if (clsMatch) {
     const needJava = Number(clsMatch[1]) - 44

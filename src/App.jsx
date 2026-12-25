@@ -12,6 +12,8 @@ import WardrobePage from './pages/WardrobePage'
 import FriendsPage from './pages/FriendsPage'
 import SettingsPage from './pages/SettingsPage'
 import { ecoApi, connectEcoSocket, getEcoToken, setEcoToken } from './lib/abyssEcosystem'
+import { LOCAL_COSMETICS_CATALOG, loadLocalProfile, saveLocalProfile, createLocalProfile } from './lib/localAbyssCatalog'
+import { abyssSupabase, isSupabaseConfigured } from './lib/abyssSupabase'
 import { WALLPAPER_PRESETS } from './data/presets'
 
 const FALLBACK_CONFIG = {
@@ -26,6 +28,7 @@ const FALLBACK_CONFIG = {
     characterAnim: true,
     capeAnim: true,
     javaPath: 'java',
+    ignoreJavaEnvVars: true,
     defaultRamMb: 4096,
     closeOnLaunch: false,
   },
@@ -39,7 +42,7 @@ const FALLBACK_CONFIG = {
       loader: 'fabric',
       loaderVersion: 'latest',
       fpsProfile: 'BALANCED',
-      ramMb: 4096,
+      ramMb: 3584,
       jvmArgs: '-XX:+UseG1GC -XX:+DisableExplicitGC -XX:MaxGCPauseMillis=35',
       width: 1280,
       height: 720,
@@ -70,10 +73,10 @@ export default function App() {
   const [fpsProgress, setFpsProgress] = useState(null)
   const logEndRef = useRef(null)
 
-  // Built-in Abyss Ecosystem live state (shared by Wardrobe & Friends pages)
-  const [ecoUser, setEcoUser] = useState(null)
+  // Built-in Abyss Ecosystem live state (Local Gmail / Supabase Cloud / Custom Backend)
+  const [ecoUser, setEcoUser] = useState(() => loadLocalProfile())
   const [ecoWs, setEcoWs] = useState(false)
-  const [ecoCatalog, setEcoCatalog] = useState([])
+  const [ecoCatalog, setEcoCatalog] = useState(LOCAL_COSMETICS_CATALOG)
   const [ecoFriends, setEcoFriends] = useState([])
   const [ecoIncoming, setEcoIncoming] = useState([])
   const [ecoOutgoing, setEcoOutgoing] = useState([])
@@ -84,13 +87,60 @@ export default function App() {
   const ecoUserIdRef = useRef(null)
   useEffect(() => { ecoUserIdRef.current = ecoUser?.id || null }, [ecoUser?.id])
 
-  const ecoRefresh = async () => {
+  const loadSupabaseProfileIntoState = async () => {
+    const prof = await abyssSupabase.getMyProfile()
+    if (!prof) return null
+    let cat = LOCAL_COSMETICS_CATALOG
     try {
-      const cat = await ecoApi.catalog()
-      setEcoCatalog(cat.items || [])
+      const remoteCat = await abyssSupabase.getCatalog()
+      if (Array.isArray(remoteCat) && remoteCat.length) {
+        cat = remoteCat.map((c) => ({
+          id: c.id,
+          name: c.name,
+          category: c.category,
+          slot: c.slot,
+          rarity: c.rarity,
+          priceCoins: c.price_coins ?? c.priceCoins ?? 0,
+          animated: Boolean(c.animated),
+          inGameSupported: Boolean(c.in_game_supported ?? c.inGameSupported),
+          colors: c.colors || ['#a855f7', '#00e5ff'],
+          description: c.description || '',
+        }))
+      }
     } catch {}
+    setEcoCatalog(cat)
+    const userObj = {
+      id: prof.id,
+      username: prof.username || prof.display_name || prof.email?.split('@')[0] || 'Player',
+      email: prof.email || '',
+      abyssId: prof.abyss_id || 'ABY-CLOUD',
+      mode: 'supabase',
+      coins: prof.coins ?? 1000,
+      ownedCosmetics: ['cape_abyss_void', 'emote_cosmic_wave'],
+      equipped: { cape: 'cape_abyss_void' },
+      favorites: [],
+      loadouts: [],
+    }
+    setEcoUser(userObj)
+    setEcoWs(true)
+    return userObj
+  }
+
+  const ecoRefresh = async () => {
+    // Local mode stays instant & offline
+    if (ecoUser?.mode === 'local') {
+      const local = loadLocalProfile()
+      if (local) setEcoUser(local)
+      return
+    }
+    if (ecoUser?.mode === 'supabase' && isSupabaseConfigured()) {
+      await loadSupabaseProfileIntoState().catch(() => {})
+      return
+    }
     if (!getEcoToken()) return
     try {
+      const cat = await ecoApi.catalog()
+      if (cat?.items?.length) setEcoCatalog(cat.items)
       const [meRes, inv, fr, rq, nt] = await Promise.all([
         ecoApi.me(),
         ecoApi.inventory(),
@@ -98,8 +148,8 @@ export default function App() {
         ecoApi.requests(),
         ecoApi.notifications(),
       ])
-      setEcoUser({ ...meRes.user, coins: inv.coins, ownedCosmetics: inv.ownedCosmetics, equipped: inv.equipped, favorites: inv.favorites, loadouts: inv.loadouts })
-      setEcoCatalog(inv.catalog || [])
+      setEcoUser({ ...meRes.user, mode: 'backend', coins: inv.coins, ownedCosmetics: inv.ownedCosmetics, equipped: inv.equipped, favorites: inv.favorites, loadouts: inv.loadouts })
+      if (inv?.catalog?.length) setEcoCatalog(inv.catalog)
       setEcoFriends(fr.friends || [])
       setEcoIncoming(rq.incoming || [])
       setEcoOutgoing(rq.outgoing || [])
@@ -132,11 +182,26 @@ export default function App() {
   }
 
   useEffect(() => {
-    ecoRefresh()
     const tok = getEcoToken()
-    if (tok) ecoAttach(tok)
+    if (tok && !loadLocalProfile()) {
+      ecoRefresh()
+      ecoAttach(tok)
+    } else if (isSupabaseConfigured() && !loadLocalProfile()) {
+      abyssSupabase.getSession().then((s) => {
+        if (s) loadSupabaseProfileIntoState().catch(() => {})
+      }).catch(() => {})
+    }
     return () => ecoSockRef.current?.()
   }, [])
+
+  const updateLocalUser = (updater) => {
+    setEcoUser((prev) => {
+      if (!prev) return prev
+      const next = updater(prev)
+      if (next?.mode === 'local') saveLocalProfile(next)
+      return next
+    })
+  }
 
   const eco = {
     user: ecoUser,
@@ -149,22 +214,49 @@ export default function App() {
     notifications: ecoNotifs,
     unreadNotifs: ecoUnreadNotifs,
     refresh: ecoRefresh,
+    signInLocal: async ({ username, email }) => {
+      ecoSockRef.current?.()
+      setEcoToken(null)
+      const prof = createLocalProfile({ username, email })
+      setEcoCatalog(LOCAL_COSMETICS_CATALOG)
+      setEcoUser(prof)
+      setEcoWs(false)
+      return prof
+    },
+    signInSupabaseEmail: async (email, password) => {
+      saveLocalProfile(null)
+      await abyssSupabase.signIn(email, password)
+      return loadSupabaseProfileIntoState()
+    },
+    signUpSupabaseEmail: async (email, password, username) => {
+      saveLocalProfile(null)
+      await abyssSupabase.signUp(email, password, username)
+      return loadSupabaseProfileIntoState()
+    },
+    signInSupabaseSession: async () => {
+      saveLocalProfile(null)
+      return loadSupabaseProfileIntoState()
+    },
     login: async (u, p) => {
+      saveLocalProfile(null)
       const res = await ecoApi.login(u, p)
       setEcoToken(res.token)
-      setEcoUser(res.user)
+      setEcoUser({ ...res.user, mode: 'backend' })
       ecoAttach(res.token)
       await ecoRefresh()
     },
     register: async (u, p) => {
+      saveLocalProfile(null)
       const res = await ecoApi.register(u, p)
       setEcoToken(res.token)
-      setEcoUser(res.user)
+      setEcoUser({ ...res.user, mode: 'backend' })
       ecoAttach(res.token)
       await ecoRefresh()
     },
     logout: async () => {
-      try { await ecoApi.logout() } catch {}
+      if (ecoUser?.mode === 'backend') { try { await ecoApi.logout() } catch {} }
+      if (ecoUser?.mode === 'supabase') { try { await abyssSupabase.signOut() } catch {} }
+      saveLocalProfile(null)
       ecoSockRef.current?.()
       setEcoToken(null)
       setEcoUser(null)
@@ -177,12 +269,14 @@ export default function App() {
       setEcoUnreadNotifs(0)
     },
     openChat: async (peerId) => {
+      if (ecoUser?.mode === 'local') return
       const res = await ecoApi.messages(peerId)
       setEcoMsgs((prev) => ({ ...prev, [peerId]: res.messages || [] }))
       await ecoApi.markRead(peerId).catch(() => {})
       await ecoRefresh()
     },
     sendMessage: async (peerId, body) => {
+      if (ecoUser?.mode === 'local') return
       const res = await ecoApi.sendMessage(peerId, body)
       setEcoMsgs((prev) => {
         const list = prev[peerId] || []
@@ -190,10 +284,66 @@ export default function App() {
         return { ...prev, [peerId]: [...list, res.message] }
       })
     },
-    buyCosmetic: async (id) => { await ecoApi.buy(id); await ecoRefresh() },
-    equipCosmetic: async (slot, id) => { await ecoApi.equip(slot, id); await ecoRefresh() },
-    toggleFavorite: async (id) => { await ecoApi.favorite(id); await ecoRefresh() },
-    giftCosmetic: async (uid, id) => { await ecoApi.gift(uid, id); await ecoRefresh() },
+    buyCosmetic: async (id) => {
+      if (ecoUser?.mode === 'local') {
+        const item = ecoCatalog.find((c) => c.id === id)
+        if (!item) return
+        if ((ecoUser.ownedCosmetics || []).includes(id)) return
+        if ((ecoUser.coins ?? 0) < item.priceCoins) {
+          throw new Error(`Need ${item.priceCoins} ABYSS COINS (you have ${ecoUser.coins ?? 0})`)
+        }
+        updateLocalUser((u) => ({
+          ...u,
+          coins: (u.coins ?? 0) - item.priceCoins,
+          ownedCosmetics: [...(u.ownedCosmetics || []), id],
+        }))
+        return
+      }
+      if (ecoUser?.mode === 'supabase') {
+        await abyssSupabase.buyCosmetic(id, `${id}-${Date.now()}`)
+        await ecoRefresh()
+        return
+      }
+      await ecoApi.buy(id)
+      await ecoRefresh()
+    },
+    equipCosmetic: async (slot, id) => {
+      if (ecoUser?.mode === 'local') {
+        updateLocalUser((u) => {
+          const eq = { ...(u.equipped || {}) }
+          if (id) eq[slot] = id
+          else delete eq[slot]
+          return { ...u, equipped: eq }
+        })
+        return
+      }
+      if (ecoUser?.mode === 'supabase') {
+        await abyssSupabase.equipCosmetic(slot, id)
+        await ecoRefresh()
+        return
+      }
+      await ecoApi.equip(slot, id)
+      await ecoRefresh()
+    },
+    toggleFavorite: async (id) => {
+      if (ecoUser?.mode === 'local') {
+        updateLocalUser((u) => {
+          const favs = new Set(u.favorites || [])
+          if (favs.has(id)) favs.delete(id)
+          else favs.add(id)
+          return { ...u, favorites: Array.from(favs) }
+        })
+        return
+      }
+      await ecoApi.favorite(id)
+      await ecoRefresh()
+    },
+    giftCosmetic: async (uid, id) => {
+      if (ecoUser?.mode === 'local') throw new Error('Gifting requires Cloud Sync or Custom Server.')
+      if (ecoUser?.mode === 'supabase') { await abyssSupabase.giftCosmetic(uid, id); await ecoRefresh(); return }
+      await ecoApi.gift(uid, id)
+      await ecoRefresh()
+    },
   }
   const socialBadge = ecoIncoming.length + ecoFriends.reduce((s, f) => s + (f.unreadCount || 0), 0)
 
@@ -384,6 +534,7 @@ export default function App() {
             onLaunch={handleLaunch}
             onInstallFpsMods={handleInstallFpsMods}
             onOpenFolder={(sub) => window.abyssAPI?.openFolder?.(sub)}
+            onOpenSettings={() => setActivePage('settings')}
           />
         )}
 
@@ -423,7 +574,7 @@ export default function App() {
 
         {/* Collapsible Live Console Drawer */}
         {consoleOpen && (
-          <div className="mx-5 mb-4 glass-panel rounded-2xl p-3 h-44 flex flex-col shrink-0 page-enter">
+          <div className="mx-5 mb-4 glass-panel rounded-2xl p-3 h-44 flex flex-col shrink-0 border border-cyan-400/20 page-enter">
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-cyan-300">
                 <Terminal className="w-3.5 h-3.5" />
@@ -434,13 +585,38 @@ export default function App() {
                   </span>
                 )}
               </div>
-              <button onClick={() => setConsoleOpen(false)} className="text-slate-400 hover:text-white">
-                <X className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => navigator.clipboard?.writeText(logs.join('\n')).catch(() => {})}
+                  className="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200"
+                >
+                  Copy
+                </button>
+                <button
+                  onClick={() => setLogs(['[Abyss] Console cleared.'])}
+                  className="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200"
+                >
+                  Clear
+                </button>
+                <button onClick={() => setConsoleOpen(false)} className="text-slate-400 hover:text-white ml-1">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
-            <div className="flex-1 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-0.5 bg-black/40 rounded-lg p-2">
+            <div className="flex-1 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-0.5 bg-black/45 rounded-lg p-2 break-all">
               {logs.map((l, idx) => (
-                <div key={idx} className={l.includes('[ERROR]') ? 'text-rose-400' : l.includes('[Abyss]') ? 'text-cyan-300' : ''}>
+                <div
+                  key={idx}
+                  className={
+                    /\[ERROR\]|Error occurred|Initial heap size|exited with code [1-9]/i.test(l)
+                      ? 'text-rose-400 font-semibold'
+                      : /_JAVA_OPTIONS|JAVA_TOOL_OPTIONS|Bypassed conflicting/i.test(l)
+                      ? 'text-amber-300 font-semibold'
+                      : l.includes('[Abyss]')
+                      ? 'text-cyan-300'
+                      : ''
+                  }
+                >
                   {l}
                 </div>
               ))}

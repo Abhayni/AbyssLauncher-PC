@@ -1,15 +1,12 @@
 import { useState } from 'react'
-import { Users, MessageSquare, Bell, Shield, Search, Send, LogOut, UserPlus, Check, X, Ban } from 'lucide-react'
-import { ecoApi, getEcoUrl, setEcoUrl } from '../lib/abyssEcosystem'
+import { Users, MessageSquare, Bell, Shield, Search, Send, LogOut, UserPlus, Check, X, Ban, Cloud } from 'lucide-react'
+import { ecoApi } from '../lib/abyssEcosystem'
+import AbyssAuthCard from '../components/AbyssAuthCard'
 
 const QUICK_EMOJIS = ['🔥', '💜', '⚡', '👑', '🐉', 'GG', '✨']
 
 export default function FriendsPage({ eco }) {
   const [subTab, setSubTab] = useState('friends')
-  const [authMode, setAuthMode] = useState('login')
-  const [backendUrl, setBackendUrl] = useState(getEcoUrl())
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
   const [searchQ, setSearchQ] = useState('')
   const [searchResults, setSearchResults] = useState([])
   const [activePeerId, setActivePeerId] = useState(null)
@@ -22,6 +19,10 @@ export default function FriendsPage({ eco }) {
 
   const runSearch = async () => {
     if (searchQ.trim().length < 2) return
+    if (eco.user?.mode === 'local') {
+      fail(new Error('Friend search requires Cloud Sync (Google Cloud / Supabase) or a Custom Server. Click Sign Out to switch!'))
+      return
+    }
     try {
       const res = await ecoApi.searchUsers(searchQ.trim())
       setSearchResults(res.results || [])
@@ -36,65 +37,13 @@ export default function FriendsPage({ eco }) {
 
   if (!eco.user) {
     return (
-      <div className="flex-1 flex items-center justify-center px-5 pb-5 page-enter">
-        <div className="glass-panel rounded-2xl p-6 w-full max-w-md border border-cyan-400/35 space-y-3">
-          <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-cyan-400" />
-            <h2 className="text-lg font-extrabold text-white">
-              {authMode === 'login' ? 'Sign In — Abyss Account' : 'Create Abyss Account'}
-            </h2>
-          </div>
-          <p className="text-xs text-slate-400">
-            One account built directly into Abyss Launcher PC & Android — synced Friends, Chat, ABYSS COINS & Cosmetics!
-          </p>
-          <div>
-            <label className="text-[11px] font-semibold text-slate-400">Backend URL</label>
-            <input
-              type="text"
-              value={backendUrl}
-              onChange={(e) => setBackendUrl(e.target.value)}
-              onBlur={() => setEcoUrl(backendUrl)}
-              className="w-full mt-1 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
-            />
-          </div>
-          <input
-            type="text"
-            placeholder="Username or Abyss ID (ABY-...)"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-cyan-400"
-          />
-          {err && <p className="text-xs text-rose-400">{err}</p>}
-          <button
-            onClick={async () => {
-              setEcoUrl(backendUrl)
-              try {
-                if (authMode === 'login') await eco.login(username, password)
-                else await eco.register(username, password)
-                flash(authMode === 'login' ? 'Signed in!' : 'Account created (+1000 starter coins)!')
-              } catch (e) { fail(e) }
-            }}
-            className="cyan-play-btn w-full py-2.5 rounded-xl text-xs font-extrabold"
-          >
-            {authMode === 'login' ? 'Sign In' : 'Register (+1000 ABYSS COINS)'}
-          </button>
-          <button
-            onClick={() => { setErr(null); setAuthMode(authMode === 'login' ? 'register' : 'login') }}
-            className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300"
-          >
-            {authMode === 'login' ? 'Need an account? Register' : 'Already have an account? Sign In'}
-          </button>
-        </div>
+      <div className="flex-1 flex items-center justify-center px-5 pb-5 overflow-y-auto page-enter">
+        <AbyssAuthCard eco={eco} onSuccess={(m) => flash(m)} />
       </div>
     )
   }
+
+  const isLocal = eco.user.mode === 'local'
 
   const totalUnread = eco.friends.reduce((s, f) => s + (f.unreadCount || 0), 0)
   const msgs = activePeerId ? (eco.messagesByPeer[activePeerId] || []) : []
@@ -141,6 +90,24 @@ export default function FriendsPage({ eco }) {
       {(notice || err) && (
         <div className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${err ? 'bg-rose-500/20 text-rose-200' : 'bg-emerald-500/20 text-emerald-200'}`}>
           {err || notice}
+        </div>
+      )}
+
+      {isLocal && (
+        <div className="px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-amber-100">
+            <Cloud className="w-4 h-4 text-amber-300 shrink-0" />
+            <span>
+              You&apos;re in <strong>Local Mode</strong> ({eco.user.email || eco.user.username}) — Wardrobe & Cosmetics Shop work offline! Switch to <strong>Google Cloud (Supabase)</strong> for live online Friends & Chat.
+            </span>
+          </div>
+          <button
+            onClick={() => eco.logout()}
+            className="px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-[11px] font-bold text-amber-100 flex items-center gap-1 shrink-0"
+          >
+            <LogOut className="w-3 h-3" />
+            Switch Mode
+          </button>
         </div>
       )}
 

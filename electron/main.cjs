@@ -15,7 +15,7 @@ const SHARED_ROOT = path.join(DATA_ROOT, 'shared')
 const RUNTIMES_ROOT = path.join(DATA_ROOT, 'runtimes')
 const SKINS_DIR = path.join(DATA_ROOT, 'skins')
 const CONFIG_FILE = path.join(DATA_ROOT, 'config.json')
-const USER_AGENT = 'AbyssLauncherPC/1.5.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
+const USER_AGENT = 'AbyssLauncherPC/1.6.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
 
 const CORE_FPS_SLUGS = [
   ['fabric-api', 'Fabric API'],
@@ -231,6 +231,11 @@ ipcMain.handle('system:info', () => ({
   arch: os.arch(),
   cpus: os.cpus().length,
   dataRoot: DATA_ROOT,
+  javaEnvOverrides: {
+    _JAVA_OPTIONS: process.env._JAVA_OPTIONS || '',
+    JAVA_TOOL_OPTIONS: process.env.JAVA_TOOL_OPTIONS || '',
+    JDK_JAVA_OPTIONS: process.env.JDK_JAVA_OPTIONS || '',
+  },
 }))
 
 ipcMain.handle('config:load', () => loadConfig())
@@ -251,6 +256,49 @@ ipcMain.handle('java:check', async (_e, javaPath = 'java') => {
   const probe = await javaManager.probeJava(javaPath)
   if (!probe.ok) return { found: false, version: null, major: null, error: probe.error || 'Java not found' }
   return { found: true, version: probe.version || `Java ${probe.major}`, major: probe.major, path: probe.path }
+})
+
+ipcMain.handle('java:listAll', async () => {
+  const cfg = loadConfig()
+  const majors = [8, 17, 21, 25]
+  const results = {}
+  await Promise.all(
+    majors.map(async (m) => {
+      const info = await javaManager.autoFindJava(m, cfg.settings?.javaPath, RUNTIMES_ROOT)
+      results[m] = info.ok ? { ok: true, major: info.major, path: info.path, version: info.version } : { ok: false, major: m }
+    })
+  )
+  return results
+})
+
+ipcMain.handle('instance:stats', (_e, instanceId) => {
+  const instDir = path.join(INSTANCES_DIR, instanceId)
+  const count = (sub, fn) => {
+    const dir = path.join(instDir, sub)
+    if (!fs.existsSync(dir)) return 0
+    try { return fs.readdirSync(dir).filter(fn).length } catch { return 0 }
+  }
+  return {
+    mods: count('mods', (f) => f.endsWith('.jar')),
+    disabledMods: count('mods', (f) => f.endsWith('.jar.disabled')),
+    shaders: count('shaderpacks', (f) => f.endsWith('.zip') || f.endsWith('.jar')),
+    resourcepacks: count('resourcepacks', (f) => f.endsWith('.zip') || !f.startsWith('.')),
+    worlds: count('saves', (f) => {
+      try { return fs.statSync(path.join(instDir, 'saves', f)).isDirectory() } catch { return false }
+    }),
+    crashes: count('crash-reports', (f) => f.endsWith('.txt')),
+  }
+})
+
+ipcMain.handle('instance:duplicate', (_e, { sourceId, newId }) => {
+  const src = path.join(INSTANCES_DIR, sourceId)
+  const dst = path.join(INSTANCES_DIR, newId)
+  if (!fs.existsSync(src)) {
+    fs.mkdirSync(dst, { recursive: true })
+    return { ok: true, empty: true }
+  }
+  fs.cpSync(src, dst, { recursive: true })
+  return { ok: true }
 })
 
 // Folders & File Picker
@@ -304,11 +352,12 @@ ipcMain.handle('dialog:pickImage', async () => {
 ipcMain.handle('external:open', (_e, url) => shell.openExternal(url))
 
 // Mojang & Fabric Metadata
-ipcMain.handle('mc:versions', async () => {
+ipcMain.handle('mc:versions', async (_e, includeSnapshots = false) => {
   const manifest = await fetchJson('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')
+  const filtered = (manifest.versions || []).filter((v) => includeSnapshots || v.type === 'release')
   return {
     latest: manifest.latest,
-    versions: manifest.versions.slice(0, 120).map((v) => ({
+    versions: filtered.slice(0, 220).map((v) => ({
       id: v.id,
       type: v.type,
       releaseTime: v.releaseTime,
@@ -693,7 +742,21 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
     // 5. Sanitize JVM arguments so duplicate/typo -Xmx/-Xms never collide with memory.max
     const customArgs = javaManager.sanitizeJvmArgs(instance.jvmArgs)
     const maxRamMb = Math.max(1536, Math.min(12288, Number(instance.ramMb) || 3584))
-    const minRamMb = Math.min(1024, maxRamMb)
+    const minRamMb = Math.min(512, maxRamMb)
+
+    // 6. CRITICAL FIX: Strip Windows global _JAVA_OPTIONS / JAVA_TOOL_OPTIONS / JDK_JAVA_OPTIONS
+    //    (e.g. `_JAVA_OPTIONS=-Xmx512M` crashes Minecraft immediately with exit code 1!)
+    const ignoreJavaEnv = settings?.ignoreJavaEnvVars !== false
+    const envBackup = {}
+    if (ignoreJavaEnv) {
+      for (const key of ['_JAVA_OPTIONS', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS']) {
+        if (process.env[key]) {
+          envBackup[key] = process.env[key]
+          sendEvent('launch:log', `[Abyss] Bypassed conflicting ${key}="${process.env[key]}" so your instance RAM (${maxRamMb} MB) applies properly!`)
+          delete process.env[key]
+        }
+      }
+    }
 
     const auth = Authenticator.getAuth(account?.username || 'Player')
     const launcher = new Client()
@@ -741,7 +804,15 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
     })
 
     sendEvent('launch:status', { phase: 'starting', message: `Launching MC ${instance.mcVersion}...`, percent: 94 })
-    const proc = await launcher.launch(opts)
+    let proc = null
+    try {
+      proc = await launcher.launch(opts)
+    } finally {
+      // Restore original process env inside Electron only after child process has spawned (or failed)
+      for (const [k, v] of Object.entries(envBackup)) {
+        process.env[k] = v
+      }
+    }
     if (!proc) {
       throw new Error('Minecraft process did not start — check Java & Live Console logs.')
     }
@@ -751,7 +822,10 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
     })
     activeLauncherProcess = proc
     sendEvent('launch:status', { phase: 'running', message: `Running ${instance.name}`, percent: 100 })
-    return { ok: true, javaPath: javaInfo.path, javaMajor: javaInfo.major }
+    if (settings?.closeOnLaunch && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.minimize()
+    }
+    return { ok: true, javaPath: javaInfo.path, javaMajor: javaInfo.major, bypassedEnv: Object.keys(envBackup) }
   } catch (err) {
     sendEvent('launch:log', `[ERROR] ${err.message}`)
     sendEvent('launch:status', { phase: 'error', message: err.message, percent: 0 })
