@@ -1,0 +1,77 @@
+name: Build & Release Abyss Launcher PC
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - name: Package Windows EXE (NSIS + Portable)
+        run: npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AbyssLauncher-PC-Windows-x64
+          path: |
+            release/*.exe
+            release/*.blockmap
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - name: Package Linux AppImage
+        run: npx electron-builder --linux AppImage --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AbyssLauncher-PC-Linux-x64
+          path: release/*.AppImage
+
+  publish-release:
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-pc
+          name: "Abyss Launcher PC v1.0.0 (Windows EXE + Linux AppImage)"
+          body: |
+            ## Abyss Launcher PC v1.0.0
+            Created by **Abhay (@Abhayni)** — Cosmic, high-FPS **Minecraft: Java Edition** launcher for PC!
+
+            ### Downloads
+            - **Windows (x64)**: `AbyssLauncher-PC-1.0.0-x64.exe` (Installer & Portable)
+            - **Linux (x64)**: `AbyssLauncher-PC-1.0.0-x86_64.AppImage`
+
+            ### Highlights
+            - Cosmic Voxel Citadel wallpaper + frosted-glass left rail + floating launch dock
+            - Real interactive 3D **`skinview3d`** character + animated Abyss capes on glowing holographic cyan pedestal
+            - Manageable Instances with per-instance `ULTRA FPS / BALANCED / HIGH HD` profiles
+            - Live Modrinth search & 1-click **15-Mod Fabric FPS Pack** auto-installer for any Minecraft version
+            - 9 live particle animations + Quick Studio + live Console Drawer
+          files: |
+            artifacts/**/*.exe
+            artifacts/**/*.AppImage
+          make_latest: "true"

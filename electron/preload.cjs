@@ -1,0 +1,44 @@
+const { contextBridge, ipcRenderer } = require('electron')
+
+contextBridge.exposeInMainWorld('abyssAPI', {
+  isElectron: true,
+  minimize: () => ipcRenderer.send('win:minimize'),
+  maximize: () => ipcRenderer.send('win:maximize'),
+  close: () => ipcRenderer.send('win:close'),
+
+  getSystemInfo: () => ipcRenderer.invoke('system:info'),
+  loadConfig: () => ipcRenderer.invoke('config:load'),
+  saveConfig: (cfg) => ipcRenderer.invoke('config:save', cfg),
+  offlineUuid: (name) => ipcRenderer.invoke('account:offlineUuid', name),
+  checkJava: (javaPath) => ipcRenderer.invoke('java:check', javaPath),
+  openFolder: (subpath) => ipcRenderer.invoke('folder:open', subpath),
+  openExternal: (url) => ipcRenderer.invoke('external:open', url),
+  pickImage: () => ipcRenderer.invoke('dialog:pickImage'),
+
+  listMods: (instanceId) => ipcRenderer.invoke('instance:listMods', instanceId),
+  toggleMod: (payload) => ipcRenderer.invoke('instance:toggleMod', payload),
+  deleteMod: (payload) => ipcRenderer.invoke('instance:deleteMod', payload),
+
+  getMcVersions: () => ipcRenderer.invoke('mc:versions'),
+  getFabricLoaders: (mcVersion) => ipcRenderer.invoke('fabric:loaders', mcVersion),
+  searchModrinth: (params) => ipcRenderer.invoke('modrinth:search', params),
+  installModrinthMod: (params) => ipcRenderer.invoke('modrinth:install', params),
+  installFpsMods: (params) => ipcRenderer.invoke('abyss:installFpsMods', params),
+  launchGame: (params) => ipcRenderer.invoke('game:launch', params),
+
+  onLaunchLog: (cb) => {
+    const fn = (_e, data) => cb(data)
+    ipcRenderer.on('launch:log', fn)
+    return () => ipcRenderer.removeListener('launch:log', fn)
+  },
+  onLaunchStatus: (cb) => {
+    const fn = (_e, data) => cb(data)
+    ipcRenderer.on('launch:status', fn)
+    return () => ipcRenderer.removeListener('launch:status', fn)
+  },
+  onFpsModsProgress: (cb) => {
+    const fn = (_e, data) => cb(data)
+    ipcRenderer.on('fpsmods:progress', fn)
+    return () => ipcRenderer.removeListener('fpsmods:progress', fn)
+  },
+})
