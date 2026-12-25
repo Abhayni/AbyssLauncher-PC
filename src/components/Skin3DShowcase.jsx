@@ -140,19 +140,19 @@ export default function Skin3DShowcase({
   return (
     <div className="relative flex flex-col items-center justify-end" style={{ width, height }}>
       {showPedestal && (
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none pedestal-glow">
-          <svg width={Math.min(280, width * 0.78)} height="64" viewBox="0 0 280 64" fill="none">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none">
+          <svg width={Math.min(280, width * 0.78)} height="64" viewBox="0 0 280 64" fill="none" className="pedestal-glow block">
             <defs>
               <radialGradient id="abyssPedestalGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.34" />
-                <stop offset="55%" stopColor="#0891b2" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+                <stop offset="0%" stopColor="#ff6b2b" stopOpacity="0.42" />
+                <stop offset="55%" stopColor="#dc2626" stopOpacity="0.20" />
+                <stop offset="100%" stopColor="#ff6b2b" stopOpacity="0" />
               </radialGradient>
             </defs>
-            <ellipse cx="140" cy="34" rx="130" ry="24" fill="url(#abyssPedestalGlow)" />
-            <ellipse cx="140" cy="32" rx="116" ry="20" stroke="#22d3ee" strokeOpacity="0.82" strokeWidth="2.2" />
-            <ellipse cx="140" cy="32" rx="90" ry="14" stroke="#67e8f9" strokeOpacity="0.4" strokeWidth="1.2" />
-            <ellipse cx="140" cy="39" rx="116" ry="20" stroke="#22d3ee" strokeOpacity="0.22" strokeWidth="1" />
+            <ellipse cx="140" cy="34" rx="132" ry="24" fill="url(#abyssPedestalGlow)" />
+            <ellipse cx="140" cy="32" rx="116" ry="20" stroke="#ff6b2b" strokeOpacity="0.88" strokeWidth="2.2" />
+            <ellipse cx="140" cy="32" rx="90" ry="14" stroke="#fbbf24" strokeOpacity="0.45" strokeWidth="1.2" />
+            <ellipse cx="140" cy="39" rx="116" ry="20" stroke="#ef4444" strokeOpacity="0.28" strokeWidth="1" />
           </svg>
         </div>
       )}

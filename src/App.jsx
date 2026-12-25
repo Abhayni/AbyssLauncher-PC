@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { X, Terminal } from 'lucide-react'
 import ParticleCanvas from './components/ParticleCanvas'
-import LeftNavRail from './components/LeftNavRail'
 import TitleBar from './components/TitleBar'
 import QuickStudioModal from './components/QuickStudioModal'
 import InstanceSwitcherModal from './components/InstanceSwitcherModal'
@@ -18,7 +17,7 @@ import { WALLPAPER_PRESETS } from './data/presets'
 
 const FALLBACK_CONFIG = {
   settings: {
-    wallpaper: 'abyss_space',
+    wallpaper: 'abyss_magma',
     customWallpaperData: null,
     particleEffect: 'ABYSS_EMBERS',
     capePreset: 'abyss_void',
@@ -56,18 +55,15 @@ const FALLBACK_CONFIG = {
   activeInstanceId: 'inst-1-21-4-fabric',
 }
 
-function getGreeting() {
-  const now = new Date()
-  if (now.getMonth() === 11 && now.getDate() >= 20 && now.getDate() <= 27) return 'Merry Christmas!'
-  if (now.getMonth() === 0 && now.getDate() <= 3) return 'Happy New Year!'
-  return 'Abyss Launcher'
-}
-
 export default function App() {
   const [config, setConfig] = useState(FALLBACK_CONFIG)
   const [systemInfo, setSystemInfo] = useState(null)
   const [activePage, setActivePage] = useState('home')
+  const [wardrobeTab, setWardrobeTab] = useState('skins')
   const [selectedEditId, setSelectedEditId] = useState(null)
+  useEffect(() => {
+    if (activePage !== 'instances') setSelectedEditId(null)
+  }, [activePage])
   const [showQuickStudio, setShowQuickStudio] = useState(false)
   const [showInstanceSwitcher, setShowInstanceSwitcher] = useState(false)
   const [consoleOpen, setConsoleOpen] = useState(false)
@@ -463,45 +459,33 @@ export default function App() {
     ? { backgroundImage: `url(${wp.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
     : { background: wp.gradient }
 
-  const pageTitle =
-    activePage === 'home' ? getGreeting() :
-    activePage === 'instances' ? 'Instances' :
-    activePage === 'mods' ? 'Mods & Abyss Pack' :
-    activePage === 'wardrobe' ? 'Cosmetics & Wardrobe' :
-    activePage === 'friends' ? 'Friends & Chat' :
-    'Settings'
-
   return (
-    <div className="relative h-screen w-screen overflow-hidden flex text-slate-100" style={bgStyle}>
-      {/* Subtle dark vignette for crisp legibility */}
+    <div className="relative h-screen w-screen overflow-hidden flex flex-col text-slate-100" style={bgStyle}>
+      {/* Warm obsidian magma vignette so the cavern backdrop pops on Lobby */}
       <div
         className="fixed inset-0 pointer-events-none z-0"
         style={{
           background:
             activePage === 'home'
-              ? 'linear-gradient(180deg, rgba(4,8,18,0.42) 0%, rgba(4,8,18,0) 20%, rgba(4,8,18,0) 70%, rgba(4,8,18,0.62) 100%)'
-              : 'rgba(5, 9, 20, 0.72)',
+              ? 'radial-gradient(ellipse at 50% 45%, rgba(25,10,8,0.06) 0%, rgba(12,6,7,0.42) 72%, rgba(8,4,5,0.72) 100%), linear-gradient(180deg, rgba(12,7,8,0.52) 0%, rgba(12,7,8,0) 18%, rgba(12,7,8,0) 68%, rgba(10,5,6,0.78) 100%)'
+              : 'rgba(10, 7, 8, 0.70)',
           backdropFilter: activePage === 'home' ? 'none' : 'blur(6px)',
         }}
       />
 
-      {/* Live Particle Animation Layer */}
+      {/* Live Particle Animation Layer (molten lava embers by default) */}
       <ParticleCanvas effect={config.settings.particleEffect} />
 
-      {/* Slim Frosted-Glass Left Navigation Rail */}
-      <LeftNavRail
-        activePage={activePage}
-        onNavigate={setActivePage}
-        onOpenFiles={() => window.abyssAPI?.openFolder?.('')}
-        socialBadge={socialBadge}
-      />
-
-      {/* Main Content Column */}
+      {/* Main Full-Bleed Content Column (NO Left Sidebar — matches all 6 mockups) */}
       <div className="relative z-20 flex-1 flex flex-col min-w-0 overflow-hidden">
         <TitleBar
-          title={pageTitle}
-          onOpenFiles={() => window.abyssAPI?.openFolder?.('')}
-          onOpenQuickStudio={() => setShowQuickStudio(true)}
+          activePage={activePage}
+          activeInstance={activeInstance}
+          activeAccount={activeAccount}
+          settings={config.settings}
+          eco={eco}
+          onlineCount={ecoFriends.filter((f) => f.online).length}
+          onNavigate={setActivePage}
           onToggleConsole={() => setConsoleOpen((v) => !v)}
           consoleOpen={consoleOpen}
         />
@@ -509,18 +493,19 @@ export default function App() {
         {activePage === 'home' && (
           <HomePage
             activeInstance={activeInstance}
-            activeAccount={activeAccount}
             settings={config.settings}
+            eco={eco}
             launchStatus={launchStatus}
             onOpenInstanceSwitcher={() => setShowInstanceSwitcher(true)}
             onOpenInstanceSettings={(id) => { setSelectedEditId(id); setActivePage('instances') }}
             onPlay={() => handleLaunch(activeInstance)}
             onStop={() => window.abyssAPI?.stopGame?.()}
-            onOpenWardrobe={() => setActivePage('wardrobe')}
+            onOpenWardrobe={(t = 'skins') => { setWardrobeTab(t); setActivePage('wardrobe') }}
             onOpenMods={() => setActivePage('mods')}
             onOpenFriends={() => setActivePage('friends')}
             onOpenConsole={() => setConsoleOpen(true)}
             onOpenSettings={() => setActivePage('settings')}
+            onOpenInstances={() => setActivePage('instances')}
           />
         )}
 
@@ -538,6 +523,7 @@ export default function App() {
             onInstallFpsMods={handleInstallFpsMods}
             onOpenFolder={(sub) => window.abyssAPI?.openFolder?.(sub)}
             onOpenSettings={() => setActivePage('settings')}
+            onOpenMods={() => setActivePage('mods')}
           />
         )}
 
@@ -559,7 +545,7 @@ export default function App() {
             onSelectAccount={(id) => persist({ ...config, activeAccountId: id })}
             onDeleteAccount={handleDeleteAccount}
             eco={eco}
-            onOpenFriends={() => setActivePage('friends')}
+            initialTab={wardrobeTab}
           />
         )}
 
@@ -577,9 +563,9 @@ export default function App() {
 
         {/* Collapsible Live Console Drawer */}
         {consoleOpen && (
-          <div className="mx-5 mb-4 glass-panel rounded-2xl p-3 h-44 flex flex-col shrink-0 border border-cyan-400/20 page-enter">
+          <div className="mx-5 mb-4 magma-panel rounded-2xl p-3 h-44 flex flex-col shrink-0 border border-orange-500/25 page-enter">
             <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-cyan-300">
+              <div className="flex items-center gap-2 text-xs font-bold text-orange-300">
                 <Terminal className="w-3.5 h-3.5" />
                 Live Console & Installer Log
                 {fpsProgress && (
@@ -606,7 +592,7 @@ export default function App() {
                 </button>
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-0.5 bg-black/45 rounded-lg p-2 break-all">
+            <div className="flex-1 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-0.5 bg-black/50 rounded-lg p-2 break-all">
               {logs.map((l, idx) => (
                 <div
                   key={idx}
@@ -616,7 +602,7 @@ export default function App() {
                       : /_JAVA_OPTIONS|JAVA_TOOL_OPTIONS|Bypassed conflicting/i.test(l)
                       ? 'text-amber-300 font-semibold'
                       : l.includes('[Abyss]')
-                      ? 'text-cyan-300'
+                      ? 'text-orange-300'
                       : ''
                   }
                 >

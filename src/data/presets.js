@@ -1,29 +1,27 @@
 export const WALLPAPER_PRESETS = [
+  { id: 'abyss_magma', label: 'Magma Cavern', image: './assets/abyss_magma.jpg', gradient: 'linear-gradient(135deg, #1b0c0c, #3b130c, #f97316)' },
   { id: 'abyss_space', label: 'Space Citadel', image: './assets/abyss_space.jpg', gradient: 'linear-gradient(135deg, #061326, #102a45, #22d3ee)' },
-  { id: 'abyss_void', label: 'Abyss Void', gradient: 'linear-gradient(135deg, #0f0924 0%, #060812 50%, #071d29 100%)' },
-  { id: 'neon_rift', label: 'Neon Rift', gradient: 'linear-gradient(135deg, #280a45 0%, #0c0a1e 50%, #3e0a26 100%)' },
-  { id: 'cyber_cyan', label: 'Cyber Cyan', gradient: 'linear-gradient(135deg, #041c2b 0%, #060812 50%, #0a2e3f 100%)' },
-  { id: 'nebula', label: 'Nebula', gradient: 'linear-gradient(135deg, #140d33 0%, #090d1f 50%, #221142 100%)' },
-  { id: 'oled_black', label: 'OLED Off', gradient: 'linear-gradient(135deg, #000000 0%, #05070c 100%)' },
+  { id: 'golden_hour', label: 'Golden Hour', gradient: 'linear-gradient(160deg, #1e1214 0%, #5c2b21 48%, #f59e0b 100%)' },
+  { id: 'cozy_cave', label: 'Cozy Cave', gradient: 'linear-gradient(160deg, #141016 0%, #2d1b28 45%, #7c2d12 100%)' },
+  { id: 'crimson_rift', label: 'Crimson Rift', gradient: 'linear-gradient(135deg, #120608 0%, #3b0a14 55%, #dc2626 100%)' },
+  { id: 'oled_black', label: 'OLED Obsidian', gradient: 'linear-gradient(135deg, #050505 0%, #120c0c 100%)' },
 ]
 
 export const PARTICLE_EFFECTS = [
-  { id: 'ABYSS_EMBERS', label: 'Embers' },
-  { id: 'STARFIELD', label: 'Stars' },
+  { id: 'ABYSS_EMBERS', label: 'Lava Embers' },
   { id: 'SNOW', label: 'Snow' },
-  { id: 'RAIN', label: 'Rain' },
+  { id: 'STARFIELD', label: 'Stars' },
   { id: 'FIREFLIES', label: 'Fireflies' },
+  { id: 'RAIN', label: 'Rain' },
   { id: 'FIREWORKS', label: 'Fireworks' },
-  { id: 'BATS', label: 'Bats' },
-  { id: 'HEARTS', label: 'Hearts' },
   { id: 'OFF', label: 'Off' },
 ]
 
 export const CAPE_PRESETS = [
   { id: 'abyss_void', label: 'Abyss Void', url: './assets/capes/abyss_void.png', color: '#7c3aed' },
+  { id: 'crimson_core', label: 'Crimson Inferno', url: './assets/capes/crimson_core.png', color: '#ef4444' },
   { id: 'neon_rift', label: 'Neon Rift', url: './assets/capes/neon_rift.png', color: '#ec4899' },
   { id: 'cyber_cyan', label: 'Cyber Cyan', url: './assets/capes/cyber_cyan.png', color: '#22d3ee' },
-  { id: 'crimson_core', label: 'Crimson', url: './assets/capes/crimson_core.png', color: '#ef4444' },
   { id: 'emerald_pulse', label: 'Emerald', url: './assets/capes/emerald_pulse.png', color: '#10b981' },
   { id: 'none', label: 'No Cape', url: null, color: '#64748b' },
 ]

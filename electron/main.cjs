@@ -16,7 +16,7 @@ const SHARED_ROOT = path.join(DATA_ROOT, 'shared')
 const RUNTIMES_ROOT = path.join(DATA_ROOT, 'runtimes')
 const SKINS_DIR = path.join(DATA_ROOT, 'skins')
 const CONFIG_FILE = path.join(DATA_ROOT, 'config.json')
-const USER_AGENT = 'AbyssLauncherPC/1.8.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
+const USER_AGENT = 'AbyssLauncherPC/2.0.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
 
 const CORE_FPS_SLUGS = [
   ['fabric-api', 'Fabric API'],
@@ -45,7 +45,7 @@ function ensureDirs() {
 function defaultConfig() {
   return {
     settings: {
-      wallpaper: 'abyss_space',
+      wallpaper: 'abyss_magma',
       customWallpaperData: null,
       particleEffect: 'ABYSS_EMBERS',
       capePreset: 'abyss_void',

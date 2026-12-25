@@ -16,9 +16,9 @@ export default function QuickStudioModal({
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-cyan-400" />
+            <Sparkles className="w-4 h-4 text-orange-400" />
             <h2 className="text-base font-bold text-white">Abyss Quick Studio</h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-400/20 text-cyan-300">PC v1.8</span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/30">PC v2.0</span>
           </div>
           <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
             <X className="w-4 h-4" />

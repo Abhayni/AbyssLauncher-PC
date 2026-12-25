@@ -43,9 +43,9 @@ export default function ParticleCanvas({ effect = 'ABYSS_EMBERS' }) {
       alpha: rand(0.35, 0.92),
       color:
         effect === 'ABYSS_EMBERS'
-          ? ['#22d3ee', '#a78bfa', '#f472b6', '#67e8f9'][Math.floor(Math.random() * 4)]
+          ? ['#fb923c', '#f97316', '#ef4444', '#fbbf24'][Math.floor(Math.random() * 4)]
           : effect === 'FIREFLIES'
-          ? ['#fde047', '#a3e635', '#67e8f9'][Math.floor(Math.random() * 3)]
+          ? ['#fde047', '#f59e0b', '#fb923c'][Math.floor(Math.random() * 3)]
           : effect === 'HEARTS'
           ? ['#fb7185', '#f472b6', '#e879f9'][Math.floor(Math.random() * 3)]
           : '#ffffff',
@@ -78,7 +78,7 @@ export default function ParticleCanvas({ effect = 'ABYSS_EMBERS' }) {
         if (timer % 55 === 0) {
           const cx = rand(width * 0.15, width * 0.85)
           const cy = rand(height * 0.12, height * 0.48)
-          const palette = ['#22d3ee', '#a78bfa', '#f472b6', '#34d399', '#facc15']
+          const palette = ['#fb923c', '#ef4444', '#facc15', '#f472b6', '#22d3ee']
           const c = palette[Math.floor(Math.random() * palette.length)]
           for (let i = 0; i < 32; i++) {
             const ang = (Math.PI * 2 * i) / 32 + rand(-0.08, 0.08)
