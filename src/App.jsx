@@ -107,7 +107,18 @@ export default function App() {
       loadouts: [],
     }
     setEcoUser(userObj)
-    if (Array.isArray(data.catalog) && data.catalog.length) setEcoCatalog(data.catalog)
+    if (Array.isArray(data.catalog) && data.catalog.length) {
+      const localMap = new Map(LOCAL_COSMETICS_CATALOG.map((it) => [it.id, it]))
+      const merged = data.catalog.map((it) => {
+        const loc = localMap.get(it.id)
+        return loc ? { ...it, inGameSupported: loc.inGameSupported || it.inGameSupported, name: loc.name || it.name, description: loc.description || it.description } : it
+      })
+      const existingIds = new Set(merged.map((x) => x.id))
+      for (const loc of LOCAL_COSMETICS_CATALOG) {
+        if (!existingIds.has(loc.id)) merged.unshift(loc)
+      }
+      setEcoCatalog(merged)
+    }
     setEcoFriends(data.friends || [])
     setEcoIncoming(data.incoming || [])
     setEcoOutgoing(data.outgoing || [])
