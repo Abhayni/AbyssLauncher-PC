@@ -1,7 +1,7 @@
 {
   "name": "abyss-launcher-pc",
-  "version": "2.0.0",
-  "description": "Abyss Launcher PC v2.0.0 Magma Edition — High-FPS Minecraft: Java Edition Launcher by Abhay (@Abhayni)",
+  "version": "2.1.0",
+  "description": "Abyss Launcher PC v2.1.0 Magma Edition — Live Abyss ID/Pass Auth + High-FPS Minecraft Launcher by Abhay (@Abhayni)",
   "author": "Abhay (@Abhayni)",
   "license": "GPL-3.0",
   "main": "electron/main.cjs",

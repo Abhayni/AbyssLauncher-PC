@@ -31,11 +31,11 @@ export default function FriendsPage({ eco }) {
     if (searchQ.trim().length < 2) return
     if (!eco.user) { setShowAuthModal(true); return }
     if (eco.user.mode === 'local') {
-      fail(new Error('Live friend search works on Abyss Accounts Website or Supabase Cloud!'))
+      fail(new Error('Live friend search works when signed in with Abyss ID + Password!'))
       return
     }
     try {
-      const res = await ecoApi.searchUsers(searchQ.trim())
+      const res = await eco.searchUsers(searchQ.trim())
       setSearchResults(res.results || [])
     } catch (e) { fail(e) }
   }
@@ -201,8 +201,10 @@ export default function FriendsPage({ eco }) {
                   <button onClick={() => openChatWith(f.id)} className="magma-play-btn px-3 py-1.5 rounded-lg text-[11px] font-bold">
                     Chat{f.unreadCount ? ` (${f.unreadCount})` : ''}
                   </button>
-                  <button onClick={() => ecoApi.removeFriend(f.id).then(() => eco.refresh())} className="p-1.5 rounded-lg bg-white/5 text-slate-300 hover:bg-rose-500/25"><X className="w-3.5 h-3.5" /></button>
-                  <button onClick={() => ecoApi.blockUser(f.id).then(() => eco.refresh())} className="p-1.5 rounded-lg bg-white/5 text-rose-300 hover:bg-rose-500/25"><Ban className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => eco.removeFriend(f.id).then(() => eco.refresh()).catch(fail)} className="p-1.5 rounded-lg bg-white/5 text-slate-300 hover:bg-rose-500/25"><X className="w-3.5 h-3.5" /></button>
+                  {eco.user?.mode !== 'portal' && (
+                    <button onClick={() => ecoApi.blockUser(f.id).then(() => eco.refresh())} className="p-1.5 rounded-lg bg-white/5 text-rose-300 hover:bg-rose-500/25"><Ban className="w-3.5 h-3.5" /></button>
+                  )}
                 </div>
               </div>
             ))}
@@ -215,10 +217,10 @@ export default function FriendsPage({ eco }) {
               <h3 className="text-sm font-extrabold text-orange-300">Incoming Requests ({eco.incoming.length})</h3>
               {eco.incoming.length === 0 ? <p className="text-xs text-slate-500 py-6 text-center">No incoming requests.</p> : eco.incoming.map((r) => (
                 <div key={r.id} className="p-3 rounded-xl bg-white/5 flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">{r.from?.username} <small className="text-orange-300">{r.from?.abyssId}</small></span>
+                  <span className="text-xs font-bold text-white">{r.fromUsername || r.from?.username} <small className="text-orange-300">{r.fromAbyssId || r.from?.abyssId}</small></span>
                   <div className="flex gap-1.5">
-                    <button onClick={() => ecoApi.acceptRequest(r.id).then(() => eco.refresh())} className="p-1.5 rounded-lg bg-emerald-500/25 text-emerald-200"><Check className="w-3.5 h-3.5" /></button>
-                    <button onClick={() => ecoApi.rejectRequest(r.id).then(() => eco.refresh())} className="p-1.5 rounded-lg bg-rose-500/20 text-rose-200"><X className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => eco.acceptRequest(r.id).then(() => flash('Friend added!')).catch(fail)} className="p-1.5 rounded-lg bg-emerald-500/25 text-emerald-200"><Check className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => eco.rejectRequest(r.id).catch(fail)} className="p-1.5 rounded-lg bg-rose-500/20 text-rose-200"><X className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
               ))}
@@ -231,7 +233,7 @@ export default function FriendsPage({ eco }) {
                     <p className="text-xs font-bold text-white">{u.username}</p>
                     <p className="text-[10px] text-orange-300">{u.abyssId}</p>
                   </div>
-                  <button onClick={() => ecoApi.sendRequest(u.abyssId).then(() => flash(`Request sent to ${u.username}!`)).catch(fail)} className="magma-play-btn px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1">
+                  <button onClick={() => eco.sendRequest(u.abyssId).then(() => flash(`Request sent to ${u.username}!`)).catch(fail)} className="magma-play-btn px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1">
                     <UserPlus className="w-3 h-3" /> Add
                   </button>
                 </div>

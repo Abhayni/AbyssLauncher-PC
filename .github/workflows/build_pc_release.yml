@@ -55,27 +55,23 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.0-pc
-          name: "Abyss Launcher PC v2.0.0 — Magma Edition"
+          tag_name: v2.1.0-pc
+          name: "Abyss Launcher PC v2.1.0 — Magma Edition + Live ID/Pass Login"
           body: |
-            ## Abyss Launcher PC v2.0.0 — Magma Edition
-            Created by **Abhay (@Abhayni)** — Full Obsidian & Molten Lava **Minecraft: Java Edition** launcher for PC!
+            ## Abyss Launcher PC v2.1.0 — Magma Edition
+            Created by **Abhay (@Abhayni)** — Full Obsidian & Molten Lava **Minecraft: Java Edition** launcher with live **Abyss ID + Password** sign-in!
 
             ### Recommended Download
-            - **`AbyssLauncher-PC-2.0.0-Setup-x64.exe`** — Real Windows installer (Start Menu, Desktop shortcut, safe app data preservation!)
-            - **`AbyssLauncher-PC-2.0.0-Portable-x64.exe`** — Standalone portable build
-            - **`AbyssLauncher-PC-2.0.0-x86_64.AppImage`** — Linux AppImage
-            - Live **Abyss Accounts Website:** https://abyss-portal-740957167610.asia-southeast1.run.app
+            - **`AbyssLauncher-PC-2.1.0-Setup-x64.exe`** — Real Windows installer (Start Menu, Desktop shortcut, safe app data preservation!)
+            - **`AbyssLauncher-PC-2.1.0-Portable-x64.exe`** — Standalone portable build
+            - **`AbyssLauncher-PC-2.1.0-x86_64.AppImage`** — Linux AppImage
+            - **Live Abyss Accounts Website (New Custom Domain!):** https://abyss-launcher.cloud.run
 
-            ### What's New in v2.0.0 (Magma Edition)
-            - **Complete 6-Screen Magma / Obsidian UI Overhaul** (no left sidebar, full-bleed `< Lobby` navigation matching the Magma mockups):
-              1. **Lobby (Home):** Bespoke watermark-free volcanic magma cavern backdrop, 4 glowing shortcut cards (`Shop`, `My skin`, `Play with friends`, `Mods & FPS`), center draggable 3D character on glowing molten pedestal, `First steps` checklist, promo card, and bottom centered `Playing Today` + red-orange `Play` dock.
-              2. **Instances:** 3-column glowing obsidian grid, search + loader filter pills (`All / Fabric / Forge / NeoForge / Vanilla`), active `Play` + gear, dashed `+ New Instance`, and full per-instance FPS/RAM/JVM settings modal.
-              3. **Mods & Abyss Core:** Underline tabs (`Overview | Mods | Resource Packs | Shaders`), Modrinth search + Categories checklist, green `Installed` / red `Install` rows, bottom magma download bar, and 1-click **Abyss Core (15 FPS)** pack.
-              4. **Friends:** `Friends | Requests | Invite | Top`, `Online` & `Messages` pills, waving pixel-art flame mascot centerpiece (bespoke & watermark-free), live Abyss Portal linking, Requests & Chat.
-              5. **Wardrobe:** Full-height fiery 3D showcase stage, icon tabs (`Skins | Capes | Shop | Looks | Pets | Emotes | Account`), persistent disk-backed **Skins & Capes Upload Library** with pixel thumbnails, rename/delete/model picker, and Cosmetics Shop.
-              6. **Settings:** Horizontal icon tabs (`Look | Sound | Game | Files | Account | Launcher`), molten orange switches, Background thumbnail strip + Custom wallpaper, **Java 8/17/21/25 Runtime Center**, and `_JAVA_OPTIONS` Exit Code 1 auto-bypass.
-            - Includes all **v1.6.0–v1.8.0** fixes: `_JAVA_OPTIONS` crash bypass, distinct `Setup-x64.exe` vs `Portable-x64.exe`, single-instance lock, multi-res `icon.ico`, and live Abyss Accounts Portal link.
+            ### What's New in v2.1.0
+            - **Real Website ID + Password Login:** Open https://abyss-launcher.cloud.run → **Settings → Launcher Login ID & Password**, set a password (`scrypt`-hashed server-side), then sign straight into Abyss Launcher PC using your **`ABY-XXXX-XXXX` ID** or **`@username`**!
+            - **Full Live Ecosystem Sync:** Automatic **Online / In-Game / Offline** presence heartbeat (turns `In-Game` while Minecraft runs!), live Friends search/add/accept/chat, 1,000+ ABYSS COINS balance, Cosmetics Shop buy/equip/favorite sync.
+            - **New Magma-Themed Sign-In Card** matching all 6 v2.0.0 Magma Edition screens.
+            - Includes all **v2.0.0** Magma UI screens, persistent **Skins & Capes Library**, Java 8/17/21/25 manager, and **`_JAVA_OPTIONS` Exit Code 1 bypass**.
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage

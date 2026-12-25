@@ -20,7 +20,7 @@ export const LOCAL_COSMETICS_CATALOG = [
   { id: 'nametag_abyss_glow', name: 'Abyss Gradient Name Tag', category: 'name_tag', slot: 'name_tag', rarity: 'rare', priceCoins: 120, animated: true, inGameSupported: true, colors: ['#00E5FF', '#C084FC'], description: 'Electric-blue to purple glowing name tag.' },
 ]
 
-export const ABYSS_PORTAL_URL = 'https://abyss-portal-740957167610.asia-southeast1.run.app'
+export const ABYSS_PORTAL_URL = 'https://abyss-launcher.cloud.run'
 export const LOCAL_PROFILE_KEY = 'abyss.localProfile.v1'
 export const STARTER_OWNED = ['cape_abyss_void', 'emote_cosmic_wave']
 export const STARTER_COINS = 1000

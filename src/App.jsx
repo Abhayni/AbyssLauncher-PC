@@ -11,6 +11,7 @@ import WardrobePage from './pages/WardrobePage'
 import FriendsPage from './pages/FriendsPage'
 import SettingsPage from './pages/SettingsPage'
 import { ecoApi, connectEcoSocket, getEcoToken, setEcoToken } from './lib/abyssEcosystem'
+import { portalClient, getPortalToken, setPortalToken } from './lib/abyssPortalClient'
 import { LOCAL_COSMETICS_CATALOG, loadLocalProfile, saveLocalProfile, createLocalProfile } from './lib/localAbyssCatalog'
 import { abyssSupabase, isSupabaseConfigured } from './lib/abyssSupabase'
 import { WALLPAPER_PRESETS } from './data/presets'
@@ -72,7 +73,7 @@ export default function App() {
   const [fpsProgress, setFpsProgress] = useState(null)
   const logEndRef = useRef(null)
 
-  // Built-in Abyss Ecosystem live state (Local Gmail / Supabase Cloud / Custom Backend)
+  // Built-in Abyss Ecosystem live state (Portal ID/Pass / Local / Supabase / Custom Backend)
   const [ecoUser, setEcoUser] = useState(() => loadLocalProfile())
   const [ecoWs, setEcoWs] = useState(false)
   const [ecoCatalog, setEcoCatalog] = useState(LOCAL_COSMETICS_CATALOG)
@@ -85,6 +86,34 @@ export default function App() {
   const ecoSockRef = useRef(null)
   const ecoUserIdRef = useRef(null)
   useEffect(() => { ecoUserIdRef.current = ecoUser?.id || null }, [ecoUser?.id])
+
+  const loadPortalIntoState = async () => {
+    const data = await portalClient.bootstrap()
+    const prof = data.profile
+    if (!prof) return null
+    const userObj = {
+      id: prof.uid,
+      username: prof.username,
+      email: prof.email || '',
+      abyssId: prof.abyssId,
+      mode: 'portal',
+      coins: prof.coins ?? 0,
+      ownedCosmetics: prof.ownedCosmetics || [],
+      equipped: prof.equipped || {},
+      favorites: prof.favorites || [],
+      loadouts: [],
+    }
+    setEcoUser(userObj)
+    if (Array.isArray(data.catalog) && data.catalog.length) setEcoCatalog(data.catalog)
+    setEcoFriends(data.friends || [])
+    setEcoIncoming(data.incoming || [])
+    setEcoOutgoing(data.outgoing || [])
+    setEcoNotifs(data.notifications || [])
+    setEcoUnreadNotifs(data.unreadNotifs || 0)
+    setEcoMsgs(data.messagesByPeer || {})
+    setEcoWs(true)
+    return userObj
+  }
 
   const loadSupabaseProfileIntoState = async () => {
     const prof = await abyssSupabase.getMyProfile()
@@ -126,7 +155,18 @@ export default function App() {
   }
 
   const ecoRefresh = async () => {
-    // Local mode stays instant & offline
+    if (getPortalToken() && (!ecoUser || ecoUser.mode === 'portal')) {
+      try {
+        await loadPortalIntoState()
+      } catch (e) {
+        if (e?.status === 401) {
+          setPortalToken(null)
+          setEcoUser(null)
+          setEcoWs(false)
+        }
+      }
+      return
+    }
     if (ecoUser?.mode === 'local') {
       const local = loadLocalProfile()
       if (local) setEcoUser(local)
@@ -181,8 +221,14 @@ export default function App() {
   }
 
   useEffect(() => {
+    const pTok = getPortalToken()
     const tok = getEcoToken()
-    if (tok && !loadLocalProfile()) {
+    if (pTok) {
+      saveLocalProfile(null)
+      loadPortalIntoState().catch((e) => {
+        if (e?.status === 401) { setPortalToken(null); setEcoWs(false) }
+      })
+    } else if (tok && !loadLocalProfile()) {
       ecoRefresh()
       ecoAttach(tok)
     } else if (isSupabaseConfigured() && !loadLocalProfile()) {
@@ -192,6 +238,27 @@ export default function App() {
     }
     return () => ecoSockRef.current?.()
   }, [])
+
+  // Live Portal Presence Heartbeat (shows In-Game while MC runs, Online in launcher!)
+  const activeMcVer = config.instances.find((i) => i.id === config.activeInstanceId)?.mcVersion || ''
+  useEffect(() => {
+    if (ecoUser?.mode !== 'portal' || !getPortalToken()) return
+    const beat = () => {
+      const running = launchStatus.phase === 'running'
+      portalClient.setPresence(running ? 'in_game' : 'online', running ? { mcVersion: activeMcVer } : {}).catch(() => {})
+      loadPortalIntoState().catch(() => {})
+    }
+    beat()
+    const iv = setInterval(beat, 25_000)
+    const onUnload = () => {
+      if (getPortalToken()) portalClient.setPresence('offline').catch(() => {})
+    }
+    window.addEventListener('beforeunload', onUnload)
+    return () => {
+      clearInterval(iv)
+      window.removeEventListener('beforeunload', onUnload)
+    }
+  }, [ecoUser?.mode, ecoUser?.id, launchStatus.phase, activeMcVer])
 
   const updateLocalUser = (updater) => {
     setEcoUser((prev) => {
@@ -213,9 +280,19 @@ export default function App() {
     notifications: ecoNotifs,
     unreadNotifs: ecoUnreadNotifs,
     refresh: ecoRefresh,
+    loginPortal: async (identifier, password) => {
+      ecoSockRef.current?.()
+      setEcoToken(null)
+      saveLocalProfile(null)
+      const res = await portalClient.login(identifier, password, 'Abyss Launcher PC v2.1')
+      setPortalToken(res.token)
+      const u = await loadPortalIntoState()
+      return u || { username: res.profile?.username, abyssId: res.profile?.abyssId }
+    },
     signInLocal: async (payload) => {
       ecoSockRef.current?.()
       setEcoToken(null)
+      setPortalToken(null)
       const prof = createLocalProfile(payload)
       setEcoCatalog(LOCAL_COSMETICS_CATALOG)
       setEcoUser(prof)
@@ -224,20 +301,24 @@ export default function App() {
     },
     signInSupabaseEmail: async (email, password) => {
       saveLocalProfile(null)
+      setPortalToken(null)
       await abyssSupabase.signIn(email, password)
       return loadSupabaseProfileIntoState()
     },
     signUpSupabaseEmail: async (email, password, username) => {
       saveLocalProfile(null)
+      setPortalToken(null)
       await abyssSupabase.signUp(email, password, username)
       return loadSupabaseProfileIntoState()
     },
     signInSupabaseSession: async () => {
       saveLocalProfile(null)
+      setPortalToken(null)
       return loadSupabaseProfileIntoState()
     },
     login: async (u, p) => {
       saveLocalProfile(null)
+      setPortalToken(null)
       const res = await ecoApi.login(u, p)
       setEcoToken(res.token)
       setEcoUser({ ...res.user, mode: 'backend' })
@@ -246,6 +327,7 @@ export default function App() {
     },
     register: async (u, p) => {
       saveLocalProfile(null)
+      setPortalToken(null)
       const res = await ecoApi.register(u, p)
       setEcoToken(res.token)
       setEcoUser({ ...res.user, mode: 'backend' })
@@ -253,9 +335,11 @@ export default function App() {
       await ecoRefresh()
     },
     logout: async () => {
+      if (ecoUser?.mode === 'portal') { try { await portalClient.logout() } catch {} }
       if (ecoUser?.mode === 'backend') { try { await ecoApi.logout() } catch {} }
       if (ecoUser?.mode === 'supabase') { try { await abyssSupabase.signOut() } catch {} }
       saveLocalProfile(null)
+      setPortalToken(null)
       ecoSockRef.current?.()
       setEcoToken(null)
       setEcoUser(null)
@@ -267,8 +351,54 @@ export default function App() {
       setEcoNotifs([])
       setEcoUnreadNotifs(0)
     },
+    searchUsers: async (q) => {
+      if (ecoUser?.mode === 'portal') {
+        const res = await portalClient.searchPlayers(q)
+        return { results: (res.results || []).map((p) => ({ ...p, id: p.uid })) }
+      }
+      return ecoApi.searchUsers(q)
+    },
+    sendRequest: async (ref) => {
+      if (ecoUser?.mode === 'portal') {
+        await portalClient.sendFriendRequest(ref)
+        await ecoRefresh()
+        return
+      }
+      await ecoApi.sendRequest(ref)
+    },
+    acceptRequest: async (id) => {
+      if (ecoUser?.mode === 'portal') {
+        await portalClient.respondFriendRequest(id, 'accept')
+        await ecoRefresh()
+        return
+      }
+      await ecoApi.acceptRequest(id)
+    },
+    rejectRequest: async (id) => {
+      if (ecoUser?.mode === 'portal') {
+        await portalClient.respondFriendRequest(id, 'reject')
+        await ecoRefresh()
+        return
+      }
+      await ecoApi.rejectRequest(id)
+    },
+    removeFriend: async (id) => {
+      if (ecoUser?.mode === 'portal') {
+        await portalClient.removeFriend(id)
+        await ecoRefresh()
+        return
+      }
+      await ecoApi.removeFriend(id)
+    },
     openChat: async (peerId) => {
       if (ecoUser?.mode === 'local') return
+      if (ecoUser?.mode === 'portal') {
+        const res = await portalClient.getMessages(peerId)
+        setEcoMsgs((prev) => ({ ...prev, [peerId]: res.messages || [] }))
+        await portalClient.markMessagesRead(peerId).catch(() => {})
+        await ecoRefresh()
+        return
+      }
       const res = await ecoApi.messages(peerId)
       setEcoMsgs((prev) => ({ ...prev, [peerId]: res.messages || [] }))
       await ecoApi.markRead(peerId).catch(() => {})
@@ -276,6 +406,19 @@ export default function App() {
     },
     sendMessage: async (peerId, body) => {
       if (ecoUser?.mode === 'local') return
+      if (ecoUser?.mode === 'portal') {
+        const res = await portalClient.sendMessage(peerId, body)
+        const m = res.message
+        if (m) {
+          const norm = { id: m.id, fromId: m.fromUid, toId: m.toUid, body: m.body, readAt: m.readAt, createdAt: m.createdAt }
+          setEcoMsgs((prev) => {
+            const list = prev[peerId] || []
+            if (list.some((x) => x.id === norm.id)) return prev
+            return { ...prev, [peerId]: [...list, norm] }
+          })
+        }
+        return
+      }
       const res = await ecoApi.sendMessage(peerId, body)
       setEcoMsgs((prev) => {
         const list = prev[peerId] || []
@@ -284,6 +427,11 @@ export default function App() {
       })
     },
     buyCosmetic: async (id) => {
+      if (ecoUser?.mode === 'portal') {
+        await portalClient.buyCosmetic(id)
+        await ecoRefresh()
+        return
+      }
       if (ecoUser?.mode === 'local') {
         const item = ecoCatalog.find((c) => c.id === id)
         if (!item) return
@@ -307,6 +455,11 @@ export default function App() {
       await ecoRefresh()
     },
     equipCosmetic: async (slot, id) => {
+      if (ecoUser?.mode === 'portal') {
+        await portalClient.equipCosmetic(slot, id)
+        await ecoRefresh()
+        return
+      }
       if (ecoUser?.mode === 'local') {
         updateLocalUser((u) => {
           const eq = { ...(u.equipped || {}) }
@@ -325,6 +478,11 @@ export default function App() {
       await ecoRefresh()
     },
     toggleFavorite: async (id) => {
+      if (ecoUser?.mode === 'portal') {
+        await portalClient.toggleFavorite(id)
+        await ecoRefresh()
+        return
+      }
       if (ecoUser?.mode === 'local') {
         updateLocalUser((u) => {
           const favs = new Set(u.favorites || [])
@@ -338,7 +496,7 @@ export default function App() {
       await ecoRefresh()
     },
     giftCosmetic: async (uid, id) => {
-      if (ecoUser?.mode === 'local') throw new Error('Gifting requires Cloud Sync or Custom Server.')
+      if (ecoUser?.mode === 'local' || ecoUser?.mode === 'portal') throw new Error('Gifting coming soon on Abyss Portal.')
       if (ecoUser?.mode === 'supabase') { await abyssSupabase.giftCosmetic(uid, id); await ecoRefresh(); return }
       await ecoApi.gift(uid, id)
       await ecoRefresh()
