@@ -398,7 +398,7 @@ ipcMain.handle('abyss:installFpsMods', async (_e, { instanceId, mcVersion }) => 
   return { installed, skipped }
 })
 
-const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.2.0'
+const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.2.1'
 
 function writeDataUrlToFile(dataUrl, dest) {
   if (!dataUrl || typeof dataUrl !== 'string') return false
@@ -469,8 +469,8 @@ async function syncWardrobeAndMod(instance, settings) {
     if (instance.loader === 'fabric') {
       const modsDir = path.join(instRoot, 'mods')
       fs.mkdirSync(modsDir, { recursive: true })
-      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.2.0.jar`
-      const bundledName = `abyss-wardrobe-${instance.mcVersion}-1.0.0.jar`
+      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.2.1.jar`
+      const bundledName = `abyss-wardrobe-${instance.mcVersion}-1.2.1.jar`
       const already = fs.readdirSync(modsDir).some((f) => f.startsWith(`abyss-wardrobe-${instance.mcVersion}`) && f.endsWith('.jar'))
       if (!already) {
         const localAsset = path.join(__dirname, `../dist/assets/mods/${bundledName}`)
