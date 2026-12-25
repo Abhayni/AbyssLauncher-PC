@@ -55,24 +55,23 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.2.0-pc
-          name: "Abyss Launcher PC v2.2.0 — Fixed Uploads, Unified Hub, Shaders & 28 Cosmetics"
+          tag_name: v2.3.0-pc
+          name: "Abyss Launcher PC v2.3.0 — Magma Login Gate + Website ID/Pass Only"
           body: |
-            ## Abyss Launcher PC v2.2.0 — Magma Edition
-            Created by **Abhay (@Abhayni)** — Major bug-fix & feature release!
+            ## Abyss Launcher PC v2.3.0 — Magma Edition
+            Created by **Abhay (@Abhayni)** — Real account gate! Sign in with your **Abyss ID / Username & Password** from **https://abyss-launcher.cloud.run**.
 
             ### Recommended Download
-            - **`AbyssLauncher-PC-2.2.0-Setup-x64.exe`** — Real Windows installer (Start Menu, Desktop shortcut, safe app data preservation!)
-            - **`AbyssLauncher-PC-2.2.0-Portable-x64.exe`** — Standalone portable build
-            - **`AbyssLauncher-PC-2.2.0-x86_64.AppImage`** — Linux AppImage
-            - **Live Abyss Accounts Website:** https://abyss-launcher.cloud.run
+            - **`AbyssLauncher-PC-2.3.0-Setup-x64.exe`** — Real Windows installer (Start Menu, Desktop shortcut, safe app data preservation!)
+            - **`AbyssLauncher-PC-2.3.0-Portable-x64.exe`** — Standalone portable build
+            - **`AbyssLauncher-PC-2.3.0-x86_64.AppImage`** — Linux AppImage
+            - **Create ID & Password on Website:** https://abyss-launcher.cloud.run
 
-            ### Fixed & Upgraded in v2.2.0
-            - **FIXED `Upload Skin` & `Upload Cape` buttons:** Registered all 7 missing `wardrobe:*` disk-library IPC handlers in `electron/main.cjs` + added guaranteed HTML file-picker fallback!
-            - **Unified Magma Instance Hub (`Overview | Mods | Resource Packs | Shaders | Settings`):** Merged the old cramped Instance Settings popup straight into the sleek Magma Instance Hub! Click the gear on any instance to edit FPS profiles, RAM, Resolution, JVM flags, Auto-Tune & Abyss Core in one spacious screen.
-            - **Modrinth Shaders & Resource Packs + Direct File Upload:** No more opening folders for everything! Browse & 1-click install **Mods**, **Resource Packs**, and **Shaders** directly from Modrinth, or click **Upload `.jar` / `.zip`** to add local files right inside the launcher (with Enable/Disable & Delete).
-            - **28 Cosmetics + Rich Visual Previews:** Added 12 brand-new Magma/Void/Celestial cosmetics (Magma Phoenix Cape, Infernal Magma Wings, Cyber Valkyrie Wings, Void Rift Twin Katana, Obsidian Demon Horns, Molten Solar Halo, Mini Magma Phoenix, Shadow Wolf, Infernal Aura, Lava Footsteps & more!) with bespoke SVG artwork cards + live visual preview layers on the 3D showcase.
-            - **Fixed Maximize / Fullscreen Layout:** Balanced responsive Lobby grid (`max-w-[1460px]`), `ResizeObserver` on particle canvas, `absolute` compositing-safe overlay, double-click header bar & live maximize/restore icon.
+            ### New in v2.3.0
+            - **Strict Magma Login Gate:** Home / Lobby / Instances / Mods / Wardrobe stay completely hidden until you sign in with your real **Abyss ID (`ABY-XXXX-XXXX`) or Username + Launcher Password** set on https://abyss-launcher.cloud.run → **Settings → Launcher Login ID & Password**.
+            - **No Fake Auto-Login Profile:** Cleared legacy offline placeholder auto-login — one real account synced across Website, PC, and Mobile!
+            - **28 Cosmetics Synced** on both the PC Launcher and Website catalog.
+            - Includes all **v2.2.0** fixes: working **Upload Skin & Upload Cape**, **Unified Instance Hub (`Overview | Mods | Resource Packs | Shaders | Settings`)**, Modrinth Shaders/Packs + direct `.jar`/`.zip` upload, and fixed fullscreen/maximize layout.
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage

@@ -10,6 +10,7 @@ import ModsPage from './pages/ModsPage'
 import WardrobePage from './pages/WardrobePage'
 import FriendsPage from './pages/FriendsPage'
 import SettingsPage from './pages/SettingsPage'
+import LoginGatePage from './pages/LoginGatePage'
 import { ecoApi, connectEcoSocket, getEcoToken, setEcoToken } from './lib/abyssEcosystem'
 import { portalClient, getPortalToken, setPortalToken } from './lib/abyssPortalClient'
 import { LOCAL_COSMETICS_CATALOG, loadLocalProfile, saveLocalProfile, createLocalProfile } from './lib/localAbyssCatalog'
@@ -74,8 +75,9 @@ export default function App() {
   const [fpsProgress, setFpsProgress] = useState(null)
   const logEndRef = useRef(null)
 
-  // Built-in Abyss Ecosystem live state (Portal ID/Pass / Local / Supabase / Custom Backend)
-  const [ecoUser, setEcoUser] = useState(() => loadLocalProfile())
+  // Strict Abyss Account Gate: NO fake local profile granted before real login!
+  const [ecoUser, setEcoUser] = useState(null)
+  const [authChecking, setAuthChecking] = useState(() => Boolean(getPortalToken()))
   const [ecoWs, setEcoWs] = useState(false)
   const [ecoCatalog, setEcoCatalog] = useState(LOCAL_COSMETICS_CATALOG)
   const [ecoFriends, setEcoFriends] = useState([])
@@ -223,19 +225,21 @@ export default function App() {
 
   useEffect(() => {
     const pTok = getPortalToken()
-    const tok = getEcoToken()
     if (pTok) {
       saveLocalProfile(null)
-      loadPortalIntoState().catch((e) => {
-        if (e?.status === 401) { setPortalToken(null); setEcoWs(false) }
-      })
-    } else if (tok && !loadLocalProfile()) {
-      ecoRefresh()
-      ecoAttach(tok)
-    } else if (isSupabaseConfigured() && !loadLocalProfile()) {
-      abyssSupabase.getSession().then((s) => {
-        if (s) loadSupabaseProfileIntoState().catch(() => {})
-      }).catch(() => {})
+      loadPortalIntoState()
+        .catch((e) => {
+          if (e?.status === 401 || e?.status === 403) {
+            setPortalToken(null)
+            setEcoUser(null)
+            setEcoWs(false)
+          }
+        })
+        .finally(() => setAuthChecking(false))
+    } else {
+      // Clear any stale legacy offline fake profile so real Abyss Portal login is always required
+      saveLocalProfile(null)
+      setAuthChecking(false)
     }
     return () => ecoSockRef.current?.()
   }, [])
@@ -623,6 +627,11 @@ export default function App() {
     if (id) persist({ ...config, activeInstanceId: id })
     setInstanceHubTab(tab)
     setActivePage('mods')
+  }
+
+  // HARD LOGIN GATE: Home / Lobby / Instances / Mods / Wardrobe NEVER render until signed in with real Abyss ID + Password!
+  if (authChecking || !ecoUser || ecoUser.mode !== 'portal') {
+    return <LoginGatePage checking={authChecking} onLoginPortal={eco.loginPortal} />
   }
 
   const wp = WALLPAPER_PRESETS.find((w) => w.id === config.settings.wallpaper) || WALLPAPER_PRESETS[0]
