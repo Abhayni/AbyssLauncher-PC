@@ -16,7 +16,7 @@ const SHARED_ROOT = path.join(DATA_ROOT, 'shared')
 const RUNTIMES_ROOT = path.join(DATA_ROOT, 'runtimes')
 const SKINS_DIR = path.join(DATA_ROOT, 'skins')
 const CONFIG_FILE = path.join(DATA_ROOT, 'config.json')
-const USER_AGENT = 'AbyssLauncherPC/2.1.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
+const USER_AGENT = 'AbyssLauncherPC/2.2.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
 
 const CORE_FPS_SLUGS = [
   ['fabric-api', 'Fabric API'],
@@ -209,14 +209,15 @@ function resolveAppIcon() {
 function createWindow() {
   const iconPath = resolveAppIcon()
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 700,
-    minWidth: 980,
-    minHeight: 590,
+    width: 1240,
+    height: 740,
+    minWidth: 1000,
+    minHeight: 620,
     frame: false,
     transparent: false,
     autoHideMenuBar: true,
-    backgroundColor: '#050914',
+    show: false,
+    backgroundColor: '#0c0708',
     title: 'Abyss Launcher',
     ...(iconPath ? { icon: iconPath } : {}),
     webPreferences: {
@@ -225,6 +226,14 @@ function createWindow() {
       nodeIntegration: false,
     },
   })
+
+  mainWindow.once('ready-to-show', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show()
+  })
+  mainWindow.on('maximize', () => sendEvent('win:maximized', true))
+  mainWindow.on('unmaximize', () => sendEvent('win:maximized', false))
+  mainWindow.on('enter-full-screen', () => sendEvent('win:maximized', true))
+  mainWindow.on('leave-full-screen', () => sendEvent('win:maximized', mainWindow.isMaximized()))
 
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL)
@@ -273,9 +282,15 @@ app.on('window-all-closed', () => {
 ipcMain.on('win:minimize', () => mainWindow?.minimize())
 ipcMain.on('win:maximize', () => {
   if (!mainWindow) return
-  if (mainWindow.isMaximized()) mainWindow.unmaximize()
-  else mainWindow.maximize()
+  if (mainWindow.isFullScreen()) {
+    mainWindow.setFullScreen(false)
+  } else if (mainWindow.isMaximized()) {
+    mainWindow.unmaximize()
+  } else {
+    mainWindow.maximize()
+  }
 })
+ipcMain.handle('win:isMaximized', () => Boolean(mainWindow && (mainWindow.isMaximized() || mainWindow.isFullScreen())))
 ipcMain.on('win:close', () => mainWindow?.close())
 
 // System & Config
@@ -455,8 +470,178 @@ ipcMain.handle('instance:deleteMod', (_e, { instanceId, fileName }) => {
   return true
 })
 
+// ===== Missing Wardrobe Library IPC Handlers (FIXES Upload Skin & Upload Cape!) =====
+function listAllWardrobe() {
+  return {
+    skins: wardrobeLibrary.listAssets(DATA_ROOT, 'skin'),
+    capes: wardrobeLibrary.listAssets(DATA_ROOT, 'cape'),
+  }
+}
+
+ipcMain.handle('wardrobe:listAssets', () => {
+  try {
+    const cfg = loadConfig()
+    const mig = wardrobeLibrary.migrateLegacySettings(DATA_ROOT, cfg.settings || {})
+    if (mig.changed) {
+      cfg.settings = { ...(cfg.settings || {}), activeSkinId: mig.activeSkinId, activeCapeId: mig.activeCapeId }
+      saveConfig(cfg)
+    }
+    return { ok: true, ...listAllWardrobe() }
+  } catch (err) {
+    return { ok: false, error: err.message, skins: [], capes: [] }
+  }
+})
+
+ipcMain.handle('wardrobe:uploadAsset', async (_e, type = 'skin') => {
+  try {
+    const safeType = type === 'cape' ? 'cape' : 'skin'
+    const result = await dialog.showOpenDialog(mainWindow || undefined, {
+      title: safeType === 'cape' ? 'Select Minecraft Cape PNG(s)' : 'Select Minecraft Skin PNG(s)',
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Skin / Cape Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+    })
+    if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
+      return { ok: false, canceled: true }
+    }
+    let latest = null
+    let addedCount = 0
+    for (const filePath of result.filePaths) {
+      try {
+        const buf = fs.readFileSync(filePath)
+        const ext = path.extname(filePath).slice(1).toLowerCase() || 'png'
+        const saved = wardrobeLibrary.saveBufferAsset(DATA_ROOT, safeType, buf, {
+          originalFileName: path.basename(filePath),
+          ext: ext === 'jpeg' ? 'jpg' : ext,
+        })
+        if (saved?.item) {
+          latest = saved.item
+          addedCount++
+        }
+      } catch {}
+    }
+    const all = listAllWardrobe()
+    return { ok: addedCount > 0, addedCount, latest, ...all }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
+
+ipcMain.handle('wardrobe:saveAsset', (_e, { type = 'skin', dataUrl, name, model } = {}) => {
+  try {
+    const safeType = type === 'cape' ? 'cape' : 'skin'
+    const saved = wardrobeLibrary.saveDataUrlAsset(DATA_ROOT, safeType, dataUrl, { name, model })
+    return { ok: Boolean(saved?.item), item: saved?.item || null, ...listAllWardrobe() }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
+
+ipcMain.handle('wardrobe:renameAsset', (_e, { type = 'skin', id, name } = {}) => {
+  try {
+    wardrobeLibrary.renameAsset(DATA_ROOT, type, id, name)
+    return { ok: true, ...listAllWardrobe() }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
+
+ipcMain.handle('wardrobe:setSkinModel', (_e, { id, model } = {}) => {
+  try {
+    wardrobeLibrary.updateAssetModel(DATA_ROOT, id, model)
+    return { ok: true, ...listAllWardrobe() }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
+
+ipcMain.handle('wardrobe:touchAsset', (_e, { type = 'skin', id } = {}) => {
+  try {
+    const item = wardrobeLibrary.touchAsset(DATA_ROOT, type, id)
+    return { ok: Boolean(item), item, ...listAllWardrobe() }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
+
+ipcMain.handle('wardrobe:deleteAsset', (_e, { type = 'skin', id } = {}) => {
+  try {
+    wardrobeLibrary.deleteAsset(DATA_ROOT, type, id)
+    return { ok: true, ...listAllWardrobe() }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
+
+// ===== Generic Instance File Browser & Direct Upload (Mods, Resource Packs, Shaders) =====
+function sanitizeInstanceFolder(folder) {
+  return ['mods', 'resourcepacks', 'shaderpacks'].includes(folder) ? folder : 'mods'
+}
+
+ipcMain.handle('instance:listFiles', (_e, { instanceId, folder = 'mods' }) => {
+  const safeFolder = sanitizeInstanceFolder(folder)
+  const dir = path.join(INSTANCES_DIR, instanceId, safeFolder)
+  if (!fs.existsSync(dir)) return []
+  const allowedExts = safeFolder === 'mods' ? ['.jar', '.jar.disabled'] : ['.zip', '.zip.disabled', '.jar', '.jar.disabled']
+  return fs
+    .readdirSync(dir)
+    .filter((f) => allowedExts.some((ext) => f.toLowerCase().endsWith(ext)))
+    .map((name) => {
+      const stat = fs.statSync(path.join(dir, name))
+      return { name, size: stat.size, enabled: !name.toLowerCase().endsWith('.disabled'), modifiedAt: stat.mtimeMs }
+    })
+    .sort((a, b) => (b.modifiedAt || 0) - (a.modifiedAt || 0))
+})
+
+ipcMain.handle('instance:toggleFile', (_e, { instanceId, folder = 'mods', fileName }) => {
+  const safeFolder = sanitizeInstanceFolder(folder)
+  const dir = path.join(INSTANCES_DIR, instanceId, safeFolder)
+  const src = path.join(dir, path.basename(fileName))
+  if (!fs.existsSync(src)) return false
+  const dst = fileName.endsWith('.disabled')
+    ? path.join(dir, path.basename(fileName.replace(/\.disabled$/, '')))
+    : path.join(dir, `${path.basename(fileName)}.disabled`)
+  fs.renameSync(src, dst)
+  return true
+})
+
+ipcMain.handle('instance:deleteFile', (_e, { instanceId, folder = 'mods', fileName }) => {
+  const safeFolder = sanitizeInstanceFolder(folder)
+  const target = path.join(INSTANCES_DIR, instanceId, safeFolder, path.basename(fileName))
+  if (fs.existsSync(target)) fs.unlinkSync(target)
+  return true
+})
+
+ipcMain.handle('instance:uploadFiles', async (_e, { instanceId, folder = 'mods' }) => {
+  try {
+    const safeFolder = sanitizeInstanceFolder(folder)
+    const dir = path.join(INSTANCES_DIR, instanceId, safeFolder)
+    fs.mkdirSync(dir, { recursive: true })
+    const filter =
+      safeFolder === 'mods'
+        ? [{ name: 'Minecraft Mod JARs', extensions: ['jar'] }]
+        : safeFolder === 'shaders' || safeFolder === 'shaderpacks'
+        ? [{ name: 'Shader Packs (.zip)', extensions: ['zip'] }]
+        : [{ name: 'Resource Packs (.zip)', extensions: ['zip'] }]
+    const result = await dialog.showOpenDialog(mainWindow || undefined, {
+      title: `Add ${safeFolder} file(s)`,
+      properties: ['openFile', 'multiSelections'],
+      filters: [...filter, { name: 'All Supported', extensions: ['jar', 'zip'] }],
+    })
+    if (result.canceled || !result.filePaths?.length) return { ok: false, canceled: true, added: [] }
+    const added = []
+    for (const fp of result.filePaths) {
+      const base = path.basename(fp)
+      fs.copyFileSync(fp, path.join(dir, base))
+      added.push(base)
+    }
+    return { ok: true, added }
+  } catch (err) {
+    return { ok: false, error: err.message, added: [] }
+  }
+})
+
 ipcMain.handle('dialog:pickImage', async () => {
-  const result = await dialog.showOpenDialog(mainWindow, {
+  const result = await dialog.showOpenDialog(mainWindow || undefined, {
     properties: ['openFile'],
     filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
   })
@@ -492,21 +677,39 @@ ipcMain.handle('fabric:loaders', async (_e, mcVersion) => {
   }
 })
 
-// Modrinth Search & Install
-ipcMain.handle('modrinth:search', async (_e, { query = '', mcVersion = '', loader = 'fabric', limit = 18 }) => {
-  const facets = [['project_type:mod']]
-  if (loader === 'fabric') facets.push(['categories:fabric'])
+// Modrinth Search & Install (supports Mods, Resource Packs & Shaders!)
+ipcMain.handle('modrinth:search', async (_e, { query = '', mcVersion = '', loader = 'fabric', projectType = 'mod', limit = 20 }) => {
+  const safeType = ['mod', 'resourcepack', 'shader', 'modpack'].includes(projectType) ? projectType : 'mod'
+  const facets = [[`project_type:${safeType}`]]
+  if (safeType === 'mod' && loader && loader !== 'vanilla') facets.push([`categories:${loader}`])
   if (mcVersion) facets.push([`versions:${mcVersion}`])
   const url = `https://api.modrinth.com/v2/search?query=${encodeURIComponent(query)}&limit=${limit}&facets=${encodeURIComponent(JSON.stringify(facets))}`
   const res = await fetchJson(url)
   return res.hits || []
 })
 
+ipcMain.handle('modrinth:installAsset', async (_e, { instanceId, slugOrId, mcVersion, projectType = 'resourcepack' }) => {
+  const folder = projectType === 'shader' ? 'shaderpacks' : 'resourcepacks'
+  const destDir = path.join(INSTANCES_DIR, instanceId, folder)
+  fs.mkdirSync(destDir, { recursive: true })
+  const versParam = mcVersion ? `?game_versions=${encodeURIComponent(JSON.stringify([mcVersion]))}` : ''
+  let versions = await fetchJson(`https://api.modrinth.com/v2/project/${encodeURIComponent(slugOrId)}/version${versParam}`)
+  if (!versions || !versions.length) {
+    // Fallback to latest available pack version (most shaders/resourcepacks work across versions!)
+    versions = await fetchJson(`https://api.modrinth.com/v2/project/${encodeURIComponent(slugOrId)}/version`)
+  }
+  if (!versions || !versions.length) throw new Error(`No downloadable file found for ${slugOrId}`)
+  const primary = versions[0].files.find((f) => f.primary) || versions[0].files[0]
+  if (!primary?.url) throw new Error(`Missing download URL for ${slugOrId}`)
+  const dest = path.join(destDir, primary.filename)
+  await downloadFile(primary.url, dest)
+  return { ok: true, filename: primary.filename, folder }
+})
+
 ipcMain.handle('modrinth:install', async (_e, { instanceId, slugOrId, mcVersion, loader = 'fabric' }) => {
   const modsDir = path.join(INSTANCES_DIR, instanceId, 'mods')
   const added = await abyssToolkit.resolveWithDependencies(slugOrId, mcVersion, loader, modsDir, downloadFile)
   if (!added.length) {
-    // Fallback check if already installed
     const loadersParam = encodeURIComponent(JSON.stringify([loader]))
     const versParam = encodeURIComponent(JSON.stringify([mcVersion]))
     const versions = await fetchJson(

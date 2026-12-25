@@ -281,9 +281,9 @@ export default function InstancesPage({
                     </button>
                   )}
                   <button
-                    onClick={(e) => { e.stopPropagation(); setSettingsId(inst.id) }}
-                    title="Configure FPS, RAM, Mods & Folder"
-                    className="w-10 h-10 rounded-xl bg-white/[0.08] hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 shrink-0 transition"
+                    onClick={(e) => { e.stopPropagation(); onSelectActive(inst.id); onOpenMods?.('settings', inst.id) }}
+                    title="Open Instance Hub (Mods, Shaders, Packs & Settings)"
+                    className="w-10 h-10 rounded-xl bg-white/[0.08] hover:bg-orange-500/25 border border-white/10 hover:border-orange-400/50 flex items-center justify-center text-slate-200 shrink-0 transition"
                   >
                     <Settings className="w-4 h-4" />
                   </button>

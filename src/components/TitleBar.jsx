@@ -1,4 +1,5 @@
-import { Minus, Square, X, ChevronLeft, Settings, Users, Terminal, Sparkles } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Minus, Square, Copy, X, ChevronLeft, Settings, Users, Terminal } from 'lucide-react'
 import { SkinAvatar } from './MinecraftThumb'
 
 export function AbyssVortexIcon({ className = 'w-5 h-5' }) {
@@ -30,14 +31,24 @@ export default function TitleBar({
   consoleOpen,
 }) {
   const api = window.abyssAPI
+  const [maximized, setMaximized] = useState(false)
   const displayName = eco?.user?.username || activeAccount?.username || 'Player'
-  const isOnline = Boolean(eco?.user && (eco.wsConnected || eco.user.mode === 'supabase'))
+  const isOnline = Boolean(eco?.user && (eco.wsConnected || eco.user.mode === 'supabase' || eco.user.mode === 'portal'))
   const coins = eco?.user?.coins ?? 0
+
+  useEffect(() => {
+    api?.isMaximized?.().then((v) => setMaximized(Boolean(v))).catch(() => {})
+    const off = api?.onMaximizedChange?.((v) => setMaximized(Boolean(v)))
+    return () => off?.()
+  }, [])
 
   return (
     <div className="relative z-40 shrink-0 select-none">
-      {/* Slim Native Window Chrome Bar (matches ALL 6 mockups) */}
-      <header className="drag-region flex items-center justify-between h-9 px-3 bg-[#120d0e]/95 border-b border-white/[0.06]">
+      {/* Slim Native Window Chrome Bar (double-click to maximize/restore) */}
+      <header
+        onDoubleClick={() => api?.maximize?.()}
+        className="drag-region flex items-center justify-between h-9 px-3 bg-[#120d0e]/95 border-b border-white/[0.06]"
+      >
         <div className="w-24" />
         <div className="flex items-center gap-2 pointer-events-none">
           <AbyssVortexIcon className="w-4 h-4" />
@@ -53,10 +64,10 @@ export default function TitleBar({
           </button>
           <button
             onClick={() => api?.maximize?.()}
-            title="Maximize"
+            title={maximized ? 'Restore' : 'Maximize'}
             className="w-7 h-7 rounded-md flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition"
           >
-            <Square className="w-3 h-3" />
+            {maximized ? <Copy className="w-3 h-3 rotate-180" /> : <Square className="w-3 h-3" />}
           </button>
           <button
             onClick={() => api?.close?.()}

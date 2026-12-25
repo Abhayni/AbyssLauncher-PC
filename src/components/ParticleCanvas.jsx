@@ -8,14 +8,17 @@ export default function ParticleCanvas({ effect = 'ABYSS_EMBERS' }) {
     if (!canvas || effect === 'OFF') return
     const ctx = canvas.getContext('2d')
     let rafId = null
-    let width = (canvas.width = window.innerWidth)
-    let height = (canvas.height = window.innerHeight)
-
-    const onResize = () => {
-      width = canvas.width = window.innerWidth
-      height = canvas.height = window.innerHeight
+    const syncSize = () => {
+      width = canvas.width = canvas.clientWidth || window.innerWidth
+      height = canvas.height = canvas.clientHeight || window.innerHeight
     }
+    let width = (canvas.width = canvas.clientWidth || window.innerWidth)
+    let height = (canvas.height = canvas.clientHeight || window.innerHeight)
+
+    const onResize = () => syncSize()
     window.addEventListener('resize', onResize)
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSize) : null
+    ro?.observe(canvas)
 
     const rand = (min, max) => Math.random() * (max - min) + min
     const count =
@@ -210,6 +213,7 @@ export default function ParticleCanvas({ effect = 'ABYSS_EMBERS' }) {
     rafId = requestAnimationFrame(render)
     return () => {
       window.removeEventListener('resize', onResize)
+      ro?.disconnect()
       if (rafId) cancelAnimationFrame(rafId)
     }
   }, [effect])
@@ -218,7 +222,7 @@ export default function ParticleCanvas({ effect = 'ABYSS_EMBERS' }) {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-10"
+      className="absolute inset-0 w-full h-full pointer-events-none z-10"
       aria-hidden="true"
     />
   )

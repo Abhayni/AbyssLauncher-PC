@@ -27,7 +27,18 @@ contextBridge.exposeInMainWorld('abyssAPI', {
   touchWardrobeAsset: (payload) => ipcRenderer.invoke('wardrobe:touchAsset', payload),
   deleteWardrobeAsset: (payload) => ipcRenderer.invoke('wardrobe:deleteAsset', payload),
 
+  isMaximized: () => ipcRenderer.invoke('win:isMaximized'),
+  onMaximizedChange: (cb) => {
+    const fn = (_e, val) => cb(val)
+    ipcRenderer.on('win:maximized', fn)
+    return () => ipcRenderer.removeListener('win:maximized', fn)
+  },
+
   listMods: (instanceId) => ipcRenderer.invoke('instance:listMods', instanceId),
+  listFiles: (payload) => ipcRenderer.invoke('instance:listFiles', payload),
+  toggleFile: (payload) => ipcRenderer.invoke('instance:toggleFile', payload),
+  deleteFile: (payload) => ipcRenderer.invoke('instance:deleteFile', payload),
+  uploadFiles: (payload) => ipcRenderer.invoke('instance:uploadFiles', payload),
   getInstanceStats: (instanceId) => ipcRenderer.invoke('instance:stats', instanceId),
   duplicateInstance: (payload) => ipcRenderer.invoke('instance:duplicate', payload),
   toggleMod: (payload) => ipcRenderer.invoke('instance:toggleMod', payload),
@@ -37,6 +48,7 @@ contextBridge.exposeInMainWorld('abyssAPI', {
   getFabricLoaders: (mcVersion) => ipcRenderer.invoke('fabric:loaders', mcVersion),
   searchModrinth: (params) => ipcRenderer.invoke('modrinth:search', params),
   installModrinthMod: (params) => ipcRenderer.invoke('modrinth:install', params),
+  installModrinthAsset: (params) => ipcRenderer.invoke('modrinth:installAsset', params),
   installFpsMods: (params) => ipcRenderer.invoke('abyss:installFpsMods', params),
   autoTune: (params) => ipcRenderer.invoke('abyss:autoTune', params),
   applyAutoTune: (params) => ipcRenderer.invoke('abyss:applyAutoTune', params),

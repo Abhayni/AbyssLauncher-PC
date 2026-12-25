@@ -89,19 +89,19 @@ export default function HomePage({
   const playtimeHours = ((activeInstance?.playtimeMinutes || 0) / 60).toFixed(1)
 
   return (
-    <div className="relative flex-1 flex flex-col justify-between overflow-hidden px-4 sm:px-5 pb-4 page-enter">
+    <div className="relative flex-1 flex flex-col justify-between overflow-hidden px-4 sm:px-6 pb-4 page-enter">
       {/* Dramatic radial volcanic light behind center 3D skin */}
-      <div className="pointer-events-none fixed inset-0 magma-rays opacity-75 z-0" />
+      <div className="pointer-events-none absolute inset-0 magma-rays opacity-75 z-0" />
 
-      {/* Main 3-Column Lobby Grid (exact match to Image 6) */}
-      <div className="relative z-10 flex-1 grid grid-cols-[152px_1fr_240px] gap-4 items-center min-h-0">
+      {/* Main 3-Column Lobby Grid — balanced on 1200×700, 1920×1080 & fullscreen! */}
+      <div className="relative z-10 flex-1 w-full max-w-[1460px] mx-auto grid grid-cols-[158px_1fr_248px] xl:grid-cols-[190px_1fr_280px] gap-4 xl:gap-8 items-center min-h-0">
         {/* Left Vertical Shortcut Cards (4 glowing magma cards) */}
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 xl:gap-3.5">
           {[
             {
               id: 'shop',
               title: 'Shop',
-              sub: '16 Abyss Cosmetics',
+              sub: '28 Abyss Cosmetics',
               grad: 'from-[#3a1a12] via-[#261210] to-[#160d0e]',
               icon: ShoppingBag,
               accent: 'text-amber-300',
@@ -128,7 +128,7 @@ export default function HomePage({
             {
               id: 'mods',
               title: 'Mods & FPS',
-              sub: 'Modrinth + Abyss Core',
+              sub: 'Mods, Shaders & Packs',
               grad: 'from-[#1a221c] via-[#161515] to-[#130d0e]',
               icon: Server,
               accent: 'text-emerald-300',
@@ -138,7 +138,7 @@ export default function HomePage({
             <button
               key={id}
               onClick={onClick}
-              className={`group relative overflow-hidden rounded-2xl p-3 text-left border border-orange-500/30 hover:border-orange-400/80 bg-gradient-to-br ${grad} shadow-[0_8px_22px_rgba(0,0,0,0.55)] transition hover:scale-[1.02]`}
+              className={`group relative overflow-hidden rounded-2xl p-3 xl:p-3.5 text-left border border-orange-500/30 hover:border-orange-400/80 bg-gradient-to-br ${grad} shadow-[0_8px_22px_rgba(0,0,0,0.55)] transition hover:scale-[1.02]`}
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="w-8 h-8 rounded-xl bg-black/45 border border-white/10 flex items-center justify-center">
@@ -146,8 +146,8 @@ export default function HomePage({
                 </div>
                 <span className="text-[10px] text-orange-300/60 group-hover:text-orange-200 transition">→</span>
               </div>
-              <p className="text-xs font-black text-white leading-tight">{title}</p>
-              <p className="text-[9.5px] text-slate-400 truncate mt-0.5">{sub}</p>
+              <p className="text-xs xl:text-sm font-black text-white leading-tight">{title}</p>
+              <p className="text-[9.5px] xl:text-[10.5px] text-slate-400 truncate mt-0.5">{sub}</p>
             </button>
           ))}
         </div>
@@ -163,8 +163,9 @@ export default function HomePage({
               showCape={settings.showCape}
               characterAnim={settings.characterAnim}
               capeAnim={settings.capeAnim}
-              width={290}
-              height={370}
+              equipped={eco?.user?.equipped || {}}
+              width={320}
+              height={400}
               zoom={0.86}
             />
             <div className="flex items-center gap-2 -mt-2 z-20">

@@ -50,6 +50,7 @@ export default function Skin3DShowcase({
   showCape = true,
   characterAnim = true,
   capeAnim = true,
+  equipped = {},
   width = 360,
   height = 460,
   showPedestal = true,
@@ -137,8 +138,73 @@ export default function Skin3DShowcase({
     return () => { if (raf) cancelAnimationFrame(raf) }
   }, [capeAnim])
 
+  const eq = equipped || {}
+  const hasAura = Boolean(eq.aura)
+  const hasHalo = Boolean(eq.head && eq.head.includes('halo'))
+  const hasCrown = Boolean(eq.head && eq.head.includes('crown'))
+  const hasHorns = Boolean(eq.head && eq.head.includes('horns'))
+  const hasWings = Boolean(eq.wings)
+  const hasFloatingPet = Boolean(eq.floating_pet)
+  const isInfernal = Boolean((eq.aura || eq.wings || eq.head || '').match(/infernal|magma|solar|horns/i))
+
   return (
     <div className="relative flex flex-col items-center justify-end" style={{ width, height }}>
+      {/* Soft Wings silhouette behind character */}
+      {hasWings && (
+        <svg
+          viewBox="0 0 220 120"
+          className="absolute left-1/2 top-[28%] -translate-x-1/2 pointer-events-none z-0 opacity-75"
+          style={{ width: width * 0.92 }}
+        >
+          <path d="M100 66 L50 18 L8 38 L36 58 L14 84 L54 74 L44 102 L86 84 Z" fill={isInfernal ? '#ff5722' : '#7c3aed'} fillOpacity="0.32" stroke={isInfernal ? '#fbbf24' : '#22d3ee'} strokeWidth="2" />
+          <path d="M120 66 L170 18 L212 38 L184 58 L206 84 L166 74 L176 102 L134 84 Z" fill={isInfernal ? '#ff5722' : '#7c3aed'} fillOpacity="0.32" stroke={isInfernal ? '#fbbf24' : '#22d3ee'} strokeWidth="2" />
+        </svg>
+      )}
+
+      {/* Equipped Aura radial ring */}
+      {hasAura && (
+        <div
+          className="absolute left-1/2 bottom-6 -translate-x-1/2 pointer-events-none z-0 rounded-full blur-2xl opacity-55"
+          style={{
+            width: width * 0.78,
+            height: width * 0.34,
+            background: isInfernal
+              ? 'radial-gradient(ellipse, rgba(255,95,20,0.9), rgba(220,38,38,0.45), transparent 72%)'
+              : 'radial-gradient(ellipse, rgba(34,211,238,0.9), rgba(168,85,247,0.45), transparent 72%)',
+          }}
+        />
+      )}
+
+      {/* Head Cosmetic (Solar Halo / Sovereign Crown / Demon Horns) */}
+      {(hasHalo || hasCrown || hasHorns) && (
+        <div className="absolute left-1/2 top-[13%] -translate-x-1/2 pointer-events-none z-20 mascot-float">
+          {hasHalo ? (
+            <svg width="84" height="28" viewBox="0 0 84 28">
+              <ellipse cx="42" cy="14" rx="34" ry="8" fill="none" stroke="#fbbf24" strokeWidth="4" />
+              <ellipse cx="42" cy="14" rx="34" ry="8" fill="none" stroke="#fff7ed" strokeWidth="1.4" />
+            </svg>
+          ) : hasCrown ? (
+            <svg width="64" height="36" viewBox="0 0 64 36">
+              <path d="M6 30 L10 10 L22 20 L32 4 L42 20 L54 10 L58 30 Z" fill="#fbbf24" stroke="#fff" strokeWidth="1.4" />
+            </svg>
+          ) : (
+            <svg width="78" height="34" viewBox="0 0 78 34">
+              <path d="M18 30 Q6 14 14 2 Q18 14 26 24 Z" fill="#dc2626" stroke="#fb923c" strokeWidth="1.5" />
+              <path d="M60 30 Q72 14 64 2 Q60 14 52 24 Z" fill="#dc2626" stroke="#fb923c" strokeWidth="1.5" />
+            </svg>
+          )}
+        </div>
+      )}
+
+      {/* Orbiting Floating Pet Wisp */}
+      {hasFloatingPet && (
+        <div className="absolute right-4 top-[30%] pointer-events-none z-20 mascot-float">
+          <div className="w-7 h-7 rounded-full bg-cyan-400/25 border border-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.85)] flex items-center justify-center">
+            <span className="w-2.5 h-2.5 rounded-full bg-white" />
+          </div>
+        </div>
+      )}
+
       {showPedestal && (
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none">
           <svg width={Math.min(280, width * 0.78)} height="64" viewBox="0 0 280 64" fill="none" className="pedestal-glow block">
@@ -158,7 +224,7 @@ export default function Skin3DShowcase({
       )}
       {webglError ? (
         <div className="flex flex-col items-center justify-center h-full text-center text-slate-400 text-xs">
-          <div className="w-24 h-24 rounded-2xl border border-cyan-400/40 bg-slate-900/70 flex items-center justify-center text-cyan-300 font-bold mb-2">
+          <div className="w-24 h-24 rounded-2xl border border-orange-500/40 bg-[#1a1011] flex items-center justify-center text-orange-300 font-bold mb-2">
             3D Skin
           </div>
           <span>Drag preview requires WebGL</span>

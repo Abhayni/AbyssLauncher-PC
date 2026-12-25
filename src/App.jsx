@@ -61,6 +61,7 @@ export default function App() {
   const [systemInfo, setSystemInfo] = useState(null)
   const [activePage, setActivePage] = useState('home')
   const [wardrobeTab, setWardrobeTab] = useState('skins')
+  const [instanceHubTab, setInstanceHubTab] = useState('mods')
   const [selectedEditId, setSelectedEditId] = useState(null)
   useEffect(() => {
     if (activePage !== 'instances') setSelectedEditId(null)
@@ -610,6 +611,20 @@ export default function App() {
     }
   }
 
+  const handleDuplicateInstance = async (srcInst) => {
+    if (!srcInst) return
+    const newId = `inst-${Date.now()}`
+    const clone = { ...srcInst, id: newId, name: `${srcInst.name} Copy` }
+    try { await window.abyssAPI?.duplicateInstance?.({ sourceId: srcInst.id, newId }) } catch {}
+    persist({ ...config, instances: [...config.instances, clone], activeInstanceId: newId })
+  }
+
+  const openInstanceHub = (tab = 'mods', id = null) => {
+    if (id) persist({ ...config, activeInstanceId: id })
+    setInstanceHubTab(tab)
+    setActivePage('mods')
+  }
+
   const wp = WALLPAPER_PRESETS.find((w) => w.id === config.settings.wallpaper) || WALLPAPER_PRESETS[0]
   const bgStyle = config.settings.customWallpaperData
     ? { backgroundImage: `url(${config.settings.customWallpaperData})`, backgroundSize: 'cover', backgroundPosition: 'center' }
@@ -619,15 +634,16 @@ export default function App() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden flex flex-col text-slate-100" style={bgStyle}>
-      {/* Warm obsidian magma vignette so the cavern backdrop pops on Lobby */}
+      {/* Warm obsidian magma vignette — absolute inset-0 prevents Windows frameless maximize flicker */}
       <div
-        className="fixed inset-0 pointer-events-none z-0"
+        className="absolute inset-0 pointer-events-none z-0"
         style={{
           background:
             activePage === 'home'
               ? 'radial-gradient(ellipse at 50% 45%, rgba(25,10,8,0.06) 0%, rgba(12,6,7,0.42) 72%, rgba(8,4,5,0.72) 100%), linear-gradient(180deg, rgba(12,7,8,0.52) 0%, rgba(12,7,8,0) 18%, rgba(12,7,8,0) 68%, rgba(10,5,6,0.78) 100%)'
-              : 'rgba(10, 7, 8, 0.70)',
+              : 'rgba(10, 7, 8, 0.72)',
           backdropFilter: activePage === 'home' ? 'none' : 'blur(6px)',
+          transform: 'translateZ(0)',
         }}
       />
 
@@ -635,7 +651,7 @@ export default function App() {
       <ParticleCanvas effect={config.settings.particleEffect} />
 
       {/* Main Full-Bleed Content Column (NO Left Sidebar — matches all 6 mockups) */}
-      <div className="relative z-20 flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="relative z-20 flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
         <TitleBar
           activePage={activePage}
           activeInstance={activeInstance}
@@ -655,11 +671,11 @@ export default function App() {
             eco={eco}
             launchStatus={launchStatus}
             onOpenInstanceSwitcher={() => setShowInstanceSwitcher(true)}
-            onOpenInstanceSettings={(id) => { setSelectedEditId(id); setActivePage('instances') }}
+            onOpenInstanceSettings={(id) => openInstanceHub('settings', id)}
             onPlay={() => handleLaunch(activeInstance)}
             onStop={() => window.abyssAPI?.stopGame?.()}
             onOpenWardrobe={(t = 'skins') => { setWardrobeTab(t); setActivePage('wardrobe') }}
-            onOpenMods={() => setActivePage('mods')}
+            onOpenMods={() => openInstanceHub('mods')}
             onOpenFriends={() => setActivePage('friends')}
             onOpenConsole={() => setConsoleOpen(true)}
             onOpenSettings={() => setActivePage('settings')}
@@ -681,15 +697,24 @@ export default function App() {
             onInstallFpsMods={handleInstallFpsMods}
             onOpenFolder={(sub) => window.abyssAPI?.openFolder?.(sub)}
             onOpenSettings={() => setActivePage('settings')}
-            onOpenMods={() => setActivePage('mods')}
+            onOpenMods={(t = 'mods', id = null) => openInstanceHub(t, id)}
           />
         )}
 
         {activePage === 'mods' && (
           <ModsPage
             activeInstance={activeInstance}
+            instances={config.instances}
+            systemRamMb={systemInfo?.totalRamMb || 8192}
             fpsProgress={fpsProgress}
+            initialTab={instanceHubTab}
             onInstallFpsMods={handleInstallFpsMods}
+            onUpdateInstance={handleUpdateInstance}
+            onDuplicateInstance={handleDuplicateInstance}
+            onDeleteInstance={handleDeleteInstance}
+            onLaunch={handleLaunch}
+            onOpenSettings={() => setActivePage('settings')}
+            onBackToInstances={() => setActivePage('instances')}
           />
         )}
 
@@ -790,7 +815,7 @@ export default function App() {
           activeInstanceId={config.activeInstanceId}
           onSelect={(id) => persist({ ...config, activeInstanceId: id })}
           onPlay={handleLaunch}
-          onConfigure={(id) => { setSelectedEditId(id); setActivePage('instances') }}
+          onConfigure={(id) => openInstanceHub('settings', id)}
           onManageAll={() => setActivePage('instances')}
           onNewInstance={() => setActivePage('instances')}
           onClose={() => setShowInstanceSwitcher(false)}

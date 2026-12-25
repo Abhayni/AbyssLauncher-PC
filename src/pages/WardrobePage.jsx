@@ -1,10 +1,11 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import {
-  Upload, Trash2, Check, Sparkles, ShoppingBag, Shirt, Pencil, FolderOpen,
+  Upload, Trash2, Check, ShoppingBag, Shirt, Pencil, FolderOpen,
   RotateCcw, Search, Layers, Shield, PawPrint, Smile, UserPlus, LogOut,
 } from 'lucide-react'
 import Skin3DShowcase from '../components/Skin3DShowcase'
 import { SkinAvatar, CapeThumb } from '../components/MinecraftThumb'
+import CosmeticPreview, { RARITY_STYLE } from '../components/CosmeticPreview'
 import AbyssAuthCard from '../components/AbyssAuthCard'
 import { CAPE_PRESETS } from '../data/presets'
 
@@ -18,9 +19,29 @@ const TOP_TABS = [
   { id: 'accounts', label: 'Account', icon: UserPlus },
 ]
 
+const SHOP_CATS = [
+  ['all', 'All'],
+  ['cape', 'Capes'],
+  ['wings', 'Wings'],
+  ['back', 'Back'],
+  ['head', 'Head/Face'],
+  ['pet', 'Pets'],
+  ['aura', 'Auras/Trails'],
+  ['emote', 'Emotes'],
+]
+
 function formatShortDate(iso) {
   if (!iso) return ''
   try { return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) } catch { return '' }
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result || ''))
+    reader.onerror = () => reject(new Error('Could not read selected image file'))
+    reader.readAsDataURL(file)
+  })
 }
 
 export default function WardrobePage({
@@ -35,6 +56,7 @@ export default function WardrobePage({
   initialTab = 'skins',
 }) {
   const [tab, setTab] = useState(initialTab)
+  const [shopCat, setShopCat] = useState('all')
   const [searchQ, setSearchQ] = useState('')
   const [skinsLib, setSkinsLib] = useState([])
   const [capesLib, setCapesLib] = useState([])
@@ -42,9 +64,13 @@ export default function WardrobePage({
   const [renameDraft, setRenameDraft] = useState('')
   const [newUsername, setNewUsername] = useState('')
   const [toast, setToast] = useState(null)
+  const [errToast, setErrToast] = useState(null)
+  const skinFileRef = useRef(null)
+  const capeFileRef = useRef(null)
 
   useEffect(() => { if (initialTab) setTab(initialTab) }, [initialTab])
-  const flash = (m) => { setToast(m); setTimeout(() => setToast(null), 2600) }
+  const flash = (m) => { setErrToast(null); setToast(m); setTimeout(() => setToast(null), 3000) }
+  const fail = (m) => { setToast(null); setErrToast(m); setTimeout(() => setErrToast(null), 4200) }
 
   const refreshLibrary = async () => {
     if (!window.abyssAPI?.listWardrobeAssets) return
@@ -56,50 +82,86 @@ export default function WardrobePage({
   }
   useEffect(() => { refreshLibrary() }, [])
 
-  const handleUploadSkin = async () => {
-    if (window.abyssAPI?.uploadWardrobeAsset) {
-      const res = await window.abyssAPI.uploadWardrobeAsset('skin')
-      if (res?.canceled || !res?.ok) return
-      setSkinsLib(res.skins || [])
-      if (res.latest) {
-        onUpdateSettings({
-          customSkinData: res.latest.dataUrl,
-          activeSkinId: res.latest.id,
-          skinModel: res.latest.model || settings.skinModel || 'auto-detect',
-        })
-        flash(res.addedCount > 1 ? `Saved ${res.addedCount} skins!` : `Equipped "${res.latest.name}"!`)
+  // Guaranteed dual-path Upload (Native Electron IPC -> HTML file input fallback!)
+  const handleFileInputFallback = async (type, file) => {
+    if (!file) return
+    try {
+      const dataUrl = await readFileAsDataUrl(file)
+      const label = file.name.replace(/\.[^.]+$/, '')
+      if (window.abyssAPI?.saveWardrobeAsset) {
+        const res = await window.abyssAPI.saveWardrobeAsset({ type, dataUrl, name: label })
+        if (type === 'skin' && res?.skins) setSkinsLib(res.skins)
+        if (type === 'cape' && res?.capes) setCapesLib(res.capes)
+        if (res?.item) {
+          if (type === 'skin') {
+            onUpdateSettings({ customSkinData: res.item.dataUrl, activeSkinId: res.item.id })
+          } else {
+            onUpdateSettings({ customCapeData: res.item.dataUrl, activeCapeId: res.item.id, capePreset: 'custom', showCape: true })
+          }
+          flash(`Saved & equipped "${res.item.name}"!`)
+          return
+        }
       }
-      return
+      if (type === 'skin') onUpdateSettings({ customSkinData: dataUrl })
+      else onUpdateSettings({ customCapeData: dataUrl, capePreset: 'custom', showCape: true })
+      flash(`Equipped "${label}"!`)
+    } catch (e) {
+      fail(e?.message || 'Upload failed')
     }
-    const picked = await window.abyssAPI?.pickImage?.()
-    if (picked?.dataUrl) onUpdateSettings({ customSkinData: picked.dataUrl })
+  }
+
+  const handleUploadSkin = async () => {
+    try {
+      if (window.abyssAPI?.uploadWardrobeAsset) {
+        const res = await window.abyssAPI.uploadWardrobeAsset('skin')
+        if (res?.canceled) return
+        if (res?.ok && res?.latest) {
+          setSkinsLib(res.skins || [])
+          onUpdateSettings({
+            customSkinData: res.latest.dataUrl,
+            activeSkinId: res.latest.id,
+            skinModel: res.latest.model || settings.skinModel || 'auto-detect',
+          })
+          flash(res.addedCount > 1 ? `Saved ${res.addedCount} skins!` : `Equipped "${res.latest.name}"!`)
+          return
+        }
+        if (res?.error) fail(`Skin upload fallback: ${res.error}`)
+      }
+    } catch (e) {
+      fail(`Opening file picker fallback... (${e?.message || 'IPC error'})`)
+    }
+    skinFileRef.current?.click()
   }
 
   const handleUploadCape = async () => {
-    if (window.abyssAPI?.uploadWardrobeAsset) {
-      const res = await window.abyssAPI.uploadWardrobeAsset('cape')
-      if (res?.canceled || !res?.ok) return
-      setCapesLib(res.capes || [])
-      if (res.latest) {
-        onUpdateSettings({ customCapeData: res.latest.dataUrl, activeCapeId: res.latest.id, capePreset: 'custom', showCape: true })
-        flash(res.addedCount > 1 ? `Saved ${res.addedCount} capes!` : `Equipped cape "${res.latest.name}"!`)
+    try {
+      if (window.abyssAPI?.uploadWardrobeAsset) {
+        const res = await window.abyssAPI.uploadWardrobeAsset('cape')
+        if (res?.canceled) return
+        if (res?.ok && res?.latest) {
+          setCapesLib(res.capes || [])
+          onUpdateSettings({ customCapeData: res.latest.dataUrl, activeCapeId: res.latest.id, capePreset: 'custom', showCape: true })
+          flash(res.addedCount > 1 ? `Saved ${res.addedCount} capes!` : `Equipped cape "${res.latest.name}"!`)
+          return
+        }
+        if (res?.error) fail(`Cape upload fallback: ${res.error}`)
       }
-      return
+    } catch (e) {
+      fail(`Opening file picker fallback... (${e?.message || 'IPC error'})`)
     }
-    const picked = await window.abyssAPI?.pickImage?.()
-    if (picked?.dataUrl) onUpdateSettings({ customCapeData: picked.dataUrl, capePreset: 'custom', showCape: true })
+    capeFileRef.current?.click()
   }
 
   const equipSavedSkin = async (item) => {
     onUpdateSettings({ customSkinData: item.dataUrl, activeSkinId: item.id, skinModel: item.model || settings.skinModel || 'auto-detect' })
-    const res = await window.abyssAPI?.touchWardrobeAsset?.({ type: 'skin', id: item.id })
+    const res = await window.abyssAPI?.touchWardrobeAsset?.({ type: 'skin', id: item.id }).catch(() => null)
     if (res?.skins) setSkinsLib(res.skins)
     flash(`Switched to "${item.name}"`)
   }
 
   const equipSavedCape = async (item) => {
     onUpdateSettings({ customCapeData: item.dataUrl, activeCapeId: item.id, capePreset: 'custom', showCape: true })
-    const res = await window.abyssAPI?.touchWardrobeAsset?.({ type: 'cape', id: item.id })
+    const res = await window.abyssAPI?.touchWardrobeAsset?.({ type: 'cape', id: item.id }).catch(() => null)
     if (res?.capes) setCapesLib(res.capes)
     flash(`Equipped cape "${item.name}"`)
   }
@@ -108,14 +170,14 @@ export default function WardrobePage({
     const clean = renameDraft.trim()
     setRenamingKey(null)
     if (!clean) return
-    const res = await window.abyssAPI?.renameWardrobeAsset?.({ type, id, name: clean })
+    const res = await window.abyssAPI?.renameWardrobeAsset?.({ type, id, name: clean }).catch(() => null)
     if (res?.skins) setSkinsLib(res.skins)
     if (res?.capes) setCapesLib(res.capes)
     flash(`Renamed to "${clean}"`)
   }
 
   const deleteSavedAsset = async (type, item) => {
-    const res = await window.abyssAPI?.deleteWardrobeAsset?.({ type, id: item.id })
+    const res = await window.abyssAPI?.deleteWardrobeAsset?.({ type, id: item.id }).catch(() => null)
     if (res?.skins) setSkinsLib(res.skins)
     if (res?.capes) setCapesLib(res.capes)
     if (type === 'skin' && (settings.activeSkinId === item.id || settings.customSkinData === item.dataUrl)) {
@@ -130,42 +192,83 @@ export default function WardrobePage({
   const skinModel = settings.skinModel || 'auto-detect'
   const filteredCatalog = useMemo(() => {
     const q = searchQ.trim().toLowerCase()
-    const base = eco?.catalog || []
-    let list = base
-    if (tab === 'pets') list = base.filter((i) => i.slot === 'shoulder_pet' || i.slot === 'floating_pet')
-    else if (tab === 'emotes') list = base.filter((i) => i.slot === 'emote')
-    if (q) list = list.filter((i) => `${i.name} ${i.category}`.toLowerCase().includes(q))
+    let list = eco?.catalog || []
+    if (tab === 'pets') list = list.filter((i) => i.slot === 'shoulder_pet' || i.slot === 'floating_pet')
+    else if (tab === 'emotes') list = list.filter((i) => i.slot === 'emote')
+    else if (tab === 'shop' && shopCat !== 'all') {
+      if (shopCat === 'head') list = list.filter((i) => i.slot === 'head' || i.slot === 'face')
+      else if (shopCat === 'pet') list = list.filter((i) => i.slot === 'shoulder_pet' || i.slot === 'floating_pet')
+      else if (shopCat === 'aura') list = list.filter((i) => ['aura', 'particles', 'trail', 'name_tag'].includes(i.slot))
+      else list = list.filter((i) => i.slot === shopCat)
+    }
+    if (q) list = list.filter((i) => `${i.name} ${i.category} ${i.slot} ${i.rarity}`.toLowerCase().includes(q))
     return list
-  }, [eco?.catalog, tab, searchQ])
+  }, [eco?.catalog, tab, shopCat, searchQ])
 
   const filteredSkins = skinsLib.filter((s) => !searchQ.trim() || s.name.toLowerCase().includes(searchQ.trim().toLowerCase()))
   const filteredCapes = capesLib.filter((c) => !searchQ.trim() || c.name.toLowerCase().includes(searchQ.trim().toLowerCase()))
 
   return (
     <div className="flex-1 flex flex-col px-5 pb-4 gap-3 overflow-hidden page-enter">
-      {/* Top Action Strip (exact match to Image 4 top-right buttons) */}
-      <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 pt-1">
-        <button
-          onClick={() => { onUpdateSettings({ customSkinData: null, activeSkinId: null, showCape: false }); flash('Reset skin & hid cape') }}
-          className="magma-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-200"
-        >
-          × Remove all
-        </button>
-        <button
-          onClick={() => window.abyssAPI?.openFolder?.('wardrobe_library')}
-          className="magma-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 flex items-center gap-1.5"
-        >
-          <FolderOpen className="w-3.5 h-3.5 text-orange-300" /> Library
-        </button>
-        <button
-          onClick={tab === 'capes' ? handleUploadCape : handleUploadSkin}
-          className="magma-play-btn px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5"
-        >
-          <Upload className="w-3.5 h-3.5" /> {tab === 'capes' ? 'Upload cape' : 'Upload skin'}
-        </button>
+      {/* Hidden reliable HTML file pickers as guaranteed fallback */}
+      <input
+        ref={skinFileRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        onChange={(e) => { handleFileInputFallback('skin', e.target.files?.[0]); e.target.value = '' }}
+      />
+      <input
+        ref={capeFileRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        onChange={(e) => { handleFileInputFallback('cape', e.target.files?.[0]); e.target.value = '' }}
+      />
+
+      {/* Top Action Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 shrink-0 pt-1">
+        {eco?.user ? (
+          <div className="flex items-center gap-2 text-xs">
+            <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 font-black">
+              ✦ {eco.user.coins ?? 0} ABYSS COINS
+            </span>
+            <span className="text-[11px] text-slate-400 hidden sm:inline">
+              Equipped slots: <strong className="text-orange-200">{Object.keys(eco.user.equipped || {}).length}</strong>
+            </span>
+          </div>
+        ) : <div />}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => { onUpdateSettings({ customSkinData: null, activeSkinId: null, showCape: false }); flash('Reset skin & hid cape') }}
+            className="magma-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-200"
+          >
+            × Reset
+          </button>
+          <button
+            onClick={() => window.abyssAPI?.openFolder?.('wardrobe_library')}
+            className="magma-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 flex items-center gap-1.5"
+            title="Open saved skin/cape library folder"
+          >
+            <FolderOpen className="w-3.5 h-3.5 text-orange-300" />
+          </button>
+          <button
+            onClick={handleUploadCape}
+            className="magma-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-orange-200 flex items-center gap-1.5"
+          >
+            <Upload className="w-3.5 h-3.5" /> Upload cape
+          </button>
+          <button
+            onClick={handleUploadSkin}
+            className="magma-play-btn px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5"
+          >
+            <Upload className="w-3.5 h-3.5" /> Upload skin
+          </button>
+        </div>
       </div>
 
-      {/* Main Split: Left 3D Lava Showcase + Right Icon-Tab Grid (exact match to Image 4) */}
+      {/* Main Split: Left 3D Lava Showcase + Right Icon-Tab Grid */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4 min-h-0 overflow-hidden">
         {/* Left: Fiery 3D Showcase Stage */}
         <div className="relative overflow-hidden rounded-3xl border border-orange-500/35 bg-[#120909] flex flex-col items-center justify-end p-4 shadow-[0_18px_46px_rgba(0,0,0,0.65)]">
@@ -180,12 +283,25 @@ export default function WardrobePage({
               showCape={settings.showCape}
               characterAnim={settings.characterAnim}
               capeAnim={settings.capeAnim}
+              equipped={eco?.user?.equipped || {}}
               width={300}
               height={390}
-              zoom={0.88}
+              zoom={0.86}
             />
           </div>
-          {/* Animation Mini Toggles */}
+          {/* Active Cosmetics Pills under 3D Preview */}
+          {eco?.user && Object.keys(eco.user.equipped || {}).length > 0 && (
+            <div className="relative z-20 flex flex-wrap justify-center gap-1 mb-1.5">
+              {Object.entries(eco.user.equipped || {}).slice(0, 4).map(([slot, cid]) => {
+                const it = (eco.catalog || []).find((x) => x.id === cid)
+                return (
+                  <span key={slot} className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/60 border border-orange-500/40 text-orange-200">
+                    {it ? it.name.split(' ').slice(0, 2).join(' ') : slot}
+                  </span>
+                )
+              })}
+            </div>
+          )}
           <div className="relative z-20 flex gap-1.5 w-full mt-1">
             {[
               ['showCape', 'Cape'],
@@ -207,7 +323,6 @@ export default function WardrobePage({
 
         {/* Right: Icon Tabs + Search + Cards Grid */}
         <div className="flex flex-col gap-3 min-w-0 overflow-hidden">
-          {/* Square Icon Tabs (exact match to Image 4) */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 shrink-0">
             {TOP_TABS.map(({ id, label, icon: Icon }) => {
               const active = tab === id
@@ -228,14 +343,13 @@ export default function WardrobePage({
             })}
           </div>
 
-          {/* Search Row */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="relative flex-1">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="relative flex-1 min-w-[180px]">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
-                placeholder="Search skins, capes or cosmetics..."
+                placeholder="Search skins, capes, wings, pets..."
                 className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#181213]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-orange-400"
               />
             </div>
@@ -254,25 +368,43 @@ export default function WardrobePage({
             )}
           </div>
 
+          {tab === 'shop' && (
+            <div className="flex gap-1.5 overflow-x-auto pb-0.5 shrink-0">
+              {SHOP_CATS.map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => setShopCat(id)}
+                  className={`px-3 py-1 rounded-lg text-[11px] font-bold border shrink-0 transition ${
+                    shopCat === id
+                      ? 'bg-orange-500/25 border-orange-400 text-orange-100'
+                      : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {toast && (
             <div className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-xs font-bold text-emerald-200 shrink-0">
               {toast}
             </div>
           )}
+          {errToast && (
+            <div className="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/35 text-xs font-bold text-rose-200 shrink-0">
+              {errToast}
+            </div>
+          )}
 
-          {/* Grid Panel */}
           <div className="flex-1 overflow-y-auto pr-1 space-y-4">
-            {/* SKINS TAB (full persistent upload history!) */}
             {(tab === 'skins' || tab === 'looks') && (
               <div className="space-y-2.5">
                 <p className="text-xs font-extrabold text-white">Mine — Saved Skins ({skinsLib.length})</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                  {/* Default Abyss Skin */}
                   <div
                     onClick={() => { onUpdateSettings({ customSkinData: null, activeSkinId: null }); flash('Equipped Default Abyss') }}
-                    className={`rounded-2xl p-3 cursor-pointer flex flex-col items-center gap-2 text-center ${
-                      !settings.customSkinData ? 'magma-card-active' : 'magma-card'
-                    }`}
+                    className={`rounded-2xl p-3 cursor-pointer flex flex-col items-center gap-2 text-center ${!settings.customSkinData ? 'magma-card-active' : 'magma-card'}`}
                   >
                     <div className="w-16 h-16 rounded-xl bg-black/45 border border-white/10 flex items-center justify-center">
                       <RotateCcw className="w-6 h-6 text-orange-300" />
@@ -281,7 +413,6 @@ export default function WardrobePage({
                     {!settings.customSkinData && <span className="text-[9px] font-black px-2 py-0.5 rounded bg-orange-500/25 text-orange-200">Equipped</span>}
                   </div>
 
-                  {/* Every Previously Uploaded Skin */}
                   {filteredSkins.map((item) => {
                     const active = settings.activeSkinId === item.id || (settings.customSkinData && settings.customSkinData === item.dataUrl)
                     const isRenaming = renamingKey === `skin:${item.id}`
@@ -312,7 +443,6 @@ export default function WardrobePage({
                     )
                   })}
 
-                  {/* Upload Skin Glow Card (exact match to Image 4!) */}
                   <button
                     onClick={handleUploadSkin}
                     className="rounded-2xl p-3 border-2 border-dashed border-orange-500/35 hover:border-orange-400 bg-[#1a1111]/70 flex flex-col items-center justify-center gap-2 min-h-[156px] transition group"
@@ -327,7 +457,6 @@ export default function WardrobePage({
               </div>
             )}
 
-            {/* CAPES TAB (uploaded history + built-in presets) */}
             {(tab === 'capes' || tab === 'looks') && (
               <div className="space-y-3">
                 <p className="text-xs font-extrabold text-white">Capes — Uploaded History ({capesLib.length}) & Built-In</p>
@@ -374,32 +503,50 @@ export default function WardrobePage({
               </div>
             )}
 
-            {/* SHOP / PETS / EMOTES TAB */}
+            {/* SHOP / PETS / EMOTES — Rich Visual Cosmetic Artwork Cards! */}
             {(tab === 'shop' || tab === 'pets' || tab === 'emotes') && (!eco?.user ? (
               <div className="flex justify-center py-2"><AbyssAuthCard eco={eco} compact onSuccess={flash} /></div>
             ) : (
-              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {filteredCatalog.map((item) => {
                   const owned = (eco.user.ownedCosmetics || []).includes(item.id)
                   const equipped = eco.user.equipped?.[item.slot] === item.id
+                  const r = RARITY_STYLE[item.rarity] || RARITY_STYLE.common
                   return (
-                    <div key={item.id} className={`rounded-2xl p-3.5 flex flex-col gap-2 ${equipped ? 'magma-card-active' : 'magma-card'}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[9px] font-black uppercase text-orange-300">{item.rarity}</span>
+                    <div
+                      key={item.id}
+                      className={`rounded-2xl p-3.5 flex flex-col gap-2.5 border transition bg-gradient-to-b ${r.bg} ${
+                        equipped ? 'border-orange-400 shadow-[0_0_24px_rgba(255,107,43,0.34)]' : r.border
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className={`text-[9px] font-black uppercase tracking-wider ${r.text}`}>{r.label} • {item.slot.replace('_', ' ')}</span>
                         <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${item.inGameSupported ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}`}>
                           {item.inGameSupported ? 'IN-GAME' : 'PREVIEW'}
                         </span>
                       </div>
-                      <div className="h-1.5 rounded-full" style={{ background: `linear-gradient(90deg, ${(item.colors || ['#f97316', '#ef4444']).join(', ')})` }} />
-                      <p className="text-xs font-extrabold text-white">{item.name}</p>
-                      <p className="text-[10px] text-slate-400 line-clamp-2">{item.description}</p>
+
+                      <div className="flex items-center gap-3">
+                        <CosmeticPreview item={item} size={82} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-black text-white leading-snug">{item.name}</p>
+                          <p className="text-[10.5px] text-slate-300/85 line-clamp-2 mt-1 leading-relaxed">{item.description}</p>
+                        </div>
+                      </div>
+
                       <div className="mt-auto pt-1">
                         {owned ? (
-                          <button onClick={() => eco.equipCosmetic(item.slot, equipped ? null : item.id)} className={`w-full py-1.5 rounded-xl text-[11px] font-extrabold ${equipped ? 'bg-white/10 text-orange-200' : 'magma-play-btn'}`}>
-                            {equipped ? 'Unequip' : 'Equip'}
+                          <button
+                            onClick={() => eco.equipCosmetic(item.slot, equipped ? null : item.id).then(() => flash(equipped ? `Unequipped ${item.name}` : `Equipped ${item.name}!`)).catch((e) => fail(e.message))}
+                            className={`w-full py-1.5 rounded-xl text-[11px] font-extrabold ${equipped ? 'bg-orange-500/25 border border-orange-400 text-orange-100' : 'magma-play-btn'}`}
+                          >
+                            {equipped ? 'Equipped ✓ (Unequip)' : 'Equip'}
                           </button>
                         ) : (
-                          <button onClick={() => eco.buyCosmetic(item.id).then(() => flash(`Unlocked ${item.name}!`)).catch((e) => flash(e.message))} className="w-full py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold hover:bg-amber-500/35">
+                          <button
+                            onClick={() => eco.buyCosmetic(item.id).then(() => flash(`Unlocked ${item.name}!`)).catch((e) => fail(e.message))}
+                            className="w-full py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold hover:bg-amber-500/35 transition"
+                          >
                             Buy ✦ {item.priceCoins}
                           </button>
                         )}
@@ -410,7 +557,6 @@ export default function WardrobePage({
               </div>
             ))}
 
-            {/* ACCOUNTS TAB */}
             {tab === 'accounts' && (
               <div className="space-y-4">
                 {eco?.user ? (
