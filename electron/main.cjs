@@ -1130,7 +1130,16 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings, cosmetic
     )
 
     // 5. Sanitize JVM arguments so duplicate/typo -Xmx/-Xms never collide with memory.max
-    const customArgs = javaManager.sanitizeJvmArgs(instance.jvmArgs)
+    //    AND ensure Minecraft multiplayer networking works reliably on dual-stack IPv4/IPv6 ISPs (e.g. Jio/Airtel)
+    const rawCustomArgs = javaManager.sanitizeJvmArgs(instance.jvmArgs)
+      .filter((arg) => arg !== '--disableMultiplayer' && arg !== '--disableChat' && arg !== '--demo')
+    const hasArgPrefix = (prefix) => rawCustomArgs.some((a) => String(a).startsWith(prefix))
+    const networkArgs = []
+    if (!hasArgPrefix('-Djava.net.preferIPv4Stack=')) networkArgs.push('-Djava.net.preferIPv4Stack=true')
+    if (!hasArgPrefix('-Djava.net.preferIPv6Addresses=')) networkArgs.push('-Djava.net.preferIPv6Addresses=false')
+    if (!hasArgPrefix('-Djava.net.useSystemProxies=')) networkArgs.push('-Djava.net.useSystemProxies=false')
+    // Ensure Mojang/Yggdrasil session check never hangs offline DNS lookups unnecessarily
+    const customArgs = [...networkArgs, ...rawCustomArgs]
     const maxRamMb = Math.max(1536, Math.min(12288, Number(instance.ramMb) || 3584))
     const minRamMb = Math.min(512, maxRamMb)
 
@@ -1148,7 +1157,26 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings, cosmetic
       }
     }
 
-    const auth = Authenticator.getAuth(account?.username || 'Player')
+    // 7. CRITICAL FIX: Replace broken MCLC Authenticator.getAuth() (which cached a DNS v3 UUID
+    //    and sent meta.type='mojang' + fake session token) with Mojang-spec OfflinePlayer UUID
+    //    so LAN & online-mode=false multiplayer servers connect cleanly with consistent player data!
+    const playerName = String(account?.username || 'Player').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16) || 'Player'
+    const playerUuid = offlineUuid(playerName)
+    const auth = {
+      access_token: '0',
+      client_token: '0',
+      uuid: playerUuid,
+      name: playerName,
+      user_properties: '{}',
+      meta: {
+        type: 'legacy',
+        xuid: '0',
+        clientId: '0',
+        demo: false,
+      },
+    }
+    sendEvent('launch:log', `[Abyss] Multiplayer networking ready (IPv4 forced, system proxy bypass, player=${playerName}, uuid=${playerUuid})`)
+    sendEvent('launch:log', `[Abyss] Tip: Offline/Abyss accounts join LAN & online-mode=false servers. If a server times out, allow Java (${javaInfo.path}) in Windows Firewall.`)
     const launcher = new Client()
     const opts = {
       authorization: auth,

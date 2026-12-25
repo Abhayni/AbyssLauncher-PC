@@ -55,29 +55,25 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.4.0-pc
-          name: "Abyss Launcher PC v2.4.0 — Real 3D Animated In-Game Cosmetics & Magma Showcase"
+          tag_name: v2.4.1-pc
+          name: "Abyss Launcher PC v2.4.1 — Multiplayer Network Fix + Real 3D Animated Cosmetics"
           body: |
-            ## Abyss Launcher PC v2.4.0 — 3D Animated Cosmetics Edition
-            Created by **Abhay (@Abhayni)** — Real 3D animated cosmetics synced into Minecraft via **AbyssWardrobeMod v1.3.0**!
+            ## Abyss Launcher PC v2.4.1
+            Created by **Abhay (@Abhayni)** — Fixed in-game multiplayer networking & bundled **3D Animated Cosmetics**!
 
             ### Recommended Download
-            - **`AbyssLauncher-PC-2.4.0-Setup-x64.exe`** — Real Windows installer (Start Menu, Desktop shortcut, preserves app data!)
-            - **`AbyssLauncher-PC-2.4.0-Portable-x64.exe`** — Standalone portable build
-            - **`AbyssLauncher-PC-2.4.0-x86_64.AppImage`** — Linux AppImage
+            - **`AbyssLauncher-PC-2.4.1-Setup-x64.exe`** — Real Windows installer (Start Menu, Desktop shortcut, preserves app data!)
+            - **`AbyssLauncher-PC-2.4.1-Portable-x64.exe`** — Standalone portable build
+            - **`AbyssLauncher-PC-2.4.1-x86_64.AppImage`** — Linux AppImage
             - **Companion Fabric Mod (14 MC versions `1.20.4–1.21.11`):** https://github.com/Abhayni/AbyssWardrobeMod/releases/tag/v1.3.0
             - **Create ID & Password on Website:** https://abyss-launcher.cloud.run
 
-            ### New in v2.4.0
-            - **Real 3D Animated Attachments in Launcher Preview (`Skin3DShowcase.jsx`):**
-              - Three.js 3D **Flapping Inferno Dragon Wings** (plus Abyss Dragon, Angel, Demon & Cyber Valkyrie!)
-              - **Rotating 3D Magma Halo** & **Cyber Sovereign Crown**
-              - **Curved 3D Obsidian Shadow Horns** (anchored to head rotation!)
-              - **Orbiting 3D Flapping Ember Phoenix / Ender Dragon / Shadow Wolf / Star Wisp Pet**
-              - **Crossed 3D Twin Katanas** & **Volcanic Magma Rock Pedestal** with glowing lava veins!
-            - **Abyss Vortex Cape** (`cape_abyss_vortex`) + crisp pixel-art shop card renders with **live `Preview` | `Buy` / `Equip`** buttons!
-            - **Live In-Game Sync to `AbyssWardrobeMod v1.3.0`:** Automatically writes `abyss_wardrobe/cosmetics_manifest.json` across every instance whenever you equip cosmetics or launch Minecraft.
-            - Preserves v2.3.0 Strict Magma Login Gate, working Upload Skin/Cape, Unified Instance Hub, Modrinth Shaders/Packs + direct upload, and fullscreen fix.
+            ### Fixed in v2.4.1 (Multiplayer Network Fix)
+            - **Forced IPv4 networking (`-Djava.net.preferIPv4Stack=true -Djava.net.preferIPv6Addresses=false -Djava.net.useSystemProxies=false`)** — fixes `Network is unreachable` / server ping timeouts on dual-stack IPv6 ISPs (like Jio/Airtel) and broken system proxies!
+            - **Fixed Offline Auth & UUID:** Replaced MCLC's broken `Authenticator.getAuth()` (which cached a DNS UUID & sent fake `mojang` session tokens) with proper Mojang-spec `OfflinePlayer:<username>` MD5 UUID and clean `legacy` offline auth (`access_token: 0`, `demo: false`).
+            - **Stripped accidental `--disableMultiplayer`, `--disableChat`, and `--demo` flags** from custom JVM args.
+            - **Note:** Offline/Abyss accounts join **LAN worlds** and **`online-mode=false` (cracked)** multiplayer servers; official **`online-mode=true`** servers (like Hypixel) require a genuine Microsoft Minecraft Java license.
+            - Includes everything from **v2.4.0**: Real Three.js 3D animated wings, rotating magma halo, obsidian shadow horns, orbiting Ember Phoenix pet, twin katanas, Abyss Vortex cape, and live sync to `AbyssWardrobeMod v1.3.0`!
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage
