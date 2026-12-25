@@ -73,9 +73,6 @@ export default function InstancesPage({
     onCreateInstance(inst)
     setEditingId(id)
     setShowCreate(false)
-    if (form.loader === 'fabric' && form.includeFpsMods) {
-      await onInstallFpsMods(inst)
-    }
   }
 
   return (
@@ -321,24 +318,6 @@ export default function InstancesPage({
                   </select>
                 </div>
               </div>
-
-              {form.loader === 'fabric' && (
-                <button
-                  type="button"
-                  onClick={() => setForm({ ...form, includeFpsMods: !form.includeFpsMods })}
-                  className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${
-                    form.includeFpsMods ? 'bg-cyan-400/15 border-cyan-400/60' : 'bg-white/5 border-white/10'
-                  }`}
-                >
-                  <div>
-                    <p className="text-xs font-bold text-white">Do you want Abyss FPS Mods?</p>
-                    <p className="text-[11px] text-slate-400">Auto-installs 15 Modrinth Fabric mods (Sodium, Lithium, etc.)</p>
-                  </div>
-                  <span className={`w-8 h-4.5 rounded-full p-0.5 flex items-center transition ${form.includeFpsMods ? 'bg-cyan-400 justify-end' : 'bg-slate-700 justify-start'}`}>
-                    <span className="w-3.5 h-3.5 rounded-full bg-[#06111e]" />
-                  </span>
-                </button>
-              )}
 
               <div>
                 <label className="text-[11px] font-semibold text-slate-400 block mb-1">Default FPS Profile</label>

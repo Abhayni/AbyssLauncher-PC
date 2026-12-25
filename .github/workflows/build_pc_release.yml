@@ -55,16 +55,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0-pc
-          name: "Abyss Launcher PC v1.1.0 (In-Game Abyss Wardrobe Mod + Auto-Sync)"
+          tag_name: v1.2.0-pc
+          name: "Abyss Launcher PC v1.2.0 (Abyss Core 1-Click Installer + Wardrobe v1.2.1)"
           body: |
-            ## Abyss Launcher PC v1.1.0
+            ## Abyss Launcher PC v1.2.0
             Created by **Abhay (@Abhayni)** — Cosmic, high-FPS **Minecraft: Java Edition** launcher for PC!
 
-            ### New in v1.1.0 — In-Game Skins & Abyss Capes!
-            - **Auto-Installed `Abyss Wardrobe` Fabric Mod (MC 1.21.4 & 1.21.1)**: Automatically bundles/installs `abyss-wardrobe-<mc>-1.0.0.jar` into every Fabric instance's `mods/` folder!
-            - **Live Launcher → Game Sync**: Your active Skin PNG & Abyss Cape automatically sync to `instances/<id>/abyss_wardrobe/` on launch so they render **inside Minecraft** (F5, first-person hand, inventory paper doll, Elytra & WaveyCapes!).
-            - **Essential-Style In-Game Swapper**: Press **`K`** anytime in-game (or click **`✦ Wardrobe`** in the Pause Menu) to swap skins, capes, and Wide/Slim models live!
+            ### New in v1.2.0
+            - **Single `Abyss Core` Button Inside Mods Tab**: Removed hidden auto-install hooks from instance creation & launch. Click **`Install Abyss Core`** inside **Mods** to download all **15 real Modrinth Fabric FPS mods + `Abyss Wardrobe v1.2.1`** with live progress!
+            - Offline-bundled **`Abyss Wardrobe v1.2.1`** (MC 1.21.11 blur crash fixed!) for `1.21.11`, `1.21.4`, and `1.21.1` (plus online download for `1.20.4 – 1.21.10`).
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage

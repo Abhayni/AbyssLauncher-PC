@@ -391,8 +391,14 @@ ipcMain.handle('abyss:installFpsMods', async (_e, { instanceId, mcVersion }) => 
     }
   }
 
-  // Also auto-install bundled Abyss Wardrobe mod & sync active Skin/Cape
-  await syncWardrobeAndMod({ id: instanceId, mcVersion, loader: 'fabric' }, loadConfig().settings || {})
+  // Also install bundled/release Abyss Wardrobe v1.2.1 mod & sync active Skin/Cape
+  sendEvent('fpsmods:progress', {
+    current: CORE_FPS_SLUGS.length + 1,
+    total: CORE_FPS_SLUGS.length + 1,
+    label: 'Abyss Wardrobe',
+    status: `Installing Abyss Wardrobe v1.2.1 for MC ${mcVersion}...`,
+  })
+  await syncWardrobeAndMod({ id: instanceId, mcVersion, loader: 'fabric' }, loadConfig().settings || {}, true)
   installed.push('Abyss Wardrobe')
 
   return { installed, skipped }
@@ -419,7 +425,7 @@ function getCapeSourcePath(capePreset) {
   return null
 }
 
-async function syncWardrobeAndMod(instance, settings) {
+async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
   try {
     const instRoot = path.join(INSTANCES_DIR, instance.id)
     const wardrobeDir = path.join(instRoot, 'abyss_wardrobe')
@@ -465,15 +471,14 @@ async function syncWardrobeAndMod(instance, settings) {
     }
     fs.writeFileSync(cfgPath, JSON.stringify(nextCfg, null, 2))
 
-    // 4. Auto-install Abyss Wardrobe Fabric mod JAR for supported MC versions
-    if (instance.loader === 'fabric') {
+    // 4. Only install Abyss Wardrobe Fabric mod JAR when explicitly requested via Abyss Core button
+    if (includeModJar && instance.loader === 'fabric') {
       const modsDir = path.join(instRoot, 'mods')
       fs.mkdirSync(modsDir, { recursive: true })
       const jarName = `abyss-wardrobe-${instance.mcVersion}-1.2.1.jar`
-      const bundledName = `abyss-wardrobe-${instance.mcVersion}-1.2.1.jar`
       const already = fs.readdirSync(modsDir).some((f) => f.startsWith(`abyss-wardrobe-${instance.mcVersion}`) && f.endsWith('.jar'))
       if (!already) {
-        const localAsset = path.join(__dirname, `../dist/assets/mods/${bundledName}`)
+        const localAsset = path.join(__dirname, `../dist/assets/mods/${jarName}`)
         const destJar = path.join(modsDir, jarName)
         if (fs.existsSync(localAsset)) {
           fs.copyFileSync(localAsset, destJar)

@@ -65,15 +65,15 @@ export default function ModsPage({ activeInstance, fpsProgress, onInstallFpsMods
 
   return (
     <div className="flex-1 flex flex-col gap-3 px-5 pb-5 overflow-hidden page-enter">
-      {/* Header + Abyss Core Pack Banner */}
-      <div className="glass-panel rounded-2xl p-4 flex items-center justify-between gap-4">
+      {/* Single Abyss Core 1-Click Installer Banner */}
+      <div className="glass-panel rounded-2xl p-4 flex items-center justify-between gap-4 border border-cyan-400/35">
         <div>
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-400" />
-            <h2 className="text-base font-bold text-white">Abyss FPS Core Pack — 15 Real Fabric Mods</h2>
+            <h2 className="text-base font-bold text-white">Abyss Core — 15 FPS Mods + Abyss Wardrobe v1.2.1</h2>
           </div>
           <p className="text-[11px] text-slate-400 mt-0.5 truncate max-w-[680px]">
-            {ABYSS_CORE_MODS.join(' • ')}
+            {ABYSS_CORE_MODS.join(' • ')} • Abyss Wardrobe
           </p>
         </div>
         <button
@@ -82,7 +82,7 @@ export default function ModsPage({ activeInstance, fpsProgress, onInstallFpsMods
           className="cyan-play-btn px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 disabled:opacity-50"
         >
           <Download className="w-3.5 h-3.5" />
-          {fpsProgress ? `${fpsProgress.current}/${fpsProgress.total}` : `Install to ${activeInstance?.mcVersion || 'Fabric'}`}
+          {fpsProgress ? `Installing ${fpsProgress.current}/${fpsProgress.total}` : `Install Abyss Core`}
         </button>
       </div>
 
