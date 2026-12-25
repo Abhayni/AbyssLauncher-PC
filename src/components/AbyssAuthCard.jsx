@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Mail, Sparkles, Cloud, Server, ShieldCheck, ExternalLink, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Mail, Sparkles, Cloud, Server, ShieldCheck, ExternalLink, CheckCircle2, AlertCircle, Globe } from 'lucide-react'
 import { getEcoUrl, setEcoUrl } from '../lib/abyssEcosystem'
+import { ABYSS_PORTAL_URL, fetchPortalPlayer } from '../lib/localAbyssCatalog'
 import { getSupabaseConfig, saveSupabaseConfig, isSupabaseConfigured, abyssSupabase } from '../lib/abyssSupabase'
 
 export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
   const [tab, setTab] = useState('local') // 'local' | 'cloud' | 'server'
+  const [portalRef, setPortalRef] = useState('')
   const [authMode, setAuthMode] = useState('login')
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
@@ -46,6 +48,46 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
             <h2 className="text-base font-extrabold text-white">Sign In — Abyss Account</h2>
             <p className="text-[11px] text-slate-400">Cosmetics, Capes, Wardrobe, Coins & Social</p>
           </div>
+        </div>
+      </div>
+
+      {/* Live Abyss Accounts Portal Banner */}
+      <div className="p-3 rounded-xl bg-gradient-to-r from-cyan-500/15 to-fuchsia-500/15 border border-cyan-400/35 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-extrabold text-cyan-200 flex items-center gap-1.5">
+            <Globe className="w-3.5 h-3.5" /> Official Abyss Accounts Website
+          </span>
+          <button
+            onClick={() => {
+              if (window.abyssAPI?.openExternal) window.abyssAPI.openExternal(ABYSS_PORTAL_URL)
+              else window.open(ABYSS_PORTAL_URL, '_blank', 'noopener,noreferrer')
+            }}
+            className="px-2.5 py-1 rounded-lg bg-cyan-400/25 hover:bg-cyan-400/40 text-[10px] font-extrabold text-cyan-100 flex items-center gap-1"
+          >
+            Open Website <ExternalLink className="w-3 h-3" />
+          </button>
+        </div>
+        <div className="flex gap-1.5">
+          <input
+            type="text"
+            value={portalRef}
+            onChange={(e) => setPortalRef(e.target.value)}
+            placeholder="Link Portal Username or ABY-XXXX-XXXX"
+            className="flex-1 px-2.5 py-1.5 rounded-lg bg-black/45 border border-white/15 text-[11px] text-white"
+          />
+          <button
+            disabled={busy || !portalRef.trim()}
+            onClick={() => run(async () => {
+              const data = await fetchPortalPlayer(portalRef)
+              const p = data.player
+              await eco.signInLocal({ username: p.username, email: '', abyssId: p.abyssId, equipped: p.equipped })
+              setMsg(`Linked ${p.username} (${p.abyssId}) from Abyss Portal! Status: ${p.status}. Full chat/purchases stay on the Portal website.`)
+              onSuccess?.(`Linked ${p.username} (${p.abyssId})!`)
+            })}
+            className="px-3 py-1.5 rounded-lg cyan-play-btn text-[11px] font-extrabold disabled:opacity-50"
+          >
+            Link ID
+          </button>
         </div>
       </div>
 

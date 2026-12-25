@@ -20,9 +20,20 @@ export const LOCAL_COSMETICS_CATALOG = [
   { id: 'nametag_abyss_glow', name: 'Abyss Gradient Name Tag', category: 'name_tag', slot: 'name_tag', rarity: 'rare', priceCoins: 120, animated: true, inGameSupported: true, colors: ['#00E5FF', '#C084FC'], description: 'Electric-blue to purple glowing name tag.' },
 ]
 
+export const ABYSS_PORTAL_URL = 'https://abyss-portal-740957167610.asia-southeast1.run.app'
 export const LOCAL_PROFILE_KEY = 'abyss.localProfile.v1'
 export const STARTER_OWNED = ['cape_abyss_void', 'emote_cosmic_wave']
 export const STARTER_COINS = 1000
+
+export async function fetchPortalPlayer(ref, portalUrl = ABYSS_PORTAL_URL) {
+  const clean = String(ref || '').trim()
+  if (!clean) throw new Error('Enter your unique Username or ABY-XXXX-XXXX ID')
+  const base = String(portalUrl || ABYSS_PORTAL_URL).trim().replace(/\/+$/, '')
+  const res = await fetch(`${base}/api/public/player/${encodeURIComponent(clean)}`)
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || `Player not found (HTTP ${res.status})`)
+  return data
+}
 
 export function makeAbyssId() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -46,17 +57,17 @@ export function saveLocalProfile(profile) {
   } catch {}
 }
 
-export function createLocalProfile({ username, email = '' }) {
+export function createLocalProfile({ username, email = '', abyssId = null, equipped = null, mode = 'local' }) {
   const cleanName = String(username || '').trim().slice(0, 24) || (email ? email.split('@')[0].slice(0, 24) : 'AbyssPlayer')
   const profile = {
-    id: `local-${Date.now()}`,
+    id: `${mode}-${Date.now()}`,
     username: cleanName,
     email: String(email || '').trim().toLowerCase(),
-    abyssId: makeAbyssId(),
-    mode: 'local',
+    abyssId: abyssId || makeAbyssId(),
+    mode,
     coins: STARTER_COINS,
-    ownedCosmetics: [...STARTER_OWNED],
-    equipped: { cape: 'cape_abyss_void' },
+    ownedCosmetics: [...STARTER_OWNED, ...Object.values(equipped || {}).filter(Boolean)].filter((v, i, a) => a.indexOf(v) === i),
+    equipped: equipped && Object.keys(equipped).length ? equipped : { cape: 'cape_abyss_void' },
     favorites: [],
     loadouts: [],
     createdAt: new Date().toISOString(),

@@ -354,7 +354,7 @@ export default function SettingsPage({ settings, systemInfo, onUpdateSettings })
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-base font-extrabold text-white">Abyss Launcher PC</h2>
-            <p className="text-xs text-cyan-300 font-semibold mt-0.5">Created by Abhay (@Abhayni) • v1.7.0</p>
+            <p className="text-xs text-cyan-300 font-semibold mt-0.5">Created by Abhay (@Abhayni) • v1.8.0</p>
             <p className="text-[11px] text-slate-400 mt-2 max-w-xl">
               Acknowledgements: Abhay (@Abhayni) — Design, Cosmic UI, Capes & FPS Mod Flow. Powered by open-source technologies: Electron, React, skinview3d, minecraft-launcher-core, FabricMC Meta, Modrinth API & Supabase. Companion ideas adapted from millida/launcher (GPL-3.0).
             </p>

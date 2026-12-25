@@ -217,10 +217,10 @@ export default function App() {
     notifications: ecoNotifs,
     unreadNotifs: ecoUnreadNotifs,
     refresh: ecoRefresh,
-    signInLocal: async ({ username, email }) => {
+    signInLocal: async (payload) => {
       ecoSockRef.current?.()
       setEcoToken(null)
-      const prof = createLocalProfile({ username, email })
+      const prof = createLocalProfile(payload)
       setEcoCatalog(LOCAL_COSMETICS_CATALOG)
       setEcoUser(prof)
       setEcoWs(false)

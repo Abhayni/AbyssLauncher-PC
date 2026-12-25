@@ -55,23 +55,19 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.0-pc
-          name: "Abyss Launcher PC v1.7.0 (Real Windows Installer Setup.exe, Single-Instance App & Saved Skin/Cape Library)"
+          tag_name: v1.8.0-pc
+          name: "Abyss Launcher PC v1.8.0 (Linked to Live Abyss Accounts Portal)"
           body: |
-            ## Abyss Launcher PC v1.7.0
+            ## Abyss Launcher PC v1.8.0
             Created by **Abhay (@Abhayni)** — Cosmic, high-FPS **Minecraft: Java Edition** launcher for PC!
 
             ### Recommended Download (Real Windows App!)
-            - **Download `AbyssLauncher-PC-1.7.0-Setup-x64.exe`** to install Abyss Launcher properly into **Start Menu**, **Desktop**, and **Apps & Features** (with custom cosmic icon!). You never have to hunt for the file in Explorer again.
-            - (`Portable-x64.exe` is now a separate file so it never overwrites `Setup.exe`!)
+            - **Download `AbyssLauncher-PC-1.8.0-Setup-x64.exe`** for automatic **Start Menu**, **Desktop**, and **Apps & Features** installation (with custom cosmic icon & safe app data preservation!).
+            - Live **Abyss Accounts Website:** https://abyss-portal-740957167610.asia-southeast1.run.app
 
-            ### New in v1.7.0
-            - **Fixed Installer Overwrite Bug**: Previously `portable` overwrote `nsis` with the exact same filename (`AbyssLauncher-PC-x64.exe`). Now `Setup-x64.exe` (NSIS installer with Desktop + Start Menu shortcuts + `deleteAppDataOnUninstall: false`) and `Portable-x64.exe` are distinct!
-            - **Native Desktop App Behavior**: Added multi-size Windows `build/icon.ico`, `AppUserModelId` (clean Taskbar pinning & grouping), **Single-Instance Lock** (clicking the shortcut focuses your open launcher instead of opening duplicates), `autoHideMenuBar`, and a 1-click **Create Desktop & Start Menu Shortcut** button in Settings.
-            - **Persistent Skin & Cape Upload Library (History)**: Every Skin PNG and Cape PNG you upload is saved permanently on disk (`~/.abysslauncher/wardrobe_library/{skins,capes}/`) with SHA-256 deduplication and auto-migration of your previous skin/cape!
-              - Dedicated **`My Skins`** & **`Capes`** tabs with crisp pixel-art head/cape thumbnails, upload date, `ACTIVE`/`EQUIPPED` badge, **multi-file upload**, **Quick Recent Switch**, inline **Rename**, **Delete**, and **Auto / Classic (Steve) / Slim (Alex)** model picker.
-              - Home bottom-right Account pill now displays your **real uploaded Minecraft skin avatar**!
-            - **Bug Fixes**: Deep-merged `loadConfig()` + atomic `saveConfig()`, fixed `syncWardrobeAndMod` stale PNG cleanup when resetting skin/disabling cape, and fixed Quick Studio cape/wallpaper toggles.
+            ### New in v1.8.0
+            - **Linked to Live Abyss Accounts Portal**: Open the live website directly from Wardrobe / Friends (`Open Website`), claim your **globally unique username** & permanent **`ABY-XXXX-XXXX` ID** with Google Sign-In, manage live **Online / In-Game / Offline** presence, Friends, Chat & Cosmetics Shop, and link your ID right inside the launcher!
+            - Includes all **v1.7.0** features: distinct `Setup-x64.exe` installer, single-instance app behavior, multi-res `icon.ico`, persistent **My Skins & Capes Upload Library** with pixel-art thumbnails, and **v1.6.0** `_JAVA_OPTIONS` Exit Code 1 crash bypass.
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage
