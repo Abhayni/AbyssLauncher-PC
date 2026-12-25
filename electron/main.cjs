@@ -473,10 +473,11 @@ async function syncWardrobeAndMod(instance, settings) {
     if (instance.loader === 'fabric' && SUPPORTED_WARDROBE_MC.has(instance.mcVersion)) {
       const modsDir = path.join(instRoot, 'mods')
       fs.mkdirSync(modsDir, { recursive: true })
-      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.0.0.jar`
+      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.1.0.jar`
+      const bundledName = `abyss-wardrobe-${instance.mcVersion}-1.0.0.jar`
       const already = fs.readdirSync(modsDir).some((f) => f.startsWith(`abyss-wardrobe-${instance.mcVersion}`) && f.endsWith('.jar'))
       if (!already) {
-        const localAsset = path.join(__dirname, `../dist/assets/mods/${jarName}`)
+        const localAsset = path.join(__dirname, `../dist/assets/mods/${bundledName}`)
         const destJar = path.join(modsDir, jarName)
         if (fs.existsSync(localAsset)) {
           fs.copyFileSync(localAsset, destJar)
