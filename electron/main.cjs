@@ -6,12 +6,13 @@ const https = require('https')
 const crypto = require('crypto')
 const { execFile } = require('child_process')
 const { Client, Authenticator } = require('minecraft-launcher-core')
+const abyssToolkit = require('./abyss-toolkit.cjs')
 
 const DATA_ROOT = path.join(os.homedir(), '.abysslauncher')
 const INSTANCES_DIR = path.join(DATA_ROOT, 'instances')
 const SKINS_DIR = path.join(DATA_ROOT, 'skins')
 const CONFIG_FILE = path.join(DATA_ROOT, 'config.json')
-const USER_AGENT = 'AbyssLauncherPC/1.0.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
+const USER_AGENT = 'AbyssLauncherPC/1.3.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
 
 const CORE_FPS_SLUGS = [
   ['fabric-api', 'Fabric API'],
@@ -337,55 +338,44 @@ ipcMain.handle('modrinth:search', async (_e, { query = '', mcVersion = '', loade
 })
 
 ipcMain.handle('modrinth:install', async (_e, { instanceId, slugOrId, mcVersion, loader = 'fabric' }) => {
-  const loadersParam = encodeURIComponent(JSON.stringify([loader]))
-  const versParam = encodeURIComponent(JSON.stringify([mcVersion]))
-  const versions = await fetchJson(
-    `https://api.modrinth.com/v2/project/${encodeURIComponent(slugOrId)}/version?loaders=${loadersParam}&game_versions=${versParam}`
-  )
-  if (!versions || versions.length === 0) {
-    throw new Error(`No ${loader} build found for ${slugOrId} on ${mcVersion}`)
-  }
-  const latest = versions[0]
-  const primary = latest.files.find((f) => f.primary) || latest.files[0]
-  if (!primary) throw new Error(`No downloadable JAR for ${slugOrId}`)
   const modsDir = path.join(INSTANCES_DIR, instanceId, 'mods')
-  const dest = path.join(modsDir, primary.filename)
-  await downloadFile(primary.url, dest)
-  return { filename: primary.filename, version: latest.version_number }
+  const added = await abyssToolkit.resolveWithDependencies(slugOrId, mcVersion, loader, modsDir, downloadFile)
+  if (!added.length) {
+    // Fallback check if already installed
+    const loadersParam = encodeURIComponent(JSON.stringify([loader]))
+    const versParam = encodeURIComponent(JSON.stringify([mcVersion]))
+    const versions = await fetchJson(
+      `https://api.modrinth.com/v2/project/${encodeURIComponent(slugOrId)}/version?loaders=${loadersParam}&game_versions=${versParam}`
+    )
+    if (!versions || versions.length === 0) {
+      throw new Error(`No ${loader} build found for ${slugOrId} on ${mcVersion}`)
+    }
+    const primary = versions[0].files.find((f) => f.primary) || versions[0].files[0]
+    return { filename: primary?.filename || slugOrId, addedCount: 0 }
+  }
+  return { filename: added[0], addedCount: added.length }
 })
 
-// Install Abyss Core 15-Mod FPS Pack dynamically for ANY Fabric MC version
+// Install Abyss Core 15-Mod FPS Pack + required deps + Wardrobe v1.2.1 dynamically for ANY Fabric MC version
 ipcMain.handle('abyss:installFpsMods', async (_e, { instanceId, mcVersion }) => {
   const modsDir = path.join(INSTANCES_DIR, instanceId, 'mods')
   fs.mkdirSync(modsDir, { recursive: true })
   const installed = []
   const skipped = []
+  const visitedDeps = new Set()
 
   for (let i = 0; i < CORE_FPS_SLUGS.length; i++) {
     const [slug, label] = CORE_FPS_SLUGS[i]
     sendEvent('fpsmods:progress', {
       current: i + 1,
-      total: CORE_FPS_SLUGS.length,
+      total: CORE_FPS_SLUGS.length + 1,
       label,
-      status: `Checking ${label} for MC ${mcVersion}...`,
+      status: `Installing ${label} + deps for MC ${mcVersion}...`,
     })
     try {
-      const loadersParam = encodeURIComponent(JSON.stringify(['fabric']))
-      const versParam = encodeURIComponent(JSON.stringify([mcVersion]))
-      const versions = await fetchJson(
-        `https://api.modrinth.com/v2/project/${encodeURIComponent(slug)}/version?loaders=${loadersParam}&game_versions=${versParam}`
-      )
-      if (!versions || versions.length === 0) {
-        skipped.push(label)
-        continue
-      }
-      const primary = versions[0].files.find((f) => f.primary) || versions[0].files[0]
-      if (!primary) {
-        skipped.push(label)
-        continue
-      }
-      await downloadFile(primary.url, path.join(modsDir, primary.filename))
-      installed.push(label)
+      const added = await abyssToolkit.resolveWithDependencies(slug, mcVersion, 'fabric', modsDir, downloadFile, visitedDeps)
+      if (added.length > 0) installed.push(...added)
+      else skipped.push(label)
     } catch {
       skipped.push(label)
     }
@@ -402,6 +392,99 @@ ipcMain.handle('abyss:installFpsMods', async (_e, { instanceId, mcVersion }) => 
   installed.push('Abyss Wardrobe')
 
   return { installed, skipped }
+})
+
+// ===== Abyss Toolkit IPC (inspired by millida/launcher GPL-3.0) =====
+ipcMain.handle('abyss:autoTune', async (_e, { instanceId }) => {
+  const instDir = path.join(INSTANCES_DIR, instanceId)
+  const totalRamMb = Math.floor(os.totalmem() / (1024 * 1024))
+  return abyssToolkit.computeAutoTuning(instDir, totalRamMb)
+})
+
+ipcMain.handle('abyss:applyAutoTune', async (_e, { instanceId, ramMb, flags }) => {
+  const cfg = loadConfig()
+  const idx = (cfg.instances || []).findIndex((i) => i.id === instanceId)
+  if (idx !== -1) {
+    cfg.instances[idx].ramMb = ramMb
+    cfg.instances[idx].jvmArgs = Array.isArray(flags) ? flags.join(' ') : String(flags || '')
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2))
+  }
+  return { ok: true, ramMb }
+})
+
+ipcMain.handle('abyss:fingerprintMods', async (_e, instanceId) => {
+  const instDir = path.join(INSTANCES_DIR, instanceId)
+  return abyssToolkit.fingerprintMods(instDir)
+})
+
+ipcMain.handle('abyss:checkModUpdates', async (_e, { instanceId, mcVersion, loader = 'fabric' }) => {
+  const instDir = path.join(INSTANCES_DIR, instanceId)
+  return abyssToolkit.checkModUpdates(instDir, mcVersion, loader)
+})
+
+ipcMain.handle('abyss:updateMod', async (_e, { instanceId, update }) => {
+  const modsDir = path.join(INSTANCES_DIR, instanceId, 'mods')
+  const dest = path.join(modsDir, update.newFilename)
+  await downloadFile(update.url, dest)
+  if (fs.existsSync(dest) && fs.statSync(dest).size > 0) {
+    const oldPath = path.join(modsDir, update.fileName)
+    if (update.fileName !== update.newFilename && fs.existsSync(oldPath)) {
+      fs.unlinkSync(oldPath)
+    }
+    return { ok: true }
+  }
+  return { ok: false }
+})
+
+ipcMain.handle('abyss:analyzeCrash', async (_e, { instanceId, mcVersion }) => {
+  const instDir = path.join(INSTANCES_DIR, instanceId)
+  const totalRamMb = Math.floor(os.totalmem() / (1024 * 1024))
+  return abyssToolkit.analyzeCrashLogs(instDir, mcVersion, totalRamMb)
+})
+
+ipcMain.handle('abyss:applyCrashFix', async (_e, { instanceId, mcVersion, action }) => {
+  const instDir = path.join(INSTANCES_DIR, instanceId)
+  const modsDir = path.join(instDir, 'mods')
+  fs.mkdirSync(modsDir, { recursive: true })
+  if (action.kind === 'upgrade-wardrobe') {
+    for (const f of fs.readdirSync(modsDir)) {
+      if (f.startsWith(`abyss-wardrobe-${mcVersion}`) && f.endsWith('.jar') && !f.includes('-1.2.1.jar')) {
+        try { fs.unlinkSync(path.join(modsDir, f)) } catch {}
+      }
+    }
+    await syncWardrobeAndMod({ id: instanceId, mcVersion, loader: 'fabric' }, loadConfig().settings || {}, true)
+    return { ok: true, message: 'Upgraded Abyss Wardrobe to v1.2.1!' }
+  }
+  if (action.kind === 'install-dep') {
+    const added = await abyssToolkit.resolveWithDependencies(action.arg, mcVersion, 'fabric', modsDir, downloadFile)
+    return { ok: added.length > 0, message: added.length ? `Installed ${action.arg} (+${added.length} files)!` : 'Already installed or unsupported.' }
+  }
+  if (action.kind === 'auto-tune') {
+    const totalRamMb = Math.floor(os.totalmem() / (1024 * 1024))
+    const tuned = abyssToolkit.computeAutoTuning(instDir, totalRamMb)
+    const cfg = loadConfig()
+    const idx = (cfg.instances || []).findIndex((i) => i.id === instanceId)
+    if (idx !== -1) {
+      cfg.instances[idx].ramMb = tuned.ramMb
+      cfg.instances[idx].jvmArgs = tuned.flags.join(' ')
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2))
+    }
+    return { ok: true, message: `Applied ${tuned.ramMb} MB RAM + G1GC tuning!` }
+  }
+  if (action.kind === 'disable-mod') {
+    const src = path.join(modsDir, action.arg)
+    if (fs.existsSync(src)) {
+      fs.renameSync(src, `${src}.disabled`)
+      return { ok: true, message: `Disabled ${action.arg} (reversible).` }
+    }
+    return { ok: false, message: `File not found: ${action.arg}` }
+  }
+  return { ok: false, message: 'No automatic action for this entry.' }
+})
+
+ipcMain.handle('curseforge:search', async (_e, params) => {
+  const apiKey = process.env.CURSEFORGE_API_KEY || (loadConfig().settings || {}).curseforgeApiKey || ''
+  return abyssToolkit.searchCurseForge({ ...params, apiKey })
 })
 
 const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.2.1'

@@ -55,15 +55,19 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.0-pc
-          name: "Abyss Launcher PC v1.2.0 (Abyss Core 1-Click Installer + Wardrobe v1.2.1)"
+          tag_name: v1.3.0-pc
+          name: "Abyss Launcher PC v1.3.0 (Crash Doctor, Auto-Tune GC, Dep Resolver & Tauri 2 Core)"
           body: |
-            ## Abyss Launcher PC v1.2.0
+            ## Abyss Launcher PC v1.3.0
             Created by **Abhay (@Abhayni)** — Cosmic, high-FPS **Minecraft: Java Edition** launcher for PC!
+            Toolkit features adapted from [`millida/launcher`](https://github.com/millida/launcher) (GPL-3.0).
 
-            ### New in v1.2.0
-            - **Single `Abyss Core` Button Inside Mods Tab**: Removed hidden auto-install hooks from instance creation & launch. Click **`Install Abyss Core`** inside **Mods** to download all **15 real Modrinth Fabric FPS mods + `Abyss Wardrobe v1.2.1`** with live progress!
-            - Offline-bundled **`Abyss Wardrobe v1.2.1`** (MC 1.21.11 blur crash fixed!) for `1.21.11`, `1.21.4`, and `1.21.1` (plus online download for `1.20.4 – 1.21.10`).
+            ### New in v1.3.0
+            - **Crash Doctor**: Scans `crash-reports/`, `logs/latest.log`, and `hs_err_pid*.log` with 1-click fixes (Wardrobe blur crash → `v1.2.1`, missing Fabric dependencies via Modrinth, OOM Auto-Tune, Mixin culprit disable, Java version guide).
+            - **Auto-Tune RAM & Low-Pause G1GC**: Detects heavy mods (`Distant Horizons`, `Create`, `GregTech`, `Iris`, `Terralith`, etc.) + shaders + system RAM using safe ceiling & `ReservedCodeCacheSize=400M` (≥4 GB).
+            - **SHA-1 Batch Mod Updates + MurmurHash2 Fingerprinting**: Scans installed JARs, computes CurseForge-compatible MurmurHash2 fingerprints + SHA-1 hashes, and checks/updates Modrinth mods in 1 click.
+            - **Auto Dependency Resolver + CurseForge Catalog**: Recursively resolves `required` Modrinth dependencies; optional `CURSEFORGE_API_KEY` unlocks CurseForge search.
+            - **Tauri 2 + Rust Core Scaffold (`src-tauri/`)**: Pure Rust core (`abyss_core.rs`) + manual GitHub Actions workflow (`build_tauri_pc.yml`) for future ~10–15 MB native builds.
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage

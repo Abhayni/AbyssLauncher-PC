@@ -24,6 +24,14 @@ contextBridge.exposeInMainWorld('abyssAPI', {
   searchModrinth: (params) => ipcRenderer.invoke('modrinth:search', params),
   installModrinthMod: (params) => ipcRenderer.invoke('modrinth:install', params),
   installFpsMods: (params) => ipcRenderer.invoke('abyss:installFpsMods', params),
+  autoTune: (params) => ipcRenderer.invoke('abyss:autoTune', params),
+  applyAutoTune: (params) => ipcRenderer.invoke('abyss:applyAutoTune', params),
+  checkModUpdates: (params) => ipcRenderer.invoke('abyss:checkModUpdates', params),
+  updateMod: (params) => ipcRenderer.invoke('abyss:updateMod', params),
+  fingerprintMods: (instanceId) => ipcRenderer.invoke('abyss:fingerprintMods', instanceId),
+  analyzeCrash: (params) => ipcRenderer.invoke('abyss:analyzeCrash', params),
+  applyCrashFix: (params) => ipcRenderer.invoke('abyss:applyCrashFix', params),
+  searchCurseForge: (params) => ipcRenderer.invoke('curseforge:search', params),
   launchGame: (params) => ipcRenderer.invoke('game:launch', params),
 
   onLaunchLog: (cb) => {
