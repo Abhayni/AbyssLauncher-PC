@@ -398,11 +398,7 @@ ipcMain.handle('abyss:installFpsMods', async (_e, { instanceId, mcVersion }) => 
   return { installed, skipped }
 })
 
-const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.1.0'
-const SUPPORTED_WARDROBE_MC = new Set([
-  '1.21.11', '1.21.10', '1.21.8', '1.21.5', '1.21.4',
-  '1.21.3', '1.21.1', '1.21', '1.20.6', '1.20.4',
-])
+const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.2.0'
 
 function writeDataUrlToFile(dataUrl, dest) {
   if (!dataUrl || typeof dataUrl !== 'string') return false
@@ -470,10 +466,10 @@ async function syncWardrobeAndMod(instance, settings) {
     fs.writeFileSync(cfgPath, JSON.stringify(nextCfg, null, 2))
 
     // 4. Auto-install Abyss Wardrobe Fabric mod JAR for supported MC versions
-    if (instance.loader === 'fabric' && SUPPORTED_WARDROBE_MC.has(instance.mcVersion)) {
+    if (instance.loader === 'fabric') {
       const modsDir = path.join(instRoot, 'mods')
       fs.mkdirSync(modsDir, { recursive: true })
-      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.1.0.jar`
+      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.2.0.jar`
       const bundledName = `abyss-wardrobe-${instance.mcVersion}-1.0.0.jar`
       const already = fs.readdirSync(modsDir).some((f) => f.startsWith(`abyss-wardrobe-${instance.mcVersion}`) && f.endsWith('.jar'))
       if (!already) {
