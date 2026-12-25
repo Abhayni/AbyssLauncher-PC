@@ -44,6 +44,7 @@ function buildDefaultSkinDataUrl() {
 
 export default function Skin3DShowcase({
   skinData = null,
+  skinModel = 'auto-detect',
   capePreset = 'abyss_void',
   customCapeData = null,
   showCape = true,
@@ -90,8 +91,9 @@ export default function Skin3DShowcase({
   useEffect(() => {
     const viewer = viewerRef.current
     if (!viewer) return
-    viewer.loadSkin(skinData || buildDefaultSkinDataUrl())
-  }, [skinData])
+    const opts = skinModel && skinModel !== 'auto-detect' ? { model: skinModel } : { model: 'auto-detect' }
+    viewer.loadSkin(skinData || buildDefaultSkinDataUrl(), opts)
+  }, [skinData, skinModel])
 
   useEffect(() => {
     const viewer = viewerRef.current

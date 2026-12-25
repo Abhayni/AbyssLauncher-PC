@@ -1,5 +1,6 @@
 import { Play, Square, ChevronDown, Settings, AlertTriangle, Terminal, Sparkles, Users, Download } from 'lucide-react'
 import Skin3DShowcase from '../components/Skin3DShowcase'
+import { SkinAvatar } from '../components/MinecraftThumb'
 
 function FourPointSparkle({ className }) {
   return (
@@ -154,6 +155,7 @@ export default function HomePage({
         <div className="hidden sm:flex items-end justify-center shrink-0 z-10 pr-2">
           <Skin3DShowcase
             skinData={settings.customSkinData}
+            skinModel={settings.skinModel || 'auto-detect'}
             capePreset={settings.capePreset}
             customCapeData={settings.customCapeData}
             showCape={settings.showCape}
@@ -224,11 +226,12 @@ export default function HomePage({
           title="Account, Skins & Abyss Capes"
           className="glass-dock h-[62px] w-[220px] rounded-[20px] px-3.5 flex items-center gap-3 hover:border-cyan-400/40 transition group shrink-0"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-900 border border-white/20 flex items-center justify-center overflow-hidden shrink-0">
-            <span className="text-sm font-extrabold text-cyan-200">
-              {(activeAccount?.username || 'P').slice(0, 2).toUpperCase()}
-            </span>
-          </div>
+          <SkinAvatar
+            dataUrl={settings.customSkinData}
+            size={40}
+            fallbackText={(activeAccount?.username || 'P').slice(0, 2).toUpperCase()}
+            className="rounded-xl border border-white/20 text-sm shrink-0"
+          />
           <div className="flex-1 min-w-0 text-left">
             <p className="text-[13.5px] font-bold text-white truncate leading-tight">
               {activeAccount?.username || 'Player'}

@@ -17,6 +17,15 @@ contextBridge.exposeInMainWorld('abyssAPI', {
   openFolder: (subpath) => ipcRenderer.invoke('folder:open', subpath),
   openExternal: (url) => ipcRenderer.invoke('external:open', url),
   pickImage: () => ipcRenderer.invoke('dialog:pickImage'),
+  createShortcuts: () => ipcRenderer.invoke('app:createShortcuts'),
+
+  listWardrobeAssets: () => ipcRenderer.invoke('wardrobe:listAssets'),
+  uploadWardrobeAsset: (type) => ipcRenderer.invoke('wardrobe:uploadAsset', type),
+  saveWardrobeAsset: (payload) => ipcRenderer.invoke('wardrobe:saveAsset', payload),
+  renameWardrobeAsset: (payload) => ipcRenderer.invoke('wardrobe:renameAsset', payload),
+  setSkinAssetModel: (payload) => ipcRenderer.invoke('wardrobe:setSkinModel', payload),
+  touchWardrobeAsset: (payload) => ipcRenderer.invoke('wardrobe:touchAsset', payload),
+  deleteWardrobeAsset: (payload) => ipcRenderer.invoke('wardrobe:deleteAsset', payload),
 
   listMods: (instanceId) => ipcRenderer.invoke('instance:listMods', instanceId),
   getInstanceStats: (instanceId) => ipcRenderer.invoke('instance:stats', instanceId),

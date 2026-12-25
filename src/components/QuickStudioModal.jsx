@@ -18,7 +18,7 @@ export default function QuickStudioModal({
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-4 h-4 text-cyan-400" />
             <h2 className="text-base font-bold text-white">Abyss Quick Studio</h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-400/20 text-cyan-300">PC v1.6</span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-400/20 text-cyan-300">PC v1.7</span>
           </div>
           <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
             <X className="w-4 h-4" />
@@ -30,7 +30,7 @@ export default function QuickStudioModal({
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Backdrop Wallpaper</p>
             <div className="grid grid-cols-6 gap-2">
               {WALLPAPER_PRESETS.map((wp) => {
-                const active = settings.wallpaper === wp.id
+                const active = settings.wallpaper === wp.id && !settings.customWallpaperData
                 return (
                   <button
                     key={wp.id}
@@ -82,7 +82,7 @@ export default function QuickStudioModal({
                 return (
                   <button
                     key={cape.id}
-                    onClick={() => onUpdateSettings({ capePreset: cape.id, customCapeData: null })}
+                    onClick={() => onUpdateSettings({ capePreset: cape.id, customCapeData: null, activeCapeId: null, showCape: cape.id !== 'none' })}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 transition ${
                       active
                         ? 'bg-cyan-400/25 border-cyan-400 text-cyan-100'

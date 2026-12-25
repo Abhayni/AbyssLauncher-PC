@@ -8,6 +8,7 @@ const { execFile } = require('child_process')
 const { Client, Authenticator } = require('minecraft-launcher-core')
 const abyssToolkit = require('./abyss-toolkit.cjs')
 const javaManager = require('./java-manager.cjs')
+const wardrobeLibrary = require('./wardrobe-library.cjs')
 
 const DATA_ROOT = path.join(os.homedir(), '.abysslauncher')
 const INSTANCES_DIR = path.join(DATA_ROOT, 'instances')
@@ -15,7 +16,7 @@ const SHARED_ROOT = path.join(DATA_ROOT, 'shared')
 const RUNTIMES_ROOT = path.join(DATA_ROOT, 'runtimes')
 const SKINS_DIR = path.join(DATA_ROOT, 'skins')
 const CONFIG_FILE = path.join(DATA_ROOT, 'config.json')
-const USER_AGENT = 'AbyssLauncherPC/1.6.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
+const USER_AGENT = 'AbyssLauncherPC/1.7.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
 
 const CORE_FPS_SLUGS = [
   ['fabric-api', 'Fabric API'],
@@ -36,7 +37,7 @@ const CORE_FPS_SLUGS = [
 ]
 
 function ensureDirs() {
-  for (const d of [DATA_ROOT, INSTANCES_DIR, SKINS_DIR]) {
+  for (const d of [DATA_ROOT, INSTANCES_DIR, SKINS_DIR, SHARED_ROOT, RUNTIMES_ROOT]) {
     if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true })
   }
 }
@@ -50,10 +51,14 @@ function defaultConfig() {
       capePreset: 'abyss_void',
       customCapeData: null,
       customSkinData: null,
+      activeSkinId: null,
+      activeCapeId: null,
+      skinModel: 'auto-detect',
       showCape: true,
       characterAnim: true,
       capeAnim: true,
       javaPath: 'java',
+      ignoreJavaEnvVars: true,
       defaultRamMb: Math.min(4096, Math.max(2048, Math.floor((os.totalmem() / 1024 / 1024) * 0.45))),
       closeOnLaunch: false,
     },
@@ -74,7 +79,7 @@ function defaultConfig() {
         loader: 'fabric',
         loaderVersion: 'latest',
         fpsProfile: 'BALANCED',
-        ramMb: 4096,
+        ramMb: 3584,
         jvmArgs: '-XX:+UseG1GC -XX:+DisableExplicitGC -XX:MaxGCPauseMillis=35',
         width: 1280,
         height: 720,
@@ -100,11 +105,23 @@ function loadConfig() {
   ensureDirs()
   if (!fs.existsSync(CONFIG_FILE)) {
     const def = defaultConfig()
-    fs.writeFileSync(CONFIG_FILE, JSON.stringify(def, null, 2))
+    saveConfig(def)
     return def
   }
   try {
-    return { ...defaultConfig(), ...JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) }
+    const def = defaultConfig()
+    const parsed = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'))
+    const merged = {
+      ...def,
+      ...parsed,
+      settings: {
+        ...def.settings,
+        ...(parsed.settings || {}),
+      },
+    }
+    if (!Array.isArray(merged.instances) || merged.instances.length === 0) merged.instances = def.instances
+    if (!Array.isArray(merged.accounts) || merged.accounts.length === 0) merged.accounts = def.accounts
+    return merged
   } catch {
     return defaultConfig()
   }
@@ -112,7 +129,9 @@ function loadConfig() {
 
 function saveConfig(cfg) {
   ensureDirs()
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2))
+  const tmp = `${CONFIG_FILE}.tmp`
+  fs.writeFileSync(tmp, JSON.stringify(cfg, null, 2))
+  fs.renameSync(tmp, CONFIG_FILE)
   return cfg
 }
 
@@ -171,7 +190,24 @@ function downloadFile(url, dest) {
 let mainWindow = null
 let activeLauncherProcess = null
 
+function resolveAppIcon() {
+  const candidates =
+    process.platform === 'win32'
+      ? [
+          path.join(__dirname, '../build/icon.ico'),
+          path.join(__dirname, '../dist/assets/icon.png'),
+          path.join(__dirname, '../public/assets/icon.png'),
+        ]
+      : [
+          path.join(__dirname, '../build/icon.png'),
+          path.join(__dirname, '../dist/assets/icon.png'),
+          path.join(__dirname, '../public/assets/icon.png'),
+        ]
+  return candidates.find((p) => fs.existsSync(p))
+}
+
 function createWindow() {
+  const iconPath = resolveAppIcon()
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 700,
@@ -179,9 +215,10 @@ function createWindow() {
     minHeight: 590,
     frame: false,
     transparent: false,
+    autoHideMenuBar: true,
     backgroundColor: '#050914',
-    title: 'Abyss Launcher PC',
-    icon: path.join(__dirname, '../dist/assets/icon.png'),
+    title: 'Abyss Launcher',
+    ...(iconPath ? { icon: iconPath } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -202,13 +239,31 @@ function sendEvent(channel, payload) {
   }
 }
 
-app.whenReady().then(() => {
-  ensureDirs()
-  createWindow()
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+// Behave like a real desktop application: taskbar identity + single instance lock
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.abhayni.abysslauncher')
+}
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock()
+if (!gotSingleInstanceLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore()
+      mainWindow.show()
+      mainWindow.focus()
+    }
   })
-})
+
+  app.whenReady().then(() => {
+    ensureDirs()
+    createWindow()
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
@@ -231,12 +286,75 @@ ipcMain.handle('system:info', () => ({
   arch: os.arch(),
   cpus: os.cpus().length,
   dataRoot: DATA_ROOT,
+  execPath: process.execPath,
+  isPackaged: app.isPackaged,
   javaEnvOverrides: {
     _JAVA_OPTIONS: process.env._JAVA_OPTIONS || '',
     JAVA_TOOL_OPTIONS: process.env.JAVA_TOOL_OPTIONS || '',
     JDK_JAVA_OPTIONS: process.env.JDK_JAVA_OPTIONS || '',
   },
 }))
+
+// Create Desktop + Start Menu / Applications shortcuts so launcher opens like a native app
+ipcMain.handle('app:createShortcuts', () => {
+  try {
+    const exePath = app.getPath('exe')
+    const desktopDir = app.getPath('desktop')
+    const created = []
+    if (process.platform === 'win32') {
+      const iconPath = app.isPackaged ? exePath : (resolveAppIcon() || exePath)
+      const opts = {
+        target: exePath,
+        cwd: path.dirname(exePath),
+        description: 'Abyss Launcher — High-FPS Minecraft: Java Edition Launcher',
+        icon: iconPath,
+        iconIndex: 0,
+        appUserModelId: 'com.abhayni.abysslauncher',
+      }
+      const desktopLnk = path.join(desktopDir, 'Abyss Launcher.lnk')
+      if (shell.writeShortcutLink(desktopLnk, 'create', opts)) created.push('Desktop')
+
+      const startPrograms = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs')
+      fs.mkdirSync(startPrograms, { recursive: true })
+      const startLnk = path.join(startPrograms, 'Abyss Launcher.lnk')
+      if (shell.writeShortcutLink(startLnk, 'create', opts)) created.push('Start Menu')
+      return { ok: created.length > 0, created, exePath }
+    }
+    if (process.platform === 'linux') {
+      const appImagePath = process.env.APPIMAGE || exePath
+      const iconDir = path.join(os.homedir(), '.local', 'share', 'icons')
+      fs.mkdirSync(iconDir, { recursive: true })
+      const srcIcon = resolveAppIcon()
+      const dstIcon = path.join(iconDir, 'abyss-launcher.png')
+      if (srcIcon && srcIcon.endsWith('.png')) fs.copyFileSync(srcIcon, dstIcon)
+      const desktopEntry = [
+        '[Desktop Entry]',
+        'Type=Application',
+        'Name=Abyss Launcher',
+        'Comment=Cosmic High-FPS Minecraft: Java Edition Launcher',
+        `Exec="${appImagePath}"`,
+        `Icon=${fs.existsSync(dstIcon) ? dstIcon : 'games'}`,
+        'Terminal=false',
+        'Categories=Game;',
+        'StartupWMClass=Abyss Launcher',
+      ].join('\n') + '\n'
+      const appsDir = path.join(os.homedir(), '.local', 'share', 'applications')
+      fs.mkdirSync(appsDir, { recursive: true })
+      const appDesktop = path.join(appsDir, 'abyss-launcher.desktop')
+      fs.writeFileSync(appDesktop, desktopEntry, { mode: 0o755 })
+      created.push('Applications Menu')
+      if (fs.existsSync(desktopDir)) {
+        const deskFile = path.join(desktopDir, 'Abyss Launcher.desktop')
+        fs.writeFileSync(deskFile, desktopEntry, { mode: 0o755 })
+        created.push('Desktop')
+      }
+      return { ok: true, created, exePath: appImagePath }
+    }
+    return { ok: false, error: 'Shortcut creation is supported on Windows and Linux.' }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
 
 ipcMain.handle('config:load', () => loadConfig())
 ipcMain.handle('config:save', (_e, cfg) => {
@@ -562,13 +680,16 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
     fs.mkdirSync(path.join(wardrobeDir, 'skins'), { recursive: true })
     fs.mkdirSync(path.join(wardrobeDir, 'capes'), { recursive: true })
 
-    // 1. Export active skin PNG
+    // 1. Export active skin PNG (or clear stale file if reset to default)
     const skinDest = path.join(wardrobeDir, 'active_skin.png')
-    const hasSkin = settings.customSkinData
-      ? writeDataUrlToFile(settings.customSkinData, skinDest)
-      : fs.existsSync(skinDest)
+    let hasSkin = false
+    if (settings.customSkinData) {
+      hasSkin = writeDataUrlToFile(settings.customSkinData, skinDest)
+    } else if (fs.existsSync(skinDest)) {
+      try { fs.unlinkSync(skinDest) } catch {}
+    }
 
-    // 2. Export active cape PNG
+    // 2. Export active cape PNG (or clear stale file if disabled/none)
     const capeDest = path.join(wardrobeDir, 'active_cape.png')
     let hasCape = false
     if (settings.showCape !== false) {
@@ -579,8 +700,12 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
         if (src) {
           fs.copyFileSync(src, capeDest)
           hasCape = true
+        } else if (fs.existsSync(capeDest)) {
+          try { fs.unlinkSync(capeDest) } catch {}
         }
       }
+    } else if (fs.existsSync(capeDest)) {
+      try { fs.unlinkSync(capeDest) } catch {}
     }
 
     // 3. Write config.json
@@ -592,12 +717,13 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
     const autoSync = existing ? existing.autoSyncLauncher !== false : true
     const nextCfg = existing || {}
     nextCfg.autoSyncLauncher = autoSync
+    const modModel = settings.skinModel === 'slim' ? 'slim' : settings.skinModel === 'default' ? 'classic' : 'auto'
     if (autoSync || !existing) {
       nextCfg.skinEnabled = Boolean(hasSkin)
       nextCfg.capeEnabled = Boolean(settings.showCape !== false && hasCape)
       nextCfg.selectedSkin = hasSkin ? 'launcher' : 'default'
       nextCfg.selectedCape = (settings.showCape !== false && hasCape) ? 'launcher' : 'none'
-      nextCfg.skinModel = nextCfg.skinModel || 'auto'
+      nextCfg.skinModel = modModel
     }
     fs.writeFileSync(cfgPath, JSON.stringify(nextCfg, null, 2))
 

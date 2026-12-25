@@ -55,26 +55,23 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.6.0-pc
-          name: "Abyss Launcher PC v1.6.0 (Fixes Code 1 _JAVA_OPTIONS Crash, Gmail/Google Auth & Full UI Overhaul)"
+          tag_name: v1.7.0-pc
+          name: "Abyss Launcher PC v1.7.0 (Real Windows Installer Setup.exe, Single-Instance App & Saved Skin/Cape Library)"
           body: |
-            ## Abyss Launcher PC v1.6.0
+            ## Abyss Launcher PC v1.7.0
             Created by **Abhay (@Abhayni)** — Cosmic, high-FPS **Minecraft: Java Edition** launcher for PC!
 
-            ### Critical Crash Fix (Exit Code 1)
-            - **Fixed `_JAVA_OPTIONS=-Xmx512M` Crash**: Windows global `_JAVA_OPTIONS` / `JAVA_TOOL_OPTIONS` / `JDK_JAVA_OPTIONS` variables were overriding instance RAM down to 512 MB and crashing Java with `Initial heap size set to a larger value than the maximum heap size` (**exit code 1**). Abyss Launcher now detects, warns in Settings, and **automatically bypasses** those env vars on every launch!
-            - **Safe `minRamMb = 512M`**, Crash Doctor detector for `_JAVA_OPTIONS`, and **`Copy` / `Clear`** + smart amber/rose highlighting in Live Console.
+            ### Recommended Download (Real Windows App!)
+            - **Download `AbyssLauncher-PC-1.7.0-Setup-x64.exe`** to install Abyss Launcher properly into **Start Menu**, **Desktop**, and **Apps & Features** (with custom cosmic icon!). You never have to hunt for the file in Explorer again.
+            - (`Portable-x64.exe` is now a separate file so it never overwrites `Setup.exe`!)
 
-            ### Gmail, Google OAuth & Instant Wardrobe/Cosmetics Login
-            - **Fixed broken `http://127.0.0.1:8787` login wall!**
-            - **Instant Gmail / Local Mode**: Enter Gmail (optional) + Username and unlock **1000 ABYSS COINS**, Wardrobe & the 16-item Cosmetics Shop **immediately** with zero server needed.
-            - **Google Cloud (Supabase) Mode**: Supports **Continue with Google (Gmail)** OAuth and Gmail + Password Sign In/Up (using client-safe Publishable Keys only — never secret keys).
-            - **Honest separation**: Gmail/Abyss Account powers Wardrobe, Capes & Social; official Minecraft servers (e.g. Hypixel) still require a licensed Microsoft Account.
-
-            ### Major UI & Feature Overhaul
-            - **Instances Studio**: Search & loader filters, Duplicate, inline Rename, live Mods/Shaders/Packs/Worlds/Crashes counters, Java readiness badge, 1-click **Auto-Tune RAM & GC**, Resolution Presets (`720p`/`900p`/`1080p`), Fullscreen toggle, and Snapshots toggle.
-            - **Wardrobe Studio**: Clean 3-tab layout (`Capes & Anim` | `Cosmetics Shop` with category filters | `Accounts & Gmail`).
-            - **Java Runtime Center (Settings)**: Live `Java 8 / 17 / 21 / 25` matrix with 1-click Eclipse Temurin install buttons, `_JAVA_OPTIONS` warning card, Minimize-on-Play toggle & Supabase Cloud Config.
+            ### New in v1.7.0
+            - **Fixed Installer Overwrite Bug**: Previously `portable` overwrote `nsis` with the exact same filename (`AbyssLauncher-PC-x64.exe`). Now `Setup-x64.exe` (NSIS installer with Desktop + Start Menu shortcuts + `deleteAppDataOnUninstall: false`) and `Portable-x64.exe` are distinct!
+            - **Native Desktop App Behavior**: Added multi-size Windows `build/icon.ico`, `AppUserModelId` (clean Taskbar pinning & grouping), **Single-Instance Lock** (clicking the shortcut focuses your open launcher instead of opening duplicates), `autoHideMenuBar`, and a 1-click **Create Desktop & Start Menu Shortcut** button in Settings.
+            - **Persistent Skin & Cape Upload Library (History)**: Every Skin PNG and Cape PNG you upload is saved permanently on disk (`~/.abysslauncher/wardrobe_library/{skins,capes}/`) with SHA-256 deduplication and auto-migration of your previous skin/cape!
+              - Dedicated **`My Skins`** & **`Capes`** tabs with crisp pixel-art head/cape thumbnails, upload date, `ACTIVE`/`EQUIPPED` badge, **multi-file upload**, **Quick Recent Switch**, inline **Rename**, **Delete**, and **Auto / Classic (Steve) / Slim (Alex)** model picker.
+              - Home bottom-right Account pill now displays your **real uploaded Minecraft skin avatar**!
+            - **Bug Fixes**: Deep-merged `loadConfig()` + atomic `saveConfig()`, fixed `syncWardrobeAndMod` stale PNG cleanup when resetting skin/disabling cape, and fixed Quick Studio cape/wallpaper toggles.
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage

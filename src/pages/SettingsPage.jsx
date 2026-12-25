@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Upload, CheckCircle2, AlertCircle, ExternalLink, AlertTriangle, Cloud, Download, RefreshCw, ShieldCheck } from 'lucide-react'
+import { Upload, CheckCircle2, AlertCircle, ExternalLink, AlertTriangle, Cloud, Download, RefreshCw, ShieldCheck, AppWindow } from 'lucide-react'
 import { WALLPAPER_PRESETS, PARTICLE_EFFECTS } from '../data/presets'
 import { getSupabaseConfig, saveSupabaseConfig, isSupabaseConfigured } from '../lib/abyssSupabase'
 
@@ -8,6 +8,7 @@ export default function SettingsPage({ settings, systemInfo, onUpdateSettings })
   const [javaMatrix, setJavaMatrix] = useState({})
   const [installingMajor, setInstallingMajor] = useState(null)
   const [scanningJava, setScanningJava] = useState(false)
+  const [shortcutMsg, setShortcutMsg] = useState(null)
 
   const sbInitial = getSupabaseConfig()
   const [sbUrl, setSbUrl] = useState(sbInitial.url || '')
@@ -318,12 +319,42 @@ export default function SettingsPage({ settings, systemInfo, onUpdateSettings })
         </div>
       </div>
 
+      {/* Desktop App & Start Menu Shortcuts */}
+      <div className="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 border border-cyan-400/20">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-cyan-400/15 border border-cyan-400/35 flex items-center justify-center shrink-0">
+            <AppWindow className="w-5 h-5 text-cyan-300" />
+          </div>
+          <div>
+            <h2 className="text-base font-extrabold text-white">Desktop App & Shortcuts</h2>
+            <p className="text-[11px] text-slate-400 mt-0.5 max-w-xl">
+              Open Abyss Launcher straight from your <strong>Start Menu</strong>, <strong>Desktop</strong>, or <strong>Taskbar</strong> without hunting for the file in Explorer!
+              (Use the <span className="text-cyan-300 font-semibold">Setup.exe</span> installer for automatic Add/Remove Programs registration.)
+            </p>
+            {shortcutMsg && <p className="text-[11px] text-emerald-300 font-semibold mt-1">{shortcutMsg}</p>}
+          </div>
+        </div>
+        <button
+          onClick={async () => {
+            const res = await window.abyssAPI?.createShortcuts?.()
+            if (res?.ok) {
+              setShortcutMsg(`Created shortcuts in: ${(res.created || []).join(' & ')}! Now you can search "Abyss Launcher" in Start Menu or pin to Taskbar.`)
+            } else {
+              setShortcutMsg(res?.error || 'Could not create shortcuts in preview mode.')
+            }
+          }}
+          className="cyan-play-btn px-4 py-2 rounded-xl text-xs font-extrabold shrink-0"
+        >
+          Create Desktop & Start Menu Shortcut
+        </button>
+      </div>
+
       {/* About & Acknowledgements */}
       <div className="glass-panel rounded-2xl p-5">
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-base font-extrabold text-white">Abyss Launcher PC</h2>
-            <p className="text-xs text-cyan-300 font-semibold mt-0.5">Created by Abhay (@Abhayni) • v1.6.0</p>
+            <p className="text-xs text-cyan-300 font-semibold mt-0.5">Created by Abhay (@Abhayni) • v1.7.0</p>
             <p className="text-[11px] text-slate-400 mt-2 max-w-xl">
               Acknowledgements: Abhay (@Abhayni) — Design, Cosmic UI, Capes & FPS Mod Flow. Powered by open-source technologies: Electron, React, skinview3d, minecraft-launcher-core, FabricMC Meta, Modrinth API & Supabase. Companion ideas adapted from millida/launcher (GPL-3.0).
             </p>

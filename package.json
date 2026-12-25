@@ -1,6 +1,6 @@
 {
   "name": "abyss-launcher-pc",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Abyss Launcher PC — Cosmic High-FPS Minecraft: Java Edition Launcher by Abhay (@Abhayni)",
   "author": "Abhay (@Abhayni)",
   "license": "GPL-3.0",
@@ -36,14 +36,20 @@
     "productName": "Abyss Launcher",
     "copyright": "Copyright © 2026 Abhay (@Abhayni)",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "files": [
       "dist/**/*",
       "electron/**/*",
+      "build/icon.*",
       "package.json"
     ],
+    "asarUnpack": [
+      "build/icon.*"
+    ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",
@@ -57,19 +63,32 @@
             "x64"
           ]
         }
-      ],
-      "artifactName": "AbyssLauncher-PC-${version}-${arch}.${ext}"
+      ]
     },
     "nsis": {
+      "artifactName": "AbyssLauncher-PC-${version}-Setup-${arch}.${ext}",
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Abyss Launcher",
+      "uninstallDisplayName": "Abyss Launcher",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "AbyssLauncher-PC-${version}-Portable-${arch}.${ext}"
     },
     "linux": {
+      "icon": "build/icon.png",
       "target": [
         "AppImage"
       ],
       "category": "Game",
+      "synopsis": "Cosmic High-FPS Minecraft Java Launcher",
       "artifactName": "AbyssLauncher-PC-${version}-${arch}.${ext}"
     }
   }
