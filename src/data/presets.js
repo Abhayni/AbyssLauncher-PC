@@ -18,6 +18,7 @@ export const PARTICLE_EFFECTS = [
 ]
 
 export const CAPE_PRESETS = [
+  { id: 'abyss_vortex', label: 'Abyss Vortex', url: './assets/capes/abyss_vortex.png', color: '#f97316' },
   { id: 'abyss_void', label: 'Abyss Void', url: './assets/capes/abyss_void.png', color: '#7c3aed' },
   { id: 'crimson_core', label: 'Crimson Inferno', url: './assets/capes/crimson_core.png', color: '#ef4444' },
   { id: 'neon_rift', label: 'Neon Rift', url: './assets/capes/neon_rift.png', color: '#ec4899' },

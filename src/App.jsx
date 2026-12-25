@@ -265,6 +265,18 @@ export default function App() {
     }
   }, [ecoUser?.mode, ecoUser?.id, launchStatus.phase, activeMcVer])
 
+  // Auto-sync equipped 3D cosmetics manifest into every MC instance's abyss_wardrobe/ folder!
+  const equippedJson = JSON.stringify(ecoUser?.equipped || {})
+  useEffect(() => {
+    if (!ecoUser || !window.abyssAPI?.syncCosmetics) return
+    window.abyssAPI.syncCosmetics({
+      abyssId: ecoUser.abyssId || '',
+      username: ecoUser.username || '',
+      portalUrl: 'https://abyss-launcher.cloud.run',
+      equipped: ecoUser.equipped || {},
+    }).catch(() => {})
+  }, [ecoUser?.abyssId, ecoUser?.username, equippedJson])
+
   const updateLocalUser = (updater) => {
     setEcoUser((prev) => {
       if (!prev) return prev
@@ -600,6 +612,12 @@ export default function App() {
         instance: inst,
         account: activeAccount,
         settings: config.settings,
+        cosmeticsManifest: ecoUser ? {
+          abyssId: ecoUser.abyssId || '',
+          username: ecoUser.username || '',
+          portalUrl: 'https://abyss-launcher.cloud.run',
+          equipped: ecoUser.equipped || {},
+        } : null,
       })
       if (!res?.ok) {
         if (res?.error) {

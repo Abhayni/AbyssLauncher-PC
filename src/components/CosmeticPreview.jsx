@@ -10,12 +10,37 @@ export const RARITY_STYLE = {
   mythic: { label: 'Mythic', border: 'border-orange-500/75', bg: 'from-[#3b120e] via-[#1c0c0f] to-[#0f0708]', text: 'text-orange-300', glow: 'shadow-[0_0_28px_rgba(255,107,43,0.34)]' },
 }
 
+const COSMETIC_PNG_MAP = {
+  cape_abyss_vortex: './assets/cosmetics/cape_abyss_vortex.png',
+  wings_magma_inferno: './assets/cosmetics/wings_magma_inferno.png',
+  wings_dragon_abyss: './assets/cosmetics/wings_dragon_abyss.png',
+  wings_angel_seraph: './assets/cosmetics/wings_angel_seraph.png',
+  wings_demon_void: './assets/cosmetics/wings_demon_void.png',
+  wings_cyber_valkyrie: './assets/cosmetics/wings_cyber_valkyrie.png',
+  hat_solar_halo: './assets/cosmetics/hat_solar_halo.png',
+  pet_mini_phoenix: './assets/cosmetics/pet_mini_phoenix.png',
+  hat_magma_horns: './assets/cosmetics/hat_magma_horns.png',
+  trail_lava_steps: './assets/cosmetics/trail_lava_steps.png',
+}
+
 export default function CosmeticPreview({ item, size = 96 }) {
   const c = item?.colors || ['#ff6b2b', '#ef4444', '#fbbf24']
   const [c1, c2, c3] = [c[0] || '#1c1012', c[1] || '#ff6b2b', c[2] || '#fbbf24']
   const gid = `cos-${item?.id || 'x'}`
   const cat = item?.category || ''
   const slot = item?.slot || ''
+  const imgSrc = COSMETIC_PNG_MAP[item?.id]
+
+  if (imgSrc) {
+    return (
+      <div
+        className="rounded-xl bg-[#150c0e]/90 border border-orange-500/30 flex items-center justify-center shrink-0 overflow-hidden"
+        style={{ width: size, height: size }}
+      >
+        <img src={imgSrc} alt={item?.name || 'Cosmetic'} className="w-[94%] h-[94%] object-contain" style={{ imageRendering: 'pixelated' }} />
+      </div>
+    )
+  }
 
   const renderArt = () => {
     // CAPES

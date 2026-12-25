@@ -855,7 +855,8 @@ ipcMain.handle('curseforge:search', async (_e, params) => {
   return abyssToolkit.searchCurseForge({ ...params, apiKey })
 })
 
-const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.2.1'
+const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.3.0'
+const DEFAULT_PORTAL_URL = 'https://abyss-launcher.cloud.run'
 
 function writeDataUrlToFile(dataUrl, dest) {
   if (!dataUrl || typeof dataUrl !== 'string') return false
@@ -876,12 +877,60 @@ function getCapeSourcePath(capePreset) {
   return null
 }
 
-async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
+function writeCosmeticsManifest(wardrobeDir, manifest) {
+  if (!manifest || !manifest.equipped) return
+  try {
+    fs.mkdirSync(wardrobeDir, { recursive: true })
+    const payload = {
+      abyssId: manifest.abyssId || '',
+      abyss_id: manifest.abyssId || '',
+      username: manifest.username || '',
+      portalUrl: manifest.portalUrl || DEFAULT_PORTAL_URL,
+      backend_url: manifest.portalUrl || DEFAULT_PORTAL_URL,
+      equipped: manifest.equipped || {},
+      updatedAt: new Date().toISOString(),
+    }
+    const json = JSON.stringify(payload, null, 2)
+    fs.writeFileSync(path.join(wardrobeDir, 'cosmetics_manifest.json'), json)
+    fs.writeFileSync(path.join(wardrobeDir, 'cosmetics.json'), json)
+  } catch {}
+}
+
+ipcMain.handle('wardrobe:syncCosmetics', async (_e, manifest) => {
+  try {
+    if (!fs.existsSync(INSTANCES_DIR)) return { ok: true, count: 0 }
+    const entries = fs.readdirSync(INSTANCES_DIR, { withFileTypes: true }).filter((d) => d.isDirectory())
+    let count = 0
+    for (const d of entries) {
+      const wardrobeDir = path.join(INSTANCES_DIR, d.name, 'abyss_wardrobe')
+      writeCosmeticsManifest(wardrobeDir, manifest)
+      // Also mirror equipped cape PNG into active_cape.png if user equipped a portal vortex/void cape
+      const eqCape = manifest?.equipped?.cape
+      if (eqCape === 'cape_abyss_vortex' || eqCape === 'cape_abyss_void') {
+        const src = getCapeSourcePath(eqCape === 'cape_abyss_vortex' ? 'abyss_vortex' : 'abyss_void')
+        if (src) {
+          try { fs.copyFileSync(src, path.join(wardrobeDir, 'active_cape.png')) } catch {}
+        }
+      }
+      count++
+    }
+    return { ok: true, count }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
+
+async function syncWardrobeAndMod(instance, settings, includeModJar = false, cosmeticsManifest = null) {
   try {
     const instRoot = path.join(INSTANCES_DIR, instance.id)
     const wardrobeDir = path.join(instRoot, 'abyss_wardrobe')
     fs.mkdirSync(path.join(wardrobeDir, 'skins'), { recursive: true })
     fs.mkdirSync(path.join(wardrobeDir, 'capes'), { recursive: true })
+
+    // 0. Write 3D cosmetics manifest for AbyssWardrobeMod v1.3.0
+    if (cosmeticsManifest) {
+      writeCosmeticsManifest(wardrobeDir, cosmeticsManifest)
+    }
 
     // 1. Export active skin PNG (or clear stale file if reset to default)
     const skinDest = path.join(wardrobeDir, 'active_skin.png')
@@ -899,7 +948,10 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
       if (settings.customCapeData) {
         hasCape = writeDataUrlToFile(settings.customCapeData, capeDest)
       } else {
-        const src = getCapeSourcePath(settings.capePreset)
+        const eqCape = cosmeticsManifest?.equipped?.cape
+        const presetId = eqCape === 'cape_abyss_vortex' ? 'abyss_vortex'
+          : (eqCape === 'cape_abyss_void' && !settings.capePreset ? 'abyss_void' : settings.capePreset)
+        const src = getCapeSourcePath(presetId)
         if (src) {
           fs.copyFileSync(src, capeDest)
           hasCape = true
@@ -911,7 +963,7 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
       try { fs.unlinkSync(capeDest) } catch {}
     }
 
-    // 3. Write config.json
+    // 3. Write config.json (enable all 3D cosmetics by default!)
     const cfgPath = path.join(wardrobeDir, 'config.json')
     let existing = null
     if (fs.existsSync(cfgPath)) {
@@ -920,6 +972,11 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
     const autoSync = existing ? existing.autoSyncLauncher !== false : true
     const nextCfg = existing || {}
     nextCfg.autoSyncLauncher = autoSync
+    if (nextCfg.wingsEnabled === undefined) nextCfg.wingsEnabled = true
+    if (nextCfg.headCosmeticsEnabled === undefined) nextCfg.headCosmeticsEnabled = true
+    if (nextCfg.petEnabled === undefined) nextCfg.petEnabled = true
+    if (nextCfg.backEnabled === undefined) nextCfg.backEnabled = true
+    if (nextCfg.particlesEnabled === undefined) nextCfg.particlesEnabled = true
     const modModel = settings.skinModel === 'slim' ? 'slim' : settings.skinModel === 'default' ? 'classic' : 'auto'
     if (autoSync || !existing) {
       nextCfg.skinEnabled = Boolean(hasSkin)
@@ -934,22 +991,26 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false) {
     if (includeModJar && instance.loader === 'fabric') {
       const modsDir = path.join(instRoot, 'mods')
       fs.mkdirSync(modsDir, { recursive: true })
-      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.2.1.jar`
-      const already = fs.readdirSync(modsDir).some((f) => f.startsWith(`abyss-wardrobe-${instance.mcVersion}`) && f.endsWith('.jar'))
-      if (!already) {
+      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.3.0.jar`
+      const existingJars = fs.readdirSync(modsDir).filter((f) => f.startsWith(`abyss-wardrobe-${instance.mcVersion}`) && f.endsWith('.jar'))
+      const hasLatest = existingJars.includes(jarName)
+      if (!hasLatest) {
         const localAsset = path.join(__dirname, `../dist/assets/mods/${jarName}`)
         const destJar = path.join(modsDir, jarName)
-        if (fs.existsSync(localAsset)) {
-          fs.copyFileSync(localAsset, destJar)
-          sendEvent('launch:log', `[Abyss] Installed bundled ${jarName}`)
-        } else {
-          sendEvent('launch:log', `[Abyss] Downloading Abyss Wardrobe mod (${jarName})...`)
-          try {
+        try {
+          if (fs.existsSync(localAsset)) {
+            fs.copyFileSync(localAsset, destJar)
+          } else {
+            sendEvent('launch:log', `[Abyss] Downloading Abyss Wardrobe v1.3.0 (${jarName})...`)
             await downloadFile(`${WARDROBE_MOD_RELEASE_BASE}/${jarName}`, destJar)
-            sendEvent('launch:log', `[Abyss] Installed ${jarName} (press K in-game for Wardrobe!)`)
-          } catch (err) {
-            sendEvent('launch:log', `[Abyss] Wardrobe mod download skipped: ${err.message}`)
           }
+          // Replace older wardrobe jar cleanly once new version downloaded successfully
+          for (const old of existingJars) {
+            try { fs.unlinkSync(path.join(modsDir, old)) } catch {}
+          }
+          sendEvent('launch:log', `[Abyss] Installed ${jarName} — 3D Wings, Halo, Horns, Phoenix Pet & Lava Trail ready! Press [K] in-game.`)
+        } catch (err) {
+          sendEvent('launch:log', `[Abyss] Wardrobe v1.3.0 download skipped: ${err.message}`)
         }
       }
     }
@@ -997,7 +1058,7 @@ ipcMain.handle('game:stop', async () => {
 })
 
 // Launch Minecraft Java (Vanilla & Fabric) with real Java auto-detection, JAR verification & shared cache
-ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
+ipcMain.handle('game:launch', async (_e, { instance, account, settings, cosmeticsManifest }) => {
   try {
     if (!instance || !instance.mcVersion) {
       throw new Error('No Minecraft instance selected')
@@ -1026,8 +1087,8 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings }) => {
     }
     sendEvent('launch:log', `[Abyss] Using Java ${javaInfo.major}: ${javaInfo.path} (${javaInfo.version})`)
 
-    // 2. Sync active Skin & Abyss Cape PNGs cleanly
-    await syncWardrobeAndMod(instance, settings || {}, false)
+    // 2. Sync active Skin, Abyss Cape PNG & 3D cosmetics manifest cleanly
+    await syncWardrobeAndMod(instance, settings || {}, false, cosmeticsManifest || null)
 
     // 3. Resolve Fabric profile JSON (if Fabric)
     let versionObj = { number: instance.mcVersion, type: 'release' }

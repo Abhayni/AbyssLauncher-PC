@@ -65,12 +65,15 @@ export default function WardrobePage({
   const [newUsername, setNewUsername] = useState('')
   const [toast, setToast] = useState(null)
   const [errToast, setErrToast] = useState(null)
+  const [previewEquipped, setPreviewEquipped] = useState({})
   const skinFileRef = useRef(null)
   const capeFileRef = useRef(null)
 
   useEffect(() => { if (initialTab) setTab(initialTab) }, [initialTab])
   const flash = (m) => { setErrToast(null); setToast(m); setTimeout(() => setToast(null), 3000) }
   const fail = (m) => { setToast(null); setErrToast(m); setTimeout(() => setErrToast(null), 4200) }
+  const mergedEquipped = useMemo(() => ({ ...(eco?.user?.equipped || {}), ...previewEquipped }), [eco?.user?.equipped, previewEquipped])
+  const hasPreviewOverride = Object.keys(previewEquipped).length > 0
 
   const refreshLibrary = async () => {
     if (!window.abyssAPI?.listWardrobeAssets) return
@@ -283,23 +286,32 @@ export default function WardrobePage({
               showCape={settings.showCape}
               characterAnim={settings.characterAnim}
               capeAnim={settings.capeAnim}
-              equipped={eco?.user?.equipped || {}}
+              equipped={mergedEquipped}
               width={300}
               height={390}
               zoom={0.86}
             />
           </div>
-          {/* Active Cosmetics Pills under 3D Preview */}
-          {eco?.user && Object.keys(eco.user.equipped || {}).length > 0 && (
+          {/* Active / Preview Cosmetics Pills under 3D Preview */}
+          {(hasPreviewOverride || (eco?.user && Object.keys(eco.user.equipped || {}).length > 0)) && (
             <div className="relative z-20 flex flex-wrap justify-center gap-1 mb-1.5">
-              {Object.entries(eco.user.equipped || {}).slice(0, 4).map(([slot, cid]) => {
-                const it = (eco.catalog || []).find((x) => x.id === cid)
+              {Object.entries(mergedEquipped).slice(0, 4).map(([slot, cid]) => {
+                const it = (eco?.catalog || []).find((x) => x.id === cid)
+                const isPrev = Boolean(previewEquipped[slot])
                 return (
-                  <span key={slot} className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/60 border border-orange-500/40 text-orange-200">
-                    {it ? it.name.split(' ').slice(0, 2).join(' ') : slot}
+                  <span key={slot} className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${isPrev ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'bg-black/60 border-orange-500/40 text-orange-200'}`}>
+                    {isPrev ? '👁 ' : ''}{it ? it.name.split(' ').slice(0, 2).join(' ') : slot}
                   </span>
                 )
               })}
+              {hasPreviewOverride && (
+                <button
+                  onClick={() => setPreviewEquipped({})}
+                  className="text-[9px] font-black px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-100"
+                >
+                  Clear Preview
+                </button>
+              )}
             </div>
           )}
           <div className="relative z-20 flex gap-1.5 w-full mt-1">
@@ -520,34 +532,55 @@ export default function WardrobePage({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className={`text-[9px] font-black uppercase tracking-wider ${r.text}`}>{r.label} • {item.slot.replace('_', ' ')}</span>
+                        <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-current/30 bg-black/35 ${r.text}`}>{r.label}</span>
                         <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${item.inGameSupported ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}`}>
-                          {item.inGameSupported ? 'IN-GAME' : 'PREVIEW'}
+                          {item.inGameSupported ? 'IN-GAME 3D' : 'PREVIEW'}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3">
-                        <CosmeticPreview item={item} size={82} />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-black text-white leading-snug">{item.name}</p>
-                          <p className="text-[10.5px] text-slate-300/85 line-clamp-2 mt-1 leading-relaxed">{item.description}</p>
+                      <div>
+                        <p className="text-[13px] font-black text-white leading-tight truncate">{item.name}</p>
+                        <div className="flex items-center gap-1 mt-1">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] font-black text-amber-200">
+                            🪙 {item.priceCoins === 0 ? 'FREE' : item.priceCoins}
+                          </span>
                         </div>
                       </div>
 
-                      <div className="mt-auto pt-1">
+                      <div className="flex items-center justify-center py-1">
+                        <CosmeticPreview item={item} size={108} />
+                      </div>
+
+                      <div className="mt-auto pt-1 flex gap-2">
+                        <button
+                          onClick={() => {
+                            setPreviewEquipped((prev) => prev[item.slot] === item.id ? { ...prev, [item.slot]: undefined } : { ...prev, [item.slot]: item.id })
+                            flash(`Previewing ${item.name} in 3D!`)
+                          }}
+                          className={`flex-1 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${
+                            previewEquipped[item.slot] === item.id
+                              ? 'bg-amber-500/25 border-amber-400 text-amber-100'
+                              : 'bg-black/45 border-white/15 text-slate-200 hover:border-orange-400/50'
+                          }`}
+                        >
+                          {previewEquipped[item.slot] === item.id ? 'Previewing' : 'Preview'}
+                        </button>
                         {owned ? (
                           <button
-                            onClick={() => eco.equipCosmetic(item.slot, equipped ? null : item.id).then(() => flash(equipped ? `Unequipped ${item.name}` : `Equipped ${item.name}!`)).catch((e) => fail(e.message))}
-                            className={`w-full py-1.5 rounded-xl text-[11px] font-extrabold ${equipped ? 'bg-orange-500/25 border border-orange-400 text-orange-100' : 'magma-play-btn'}`}
+                            onClick={() => {
+                              setPreviewEquipped((prev) => { const n = { ...prev }; delete n[item.slot]; return n })
+                              eco.equipCosmetic(item.slot, equipped ? null : item.id).then(() => flash(equipped ? `Unequipped ${item.name}` : `Equipped ${item.name} (synced to game!)`)).catch((e) => fail(e.message))
+                            }}
+                            className={`flex-1 py-1.5 rounded-xl text-[11px] font-extrabold ${equipped ? 'bg-orange-500/25 border border-orange-400 text-orange-100' : 'magma-play-btn'}`}
                           >
-                            {equipped ? 'Equipped ✓ (Unequip)' : 'Equip'}
+                            {equipped ? 'Equipped ✓' : 'Equip'}
                           </button>
                         ) : (
                           <button
                             onClick={() => eco.buyCosmetic(item.id).then(() => flash(`Unlocked ${item.name}!`)).catch((e) => fail(e.message))}
-                            className="w-full py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold hover:bg-amber-500/35 transition"
+                            className="flex-1 py-1.5 rounded-xl magma-play-btn text-[11px] font-extrabold"
                           >
-                            Buy ✦ {item.priceCoins}
+                            Buy
                           </button>
                         )}
                       </div>
