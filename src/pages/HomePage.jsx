@@ -191,6 +191,7 @@ export default function HomePage({
         <div className="hidden md:flex flex-col gap-3 items-stretch">
           {showChecklist && (
             <div className="magma-panel rounded-2xl p-3.5 border border-orange-500/25 space-y-2.5">
+              <div className="steps-bar"><span style={{ width: `${(doneCount / Math.max(1, steps.length)) * 100}%` }} /></div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold text-white">First steps</span>
                 <div className="flex items-center gap-2">

@@ -186,9 +186,12 @@ export default function FriendsPage({ eco }) {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {eco.friends.map((f) => (
+            {[...eco.friends].sort((a, b) => (b.inGame ? 2 : b.online ? 1 : 0) - (a.inGame ? 2 : a.online ? 1 : 0)).map((f) => (
               <div key={f.id} className="magma-card rounded-2xl p-4 flex items-center justify-between gap-2">
-                <div className="min-w-0">
+                <span className={`friend-avatar ${f.inGame ? 'is-game' : f.online ? 'is-online' : ''}`} aria-hidden="true">
+                  {(f.username || '?').charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-black text-white flex items-center gap-1.5">
                     <span className={`w-2 h-2 rounded-full ${f.inGame ? 'bg-cyan-400' : f.online ? 'bg-emerald-400' : 'bg-slate-500'}`} />
                     <span className="truncate">{f.username}</span>

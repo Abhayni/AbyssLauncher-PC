@@ -754,7 +754,7 @@ ipcMain.handle('abyss:installFpsMods', async (_e, { instanceId, mcVersion }) => 
     current: CORE_FPS_SLUGS.length + 1,
     total: CORE_FPS_SLUGS.length + 1,
     label: 'Abyss Wardrobe',
-    status: `Installing Abyss Wardrobe v1.2.1 for MC ${mcVersion}...`,
+    status: `Installing Abyss Wardrobe v1.8.0 (72 FREE 3D Cosmetics + Essentials UI) for MC ${mcVersion}...`,
   })
   await syncWardrobeAndMod({ id: instanceId, mcVersion, loader: 'fabric' }, loadConfig().settings || {}, true)
   installed.push('Abyss Wardrobe')
@@ -816,12 +816,12 @@ ipcMain.handle('abyss:applyCrashFix', async (_e, { instanceId, mcVersion, action
   fs.mkdirSync(modsDir, { recursive: true })
   if (action.kind === 'upgrade-wardrobe') {
     for (const f of fs.readdirSync(modsDir)) {
-      if (f.startsWith(`abyss-wardrobe-${mcVersion}`) && f.endsWith('.jar') && !f.includes('-1.2.1.jar')) {
+      if (f.startsWith(`abyss-wardrobe-${mcVersion}`) && f.endsWith('.jar') && !f.includes('-1.8.0.jar')) {
         try { fs.unlinkSync(path.join(modsDir, f)) } catch {}
       }
     }
     await syncWardrobeAndMod({ id: instanceId, mcVersion, loader: 'fabric' }, loadConfig().settings || {}, true)
-    return { ok: true, message: 'Upgraded Abyss Wardrobe to v1.2.1!' }
+    return { ok: true, message: 'Upgraded Abyss Wardrobe to v1.8.0!' }
   }
   if (action.kind === 'install-dep') {
     const added = await abyssToolkit.resolveWithDependencies(action.arg, mcVersion, 'fabric', modsDir, downloadFile)
@@ -855,7 +855,7 @@ ipcMain.handle('curseforge:search', async (_e, params) => {
   return abyssToolkit.searchCurseForge({ ...params, apiKey })
 })
 
-const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.3.0'
+const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.8.0'
 const DEFAULT_PORTAL_URL = 'https://abyss-launcher.cloud.run'
 
 function writeDataUrlToFile(dataUrl, dest) {
@@ -991,7 +991,7 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false, cos
     if (includeModJar && instance.loader === 'fabric') {
       const modsDir = path.join(instRoot, 'mods')
       fs.mkdirSync(modsDir, { recursive: true })
-      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.3.0.jar`
+      const jarName = `abyss-wardrobe-${instance.mcVersion}-1.8.0.jar`
       const existingJars = fs.readdirSync(modsDir).filter((f) => f.startsWith(`abyss-wardrobe-${instance.mcVersion}`) && f.endsWith('.jar'))
       const hasLatest = existingJars.includes(jarName)
       if (!hasLatest) {
@@ -1001,16 +1001,16 @@ async function syncWardrobeAndMod(instance, settings, includeModJar = false, cos
           if (fs.existsSync(localAsset)) {
             fs.copyFileSync(localAsset, destJar)
           } else {
-            sendEvent('launch:log', `[Abyss] Downloading Abyss Wardrobe v1.3.0 (${jarName})...`)
+            sendEvent('launch:log', `[Abyss] Downloading Abyss Wardrobe v1.8.0 (${jarName})...`)
             await downloadFile(`${WARDROBE_MOD_RELEASE_BASE}/${jarName}`, destJar)
           }
           // Replace older wardrobe jar cleanly once new version downloaded successfully
           for (const old of existingJars) {
             try { fs.unlinkSync(path.join(modsDir, old)) } catch {}
           }
-          sendEvent('launch:log', `[Abyss] Installed ${jarName} — 3D Wings, Halo, Horns, Phoenix Pet & Lava Trail ready! Press [K] in-game.`)
+          sendEvent('launch:log', `[Abyss] Installed ${jarName} — 72 FREE 3D Cosmetics & Essentials UI ready! Press [K] in-game.`)
         } catch (err) {
-          sendEvent('launch:log', `[Abyss] Wardrobe v1.3.0 download skipped: ${err.message}`)
+          sendEvent('launch:log', `[Abyss] Wardrobe v1.8.0 download skipped: ${err.message}`)
         }
       }
     }

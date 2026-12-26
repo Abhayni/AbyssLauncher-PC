@@ -55,17 +55,26 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.4.1-pc
-          name: "Abyss Launcher PC v2.4.1 — Multiplayer Network Fix + Real 3D Animated Cosmetics"
+          tag_name: v2.6.0-pc
+          name: "Abyss Launcher PC v2.6.0 — UI Upgrade v2 + 72 FREE 3D Cosmetics + Mod v1.8.0"
           body: |
-            ## Abyss Launcher PC v2.4.1
-            Created by **Abhay (@Abhayni)** — Fixed in-game multiplayer networking & bundled **3D Animated Cosmetics**!
+            ## Abyss Launcher PC v2.6.0
+            Created by **Abhay (@Abhayni)** — **100% FREE forever!**
 
-            ### Recommended Download
-            - **`AbyssLauncher-PC-2.4.1-Setup-x64.exe`** — Real Windows installer (Start Menu, Desktop shortcut, preserves app data!)
-            - **`AbyssLauncher-PC-2.4.1-Portable-x64.exe`** — Standalone portable build
-            - **`AbyssLauncher-PC-2.4.1-x86_64.AppImage`** — Linux AppImage
-            - **Companion Fabric Mod (14 MC versions `1.20.4–1.21.11`):** https://github.com/Abhayni/AbyssWardrobeMod/releases/tag/v1.3.0
+            ### New in v2.6.0
+            - **UI Upgrade v2 (`ui-upgrade-v2.patch`):**
+              - Rarity-lit **`.cos-frame`** cosmetic tiles with glowing pedestal floor, corner gem diamond, pixel-art hover zoom & sweeping **Mythic** shimmer!
+              - **Friends Page:** Online & in-game friends auto-sorted to top + initial avatars with emerald/cyan status rings!
+              - **Instances Page:** Colored **loader stripes** (`fabric` vs vanilla) + quick **`2 GB / 3 GB / 4 GB / 6 GB / 8 GB`** RAM preset chips!
+              - **Home Page:** Fiery magma **First Steps** progress bar!
+              - Accessible `focus-visible` outlines, crisp custom scrollbars & `prefers-reduced-motion` support.
+            - **72 FREE 3D Cosmetics** (17 wings, 12 capes, War Scythe, Inferno Jetpack, Dragon Backpack, Wizard Hat, Neko Ears, Oni/Kitsune Masks, Cyber Visor, 10 Pets, Auras, Trails & Particles)
+            - **Auto-Install Mod Updated → [`AbyssWardrobeMod v1.8.0`](https://github.com/Abhayni/AbyssWardrobeMod/releases/tag/v1.8.0)** (all 14 Fabric MC versions `1.20.4–1.21.11` with Obsidian+Magma UI overhaul!)
+
+            ### Downloads
+            - **`AbyssLauncher-PC-2.6.0-Setup-x64.exe`** — Windows installer (preserves app data!)
+            - **`AbyssLauncher-PC-2.6.0-Portable-x64.exe`** — Standalone portable build
+            - **`AbyssLauncher-PC-2.6.0-x86_64.AppImage`** — Linux AppImage
             - **Create ID & Password on Website:** https://abyss-launcher.cloud.run
 
             ### Fixed in v2.4.1 (Multiplayer Network Fix)

@@ -237,7 +237,8 @@ export default function InstancesPage({
               <div
                 key={inst.id}
                 onClick={() => onSelectActive(inst.id)}
-                className={`rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-4 min-h-[172px] magma-corner-glow ${
+                data-loader={inst.loader}
+                className={`loader-stripe rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-4 min-h-[172px] magma-corner-glow ${
                   isActive ? 'magma-card-active' : 'magma-card'
                 }`}
               >
@@ -439,7 +440,20 @@ export default function InstancesPage({
                   onChange={(e) => onUpdateInstance(editingInst.id, { ramMb: Number(e.target.value) })}
                   className="w-full accent-orange-500"
                 />
-                <p className="text-[10px] text-slate-400 mt-1">System total: {systemRamMb} MB</p>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {[2, 3, 4, 6, 8].filter((gb) => gb * 1024 <= systemRamMb * 0.75).map((gb) => (
+                    <button
+                      key={gb}
+                      type="button"
+                      aria-pressed={editingInst.ramMb === gb * 1024}
+                      onClick={() => onUpdateInstance(editingInst.id, { ramMb: gb * 1024 })}
+                      className="ram-chip"
+                    >
+                      {gb} GB
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-slate-400 mt-1.5">System total: {systemRamMb} MB</p>
               </div>
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">

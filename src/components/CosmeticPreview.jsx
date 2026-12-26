@@ -62,12 +62,16 @@ export default function CosmeticPreview({ item, size = 96 }) {
   const imgSrc = COSMETIC_PNG_MAP[item?.id]
 
   if (imgSrc) {
+    const rarity = RARITY_STYLE[item?.rarity] ? item.rarity : 'common'
     return (
       <div
-        className="rounded-xl bg-[#150c0e]/90 border border-orange-500/30 flex items-center justify-center shrink-0 overflow-hidden"
+        className={`cos-frame cos-${rarity} shrink-0`}
         style={{ width: size, height: size }}
+        title={`${item?.name || 'Cosmetic'} (${RARITY_STYLE[rarity].label})`}
       >
-        <img src={imgSrc} alt={item?.name || 'Cosmetic'} className="w-[94%] h-[94%] object-contain" style={{ imageRendering: 'pixelated' }} />
+        <span className="cos-floor" />
+        <img src={imgSrc} alt={item?.name || 'Cosmetic'} className="cos-art" />
+        <span className="cos-gem" />
       </div>
     )
   }

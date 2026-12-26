@@ -1,7 +1,7 @@
 {
   "name": "abyss-launcher-pc",
-  "version": "2.4.1",
-  "description": "Abyss Launcher PC v2.4.1 — Multiplayer Network Fix (IPv4/Offline UUID) + Real 3D Animated Cosmetics",
+  "version": "2.6.0",
+  "description": "Abyss Launcher PC v2.6.0 — UI Upgrade v2 + 72 FREE 3D Cosmetics + Auto-Mod v1.8.0",
   "author": "Abhay (@Abhayni)",
   "license": "GPL-3.0",
   "main": "electron/main.cjs",
