@@ -83,6 +83,24 @@ function paintVortexCapeFrame(ctx, t) {
 }
 
 function makeWingPalette(wingId = '') {
+  if (wingId.includes('sakura')) {
+    return { bone: 0x3b0d24, membrane: 0xf472b6, emissive: 0xec4899, tip: 0xfce7f3 }
+  }
+  if (wingId.includes('toxic')) {
+    return { bone: 0x061a0e, membrane: 0x22c55e, emissive: 0x4ade80, tip: 0xbef264 }
+  }
+  if (wingId.includes('blood_moon')) {
+    return { bone: 0x1a0408, membrane: 0xbe123c, emissive: 0xe11d48, tip: 0xfda4af }
+  }
+  if (wingId.includes('butterfly') || wingId.includes('aurora')) {
+    return { bone: 0x0b1d2e, membrane: 0x0d9488, emissive: 0x818cf8, tip: 0xfde68a }
+  }
+  if (wingId.includes('mechanical') || wingId.includes('gear')) {
+    return { bone: 0x1e293b, membrane: 0x475569, emissive: 0xd97706, tip: 0xfde047 }
+  }
+  if (wingId.includes('phoenix')) {
+    return { bone: 0x3b0d0a, membrane: 0xf97316, emissive: 0xfb923c, tip: 0xfef08a }
+  }
   if (wingId.includes('dragon_abyss') || wingId.includes('galaxy') || wingId.includes('ender')) {
     return { bone: 0x160d2b, membrane: 0x6d28d9, emissive: 0x00e5ff, tip: 0x67e8f9 }
   }
@@ -92,7 +110,7 @@ function makeWingPalette(wingId = '') {
   if (wingId.includes('demon') || wingId.includes('shadow') || wingId.includes('nether')) {
     return { bone: 0x1b0710, membrane: 0xbe123c, emissive: 0xf43f5e, tip: 0xfb7185 }
   }
-  if (wingId.includes('cyber') || wingId.includes('mechanical')) {
+  if (wingId.includes('cyber')) {
     return { bone: 0x1e293b, membrane: 0xf97316, emissive: 0xfbbf24, tip: 0xfef08a }
   }
   // Inferno Dragon Wings (Hero Magma)
@@ -201,25 +219,82 @@ function buildHero3DAttachments(equipped) {
     animState.rightForearm = right.forearm
   }
 
-  // 2. BACK TWIN KATANAS / BACKPACK
+  // 2. BACK COSMETICS (Crimson Scythe / Inferno Jetpack / Dragon Backpack / Twin Katanas)
   if (eq.back) {
     const kGroup = new THREE.Group()
     kGroup.position.set(0, 1, -2.8)
-    const bladeMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.78, roughness: 0.2 })
-    const hiltMat = new THREE.MeshStandardMaterial({ color: 0x18131a, roughness: 0.6 })
-    const guardMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.6 })
-    for (const side of [-1, 1]) {
-      const sword = new THREE.Group()
-      sword.rotation.z = side * 0.74
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.1, 20.5, 0.48), bladeMat)
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.32, 19.5, 0.56), new THREE.MeshBasicMaterial({ color: 0xfde047 }))
-      edge.position.x = side * 0.35
-      const guard = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.95, 1.15), guardMat)
-      guard.position.y = 5.6
-      const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.9, 5.2, 0.8), hiltMat)
-      hilt.position.y = 8.6
-      sword.add(blade, edge, guard, hilt)
-      kGroup.add(sword)
+    if (eq.back.includes('scythe')) {
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.4, metalness: 0.4 })
+      const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0xbe123c, emissiveIntensity: 0.85, roughness: 0.2 })
+      const edgeMat = new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      const scythe = new THREE.Group()
+      scythe.rotation.z = -0.62
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.95, 28, 0.95), poleMat)
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.0, 1.5), edgeMat)
+      guard.position.set(-0.2, 11.8, 0)
+      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(10.5, 2.2, 0.55), bladeMat)
+      blade1.position.set(-5.2, 12.2, 0); blade1.rotation.z = 0.16
+      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.6, 0.48), bladeMat)
+      blade2.position.set(-10.8, 9.6, 0); blade2.rotation.z = 0.72
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.42, 0.62), edgeMat)
+      edge.position.set(-5.2, 11.1, 0); edge.rotation.z = 0.16
+      scythe.add(pole, guard, blade1, blade2, edge)
+      kGroup.add(scythe)
+    } else if (eq.back.includes('jetpack')) {
+      const metal = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.65 })
+      const trim = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.5 })
+      const core = new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      const flameMat = new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.9 })
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(7.6, 9.6, 2.6), metal)
+      plate.position.set(0, 1.0, -0.4)
+      const reactor = new THREE.Mesh(new THREE.BoxGeometry(3.0, 3.0, 1.2), core)
+      reactor.position.set(0, 1.4, -1.7)
+      kGroup.add(plate, reactor)
+      for (const side of [-1, 1]) {
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.95, 10.6, 10), metal)
+        tank.position.set(side * 3.1, 0.5, -1.3)
+        const band = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.1, 4.0), trim)
+        band.position.set(side * 3.1, 3.0, -1.3)
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 2.1, 2.1, 10), metal)
+        nozzle.position.set(side * 3.1, -5.6, -1.3)
+        const jet = new THREE.Mesh(new THREE.ConeGeometry(1.6, 6.2, 8), flameMat)
+        jet.rotation.x = Math.PI
+        jet.position.set(side * 3.1, -9.4, -1.3)
+        kGroup.add(tank, band, nozzle, jet)
+        if (side === -1) animState.jetL = jet
+        else animState.jetR = jet
+      }
+    } else if (eq.back.includes('pack')) {
+      const shell = new THREE.MeshStandardMaterial({ color: 0x1c131d, roughness: 0.5, metalness: 0.2 })
+      const trim = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.45 })
+      const gem = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+      const main = new THREE.Mesh(new THREE.BoxGeometry(8.2, 9.8, 4.0), shell)
+      main.position.set(0, 0.8, -1.0)
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.2, 1.8), shell)
+      pocket.position.set(0, -1.6, -3.2)
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.9, 4.4), trim)
+      frame.position.set(0, 5.2, -1.0)
+      const emblem = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.2, 0.8), gem)
+      emblem.position.set(0, 2.4, -3.2)
+      emblem.rotation.z = Math.PI / 4
+      kGroup.add(main, pocket, frame, emblem)
+    } else {
+      const bladeMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.78, roughness: 0.2 })
+      const hiltMat = new THREE.MeshStandardMaterial({ color: 0x18131a, roughness: 0.6 })
+      const guardMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.6 })
+      for (const side of [-1, 1]) {
+        const sword = new THREE.Group()
+        sword.rotation.z = side * 0.74
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(1.1, 20.5, 0.48), bladeMat)
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(0.32, 19.5, 0.56), new THREE.MeshBasicMaterial({ color: 0xfde047 }))
+        edge.position.x = side * 0.35
+        const guard = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.95, 1.15), guardMat)
+        guard.position.y = 5.6
+        const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.9, 5.2, 0.8), hiltMat)
+        hilt.position.y = 8.6
+        sword.add(blade, edge, guard, hilt)
+        kGroup.add(sword)
+      }
     }
     bodyGroup.add(kGroup)
   }
@@ -334,7 +409,75 @@ function buildHero3DAttachments(equipped) {
           parent = next
         })
       }
+    } else if (eq.head.includes('wizard')) {
+      const brimMat = new THREE.MeshStandardMaterial({ color: 0x1e1033, roughness: 0.65 })
+      const coneMat = new THREE.MeshStandardMaterial({ color: 0x2e1065, emissive: 0x581c87, emissiveIntensity: 0.35, roughness: 0.55 })
+      const bandMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+      const gemMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.6, 0.9, 12), brimMat)
+      brim.position.set(0, 7.8, 0)
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.7, 1.3, 10), bandMat)
+      band.position.set(0, 8.7, 0)
+      const gem = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.2), gemMat)
+      gem.position.set(0, 8.8, 4.3); gem.rotation.z = Math.PI / 4
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(4.4, 9.2, 8), coneMat)
+      cone.position.set(0, 12.6, -0.5); cone.rotation.x = -0.18
+      headGroup.add(brim, band, gem, cone)
+    } else if (eq.head.includes('ears') || eq.head.includes('neko')) {
+      const outerMat = new THREE.MeshStandardMaterial({ color: 0x1f1624, roughness: 0.5 })
+      const innerMat = new THREE.MeshBasicMaterial({ color: 0xf9a8d4 })
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.5 })
+      const band = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.9, 1.6), trimMat)
+      band.position.set(0, 7.8, 0)
+      headGroup.add(band)
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Group()
+        ear.position.set(side * 3.1, 8.2, 0.2)
+        ear.rotation.z = side * -0.26
+        const shell = new THREE.Mesh(new THREE.ConeGeometry(1.75, 4.2, 4), outerMat)
+        shell.position.y = 2.0
+        const inner = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.7, 4), innerMat)
+        inner.position.set(0, 1.6, 0.65)
+        ear.add(shell, inner)
+        headGroup.add(ear)
+      }
     }
+  }
+
+  // 3b. FACE COSMETICS (Oni Demon Mask / Void Kitsune Mask / Neon Cyber Visor)
+  if (eq.face) {
+    const face = new THREE.Group()
+    face.position.set(0, 3.6, 4.35)
+    if (eq.face.includes('visor')) {
+      const lens = new THREE.Mesh(
+        new THREE.BoxGeometry(8.8, 2.5, 1.1),
+        new THREE.MeshStandardMaterial({ color: 0x091326, emissive: 0x00e5ff, emissiveIntensity: 0.95, transparent: true, opacity: 0.88 })
+      )
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.45, 1.25), new THREE.MeshBasicMaterial({ color: 0xc084fc }))
+      stripe.position.y = -0.35
+      face.add(lens, stripe)
+    } else if (eq.face.includes('oni')) {
+      const maskMat = new THREE.MeshStandardMaterial({ color: 0x1f070c, emissive: 0x991b1b, emissiveIntensity: 0.45, roughness: 0.35 })
+      const goldMat = new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(8.4, 7.6, 0.9), maskMat)
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 1.1), goldMat)
+      eyeL.position.set(-1.9, 1.0, 0.1); eyeL.rotation.z = -0.22
+      const eyeR = eyeL.clone(); eyeR.position.x = 1.9; eyeR.rotation.z = 0.22
+      const fangL = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.6, 4), new THREE.MeshBasicMaterial({ color: 0xfff7ed }))
+      fangL.position.set(-1.7, -2.1, 0.3)
+      const fangR = fangL.clone(); fangR.position.x = 1.7
+      face.add(plate, eyeL, eyeR, fangL, fangR)
+    } else {
+      // Kitsune Mask
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(8.3, 7.4, 0.85), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }))
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.65, 1.05), new THREE.MeshBasicMaterial({ color: 0xec4899 }))
+      eyeL.position.set(-1.9, 0.7, 0.1); eyeL.rotation.z = -0.18
+      const eyeR = eyeL.clone(); eyeR.position.x = 1.9; eyeR.rotation.z = 0.18
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 1.0), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }))
+      mark.position.set(0, 2.0, 0.1); mark.rotation.z = Math.PI / 4
+      face.add(plate, eyeL, eyeR, mark)
+    }
+    headGroup.add(face)
   }
 
   // 4. HIGH-DETAIL EMBER PHOENIX / COMPANION PET
@@ -353,6 +496,77 @@ function buildHero3DAttachments(equipped) {
       )
       ring.rotation.x = Math.PI / 2.6
       pet.add(orb, ring)
+    } else if (petId.includes('bee')) {
+      const yellow = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.35 })
+      const stripe = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.7 })
+      const wingMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+      const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.0, 4.4), yellow)
+      const s1 = new THREE.Mesh(new THREE.BoxGeometry(3.32, 3.12, 0.9), stripe); s1.position.z = -0.3
+      const s2 = new THREE.Mesh(new THREE.BoxGeometry(3.32, 3.12, 0.9), stripe); s2.position.z = -1.6
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.65, 0.65), new THREE.MeshBasicMaterial({ color: 0x111111 }))
+      eyeL.position.set(-1.62, 0.35, 1.5)
+      const eyeR = eyeL.clone(); eyeR.position.x = 1.62
+      const lP = new THREE.Group(); lP.position.set(-1.2, 1.6, 0.2)
+      const lw = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 2.2), wingMat); lw.position.x = -1.6; lP.add(lw)
+      const rP = new THREE.Group(); rP.position.set(1.2, 1.6, 0.2)
+      const rw = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 2.2), wingMat); rw.position.x = 1.6; rP.add(rw)
+      pet.add(body, s1, s2, eyeL, eyeR, lP, rP)
+      animState.petLW = lP; animState.petRW = rP
+    } else if (petId.includes('robot')) {
+      const hull = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.7 })
+      const visor = new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      const head = new THREE.Mesh(new THREE.BoxGeometry(4.0, 3.6, 3.8), hull)
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 0.5), new THREE.MeshBasicMaterial({ color: 0x020617 }))
+      screen.position.set(0, 0.25, 1.85)
+      const eL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.6), visor); eL.position.set(-0.75, 0.25, 1.95)
+      const eR = eL.clone(); eR.position.x = 0.75
+      const ant = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.7, 0.35), hull); ant.position.set(0, 2.5, 0)
+      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.85), visor); bulb.position.set(0, 3.5, 0)
+      const jet = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.2, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 }))
+      jet.rotation.x = Math.PI; jet.position.set(0, -2.8, 0)
+      pet.add(head, screen, eL, eR, ant, bulb, jet)
+    } else if (petId.includes('slime')) {
+      const outer = new THREE.Mesh(
+        new THREE.BoxGeometry(4.2, 4.0, 4.2),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 0.45, transparent: true, opacity: 0.68 })
+      )
+      const core = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 2.4, 2.6),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, emissive: 0x22c55e, emissiveIntensity: 0.35 })
+      )
+      const eL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.3), new THREE.MeshBasicMaterial({ color: 0x052e16 }))
+      eL.position.set(-0.85, 0.35, 2.08)
+      const eR = eL.clone(); eR.position.x = 0.85
+      pet.add(outer, core, eL, eR)
+    } else if (petId.includes('bat')) {
+      const fur = new THREE.MeshStandardMaterial({ color: 0x2e1065, emissive: 0x4c1d95, emissiveIntensity: 0.3 })
+      const mem = new THREE.MeshStandardMaterial({ color: 0x181024, emissive: 0xa855f7, emissiveIntensity: 0.45, side: THREE.DoubleSide })
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.8, 2.2), fur)
+      const eL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.3), new THREE.MeshBasicMaterial({ color: 0xf43f5e }))
+      eL.position.set(-0.55, 0.45, 1.12)
+      const eR = eL.clone(); eR.position.x = 0.55
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.4, 4), fur); earL.position.set(-0.7, 2.0, 0)
+      const earR = earL.clone(); earR.position.x = 0.7
+      const lP = new THREE.Group(); lP.position.set(-1.2, 0.3, 0)
+      const lw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.4, 0.25), mem); lw.position.x = -2.1; lP.add(lw)
+      const rP = new THREE.Group(); rP.position.set(1.2, 0.3, 0)
+      const rw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.4, 0.25), mem); rw.position.x = 2.1; rP.add(rw)
+      pet.add(body, eL, eR, earL, earR, lP, rP)
+      animState.petLW = lP; animState.petRW = rP
+    } else if (petId.includes('fox')) {
+      const orange = new THREE.MeshStandardMaterial({ color: 0xea580c, emissive: 0xc2410c, emissiveIntensity: 0.3 })
+      const cream = new THREE.MeshBasicMaterial({ color: 0xfff7ed })
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.4, 4.0), orange)
+      const head = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.4, 2.6), orange); head.position.set(0, 1.5, 1.4)
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 1.2), cream); snout.position.set(0, 1.0, 2.8)
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.6, 4), orange); earL.position.set(-0.85, 3.2, 1.2)
+      const earR = earL.clone(); earR.position.x = 0.85
+      const tailGroup = new THREE.Group(); tailGroup.position.set(0, 0.2, -2.0)
+      const t1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 3.4), orange); t1.position.set(0, 0.3, -1.6); t1.rotation.x = 0.35
+      const t2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.6), cream); t2.position.set(0, 0.9, -3.5)
+      tailGroup.add(t1, t2)
+      pet.add(body, head, snout, earL, earR, tailGroup)
+      animState.petTail = tailGroup
     } else {
       const isPhoenix = petId.includes('phoenix')
       const isDragon = petId.includes('dragon')
@@ -422,8 +636,12 @@ function buildHero3DAttachments(equipped) {
   // 5. DUAL SWIRLING AURA RINGS
   if (eq.aura) {
     const isInfernal = /infernal|magma|solar|fire|nether/i.test(eq.aura)
-    const c1 = isInfernal ? 0xff6b2b : 0x22d3ee
-    const c2 = isInfernal ? 0xfde047 : 0xa855f7
+    const isIce = /ice|frost|blizzard/i.test(eq.aura)
+    const isSakura = /sakura|petal/i.test(eq.aura)
+    const isToxic = /toxic|acid|venom/i.test(eq.aura)
+    const isShadow = /shadow|void|blood/i.test(eq.aura)
+    const c1 = isInfernal ? 0xff6b2b : isIce ? 0x38bdf8 : isSakura ? 0xf472b6 : isToxic ? 0x22c55e : isShadow ? 0x7c3aed : 0x22d3ee
+    const c2 = isInfernal ? 0xfde047 : isIce ? 0xe0f2fe : isSakura ? 0xfbcfe8 : isToxic ? 0xbef264 : isShadow ? 0xf43f5e : 0xa855f7
     const r1 = new THREE.Mesh(
       new THREE.TorusGeometry(9.4, 0.34, 6, 36),
       new THREE.MeshBasicMaterial({ color: c1, transparent: true, opacity: 0.72 })
@@ -612,6 +830,11 @@ export default function Skin3DShowcase({
       if (s.auraRing2) {
         s.auraRing2.rotation.z = -t * 1.85
         s.auraRing2.position.y = 2 + Math.cos(t * 2.5) * 2.6
+      }
+      if (s.jetL && s.jetR) {
+        const pulse = 0.85 + Math.sin(t * 24) * 0.22
+        s.jetL.scale.y = pulse
+        s.jetR.scale.y = 0.85 + Math.cos(t * 22) * 0.22
       }
       // Animated magma vortex shader update (~12 FPS to stay super lightweight!)
       const vr = vortexRef.current

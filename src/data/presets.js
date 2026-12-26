@@ -20,6 +20,12 @@ export const PARTICLE_EFFECTS = [
 export const CAPE_PRESETS = [
   { id: 'abyss_vortex', label: 'Abyss Vortex', url: './assets/capes/abyss_vortex.png', color: '#f97316' },
   { id: 'abyss_void', label: 'Abyss Void', url: './assets/capes/abyss_void.png', color: '#7c3aed' },
+  { id: 'blood_moon', label: 'Blood Moon', url: './assets/capes/blood_moon.png', color: '#e11d48' },
+  { id: 'galaxy_rift', label: 'Galaxy Rift', url: './assets/capes/galaxy_rift.png', color: '#22d3ee' },
+  { id: 'glacier_frost', label: 'Glacier Frost', url: './assets/capes/glacier_frost.png', color: '#38bdf8' },
+  { id: 'sakura_bloom', label: 'Sakura Bloom', url: './assets/capes/sakura_bloom.png', color: '#f472b6' },
+  { id: 'toxic_neon', label: 'Toxic Neon', url: './assets/capes/toxic_neon.png', color: '#4ade80' },
+  { id: 'royal_gold', label: 'Royal Gold', url: './assets/capes/royal_gold.png', color: '#fbbf24' },
   { id: 'crimson_core', label: 'Crimson Inferno', url: './assets/capes/crimson_core.png', color: '#ef4444' },
   { id: 'neon_rift', label: 'Neon Rift', url: './assets/capes/neon_rift.png', color: '#ec4899' },
   { id: 'cyber_cyan', label: 'Cyber Cyan', url: './assets/capes/cyber_cyan.png', color: '#22d3ee' },
