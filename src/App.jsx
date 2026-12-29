@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { X, Terminal } from 'lucide-react'
-import ParticleCanvas from './components/ParticleCanvas'
 import TitleBar from './components/TitleBar'
+import LeftNavRail from './components/LeftNavRail'
 import QuickStudioModal from './components/QuickStudioModal'
 import InstanceSwitcherModal from './components/InstanceSwitcherModal'
 import HomePage from './pages/HomePage'
@@ -312,7 +312,7 @@ export default function App() {
       ecoSockRef.current?.()
       setEcoToken(null)
       saveLocalProfile(null)
-      const res = await portalClient.login(identifier, password, 'Abyss Launcher PC v2.1')
+      const res = await portalClient.login(identifier, password, 'Abyss Launcher PC v3.0.0')
       setPortalToken(res.token)
       const u = await loadPortalIntoState()
       return u || { username: res.profile?.username, abyssId: res.profile?.abyssId }
@@ -368,6 +368,7 @@ export default function App() {
       if (ecoUser?.mode === 'supabase') { try { await abyssSupabase.signOut() } catch {} }
       saveLocalProfile(null)
       setPortalToken(null)
+      try { await window.abyssAPI?.clearPortalSession?.() } catch {}
       ecoSockRef.current?.()
       setEcoToken(null)
       setEcoUser(null)
@@ -619,6 +620,7 @@ export default function App() {
     }
     setLogs((prev) => [...prev, `[Abyss] Launching ${inst.name} as ${activeAccount?.username || 'Player'}...`])
     try {
+      const portalTok = getPortalToken()
       const res = await window.abyssAPI.launchGame({
         instance: inst,
         account: activeAccount,
@@ -628,6 +630,10 @@ export default function App() {
           username: ecoUser.username || '',
           portalUrl: 'https://abyss-launcher.cloud.run',
           equipped: ecoUser.equipped || {},
+        } : null,
+        portalSession: portalTok ? {
+          portalUrl: 'https://abyss-launcher.cloud.run',
+          token: portalTok,
         } : null,
       })
       if (!res?.ok) {
@@ -663,177 +669,176 @@ export default function App() {
     return <LoginGatePage checking={authChecking} onLoginPortal={eco.loginPortal} />
   }
 
-  const wp = WALLPAPER_PRESETS.find((w) => w.id === config.settings.wallpaper) || WALLPAPER_PRESETS[0]
-  const bgStyle = config.settings.customWallpaperData
-    ? { backgroundImage: `url(${config.settings.customWallpaperData})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : wp.image
-    ? { backgroundImage: `url(${wp.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : { background: wp.gradient }
+  const isOfflineMode = Boolean(!ecoUser || ecoUser.mode === 'local')
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden flex flex-col text-slate-100" style={bgStyle}>
-      {/* Warm obsidian magma vignette — absolute inset-0 prevents Windows frameless maximize flicker */}
-      <div
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          background:
-            activePage === 'home'
-              ? 'radial-gradient(ellipse at 50% 45%, rgba(25,10,8,0.06) 0%, rgba(12,6,7,0.42) 72%, rgba(8,4,5,0.72) 100%), linear-gradient(180deg, rgba(12,7,8,0.52) 0%, rgba(12,7,8,0) 18%, rgba(12,7,8,0) 68%, rgba(10,5,6,0.78) 100%)'
-              : 'rgba(10, 7, 8, 0.72)',
-          backdropFilter: activePage === 'home' ? 'none' : 'blur(6px)',
-          transform: 'translateZ(0)',
-        }}
+    <div className="relative h-screen w-screen overflow-hidden flex flex-col bg-[#060305] text-[#D2D2D2]">
+      {/* Subtle optional custom wallpaper tint under Beyond Black (#060305) */}
+      {config.settings.customWallpaperData && (
+        <div
+          className="absolute inset-0 pointer-events-none z-0 opacity-[0.18]"
+          style={{
+            backgroundImage: `url(${config.settings.customWallpaperData})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+      )}
+
+      {/* Noctra Top Utility Bar */}
+      <TitleBar
+        onlineCount={ecoFriends.filter((f) => f.online || f.inGame).length}
+        onToggleConsole={() => setConsoleOpen((v) => !v)}
+        consoleOpen={consoleOpen}
+        isOffline={isOfflineMode}
       />
 
-      {/* Live Particle Animation Layer (molten lava embers by default) */}
-      <ParticleCanvas effect={config.settings.particleEffect} />
-
-      {/* Main Full-Bleed Content Column (NO Left Sidebar — matches all 6 mockups) */}
-      <div className="relative z-20 flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
-        <TitleBar
+      {/* Noctra Body: Slim 60px Left Icon Rail + Main Workspace */}
+      <div className="relative z-20 flex-1 flex min-w-0 min-h-0 overflow-hidden bg-[#060305]">
+        <LeftNavRail
           activePage={activePage}
-          activeInstance={activeInstance}
-          activeAccount={activeAccount}
-          settings={config.settings}
-          eco={eco}
-          onlineCount={ecoFriends.filter((f) => f.online).length}
-          onNavigate={setActivePage}
-          onToggleConsole={() => setConsoleOpen((v) => !v)}
-          consoleOpen={consoleOpen}
+          onNavigate={(page) => setActivePage(page)}
+          onOpenFiles={() => window.abyssAPI?.openFolder?.('')}
+          socialBadge={socialBadge}
+          notifBadge={ecoUnreadNotifs + ecoIncoming.length}
         />
 
-        {activePage === 'home' && (
-          <HomePage
-            activeInstance={activeInstance}
-            settings={config.settings}
-            eco={eco}
-            launchStatus={launchStatus}
-            onOpenInstanceSwitcher={() => setShowInstanceSwitcher(true)}
-            onOpenInstanceSettings={(id) => openInstanceHub('settings', id)}
-            onPlay={() => handleLaunch(activeInstance)}
-            onStop={() => window.abyssAPI?.stopGame?.()}
-            onOpenWardrobe={(t = 'skins') => { setWardrobeTab(t); setActivePage('wardrobe') }}
-            onOpenMods={() => openInstanceHub('mods')}
-            onOpenFriends={() => setActivePage('friends')}
-            onOpenConsole={() => setConsoleOpen(true)}
-            onOpenSettings={() => setActivePage('settings')}
-            onOpenInstances={() => setActivePage('instances')}
-          />
-        )}
+        <div className="relative flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+          {activePage === 'home' && (
+            <HomePage
+              activeInstance={activeInstance}
+              instances={config.instances}
+              settings={config.settings}
+              eco={eco}
+              launchStatus={launchStatus}
+              onOpenInstanceSwitcher={() => setShowInstanceSwitcher(true)}
+              onSelectInstance={(id) => persist({ ...config, activeInstanceId: id })}
+              onOpenInstanceSettings={(id) => openInstanceHub('settings', id)}
+              onPlay={() => handleLaunch(activeInstance)}
+              onStop={() => window.abyssAPI?.stopGame?.()}
+              onOpenWardrobe={(t = 'skins') => { setWardrobeTab(t); setActivePage('wardrobe') }}
+              onOpenMods={() => openInstanceHub('mods')}
+              onOpenFriends={() => setActivePage('friends')}
+              onOpenConsole={() => setConsoleOpen(true)}
+              onOpenSettings={() => setActivePage('settings')}
+              onOpenInstances={() => setActivePage('instances')}
+            />
+          )}
 
-        {activePage === 'instances' && (
-          <InstancesPage
-            instances={config.instances}
-            activeInstanceId={config.activeInstanceId}
-            selectedEditId={selectedEditId}
-            systemRamMb={systemInfo?.totalRamMb || 8192}
-            onSelectActive={(id) => persist({ ...config, activeInstanceId: id })}
-            onCreateInstance={handleCreateInstance}
-            onUpdateInstance={handleUpdateInstance}
-            onDeleteInstance={handleDeleteInstance}
-            onLaunch={handleLaunch}
-            onInstallFpsMods={handleInstallFpsMods}
-            onOpenFolder={(sub) => window.abyssAPI?.openFolder?.(sub)}
-            onOpenSettings={() => setActivePage('settings')}
-            onOpenMods={(t = 'mods', id = null) => openInstanceHub(t, id)}
-          />
-        )}
+          {activePage === 'instances' && (
+            <InstancesPage
+              instances={config.instances}
+              activeInstanceId={config.activeInstanceId}
+              selectedEditId={selectedEditId}
+              systemRamMb={systemInfo?.totalRamMb || 8192}
+              onSelectActive={(id) => persist({ ...config, activeInstanceId: id })}
+              onCreateInstance={handleCreateInstance}
+              onUpdateInstance={handleUpdateInstance}
+              onDeleteInstance={handleDeleteInstance}
+              onLaunch={handleLaunch}
+              onInstallFpsMods={handleInstallFpsMods}
+              onOpenFolder={(sub) => window.abyssAPI?.openFolder?.(sub)}
+              onOpenSettings={() => setActivePage('settings')}
+              onOpenMods={(t = 'mods', id = null) => openInstanceHub(t, id)}
+            />
+          )}
 
-        {activePage === 'mods' && (
-          <ModsPage
-            activeInstance={activeInstance}
-            instances={config.instances}
-            systemRamMb={systemInfo?.totalRamMb || 8192}
-            fpsProgress={fpsProgress}
-            initialTab={instanceHubTab}
-            onInstallFpsMods={handleInstallFpsMods}
-            onUpdateInstance={handleUpdateInstance}
-            onDuplicateInstance={handleDuplicateInstance}
-            onDeleteInstance={handleDeleteInstance}
-            onLaunch={handleLaunch}
-            onOpenSettings={() => setActivePage('settings')}
-            onBackToInstances={() => setActivePage('instances')}
-          />
-        )}
+          {activePage === 'mods' && (
+            <ModsPage
+              activeInstance={activeInstance}
+              instances={config.instances}
+              systemRamMb={systemInfo?.totalRamMb || 8192}
+              fpsProgress={fpsProgress}
+              initialTab={instanceHubTab}
+              onInstallFpsMods={handleInstallFpsMods}
+              onUpdateInstance={handleUpdateInstance}
+              onDuplicateInstance={handleDuplicateInstance}
+              onDeleteInstance={handleDeleteInstance}
+              onLaunch={handleLaunch}
+              onOpenSettings={() => setActivePage('settings')}
+              onBackToInstances={() => setActivePage('instances')}
+            />
+          )}
 
-        {activePage === 'wardrobe' && (
-          <WardrobePage
-            settings={config.settings}
-            accounts={config.accounts}
-            activeAccountId={config.activeAccountId}
-            onUpdateSettings={updateSettings}
-            onAddAccount={handleAddAccount}
-            onSelectAccount={(id) => persist({ ...config, activeAccountId: id })}
-            onDeleteAccount={handleDeleteAccount}
-            eco={eco}
-            initialTab={wardrobeTab}
-          />
-        )}
+          {activePage === 'wardrobe' && (
+            <WardrobePage
+              settings={config.settings}
+              accounts={config.accounts}
+              activeAccountId={config.activeAccountId}
+              onUpdateSettings={updateSettings}
+              onAddAccount={handleAddAccount}
+              onSelectAccount={(id) => persist({ ...config, activeAccountId: id })}
+              onDeleteAccount={handleDeleteAccount}
+              eco={eco}
+              initialTab={wardrobeTab}
+            />
+          )}
 
-        {activePage === 'friends' && (
-          <FriendsPage eco={eco} />
-        )}
+          {activePage === 'friends' && (
+            <FriendsPage eco={eco} />
+          )}
 
-        {activePage === 'settings' && (
-          <SettingsPage
-            settings={config.settings}
-            systemInfo={systemInfo}
-            onUpdateSettings={updateSettings}
-          />
-        )}
+          {activePage === 'settings' && (
+            <SettingsPage
+              settings={config.settings}
+              systemInfo={systemInfo}
+              onUpdateSettings={updateSettings}
+            />
+          )}
 
-        {/* Collapsible Live Console Drawer */}
-        {consoleOpen && (
-          <div className="mx-5 mb-4 magma-panel rounded-2xl p-3 h-44 flex flex-col shrink-0 border border-orange-500/25 page-enter">
-            <div className="flex items-center justify-between mb-1.5">
-              <div className="flex items-center gap-2 text-xs font-bold text-orange-300">
-                <Terminal className="w-3.5 h-3.5" />
-                Live Console & Installer Log
-                {fpsProgress && (
-                  <span className="text-[10px] font-semibold text-emerald-300">
-                    • {fpsProgress.status} ({fpsProgress.current}/{fpsProgress.total})
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => navigator.clipboard?.writeText(logs.join('\n')).catch(() => {})}
-                  className="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200"
-                >
-                  Copy
-                </button>
-                <button
-                  onClick={() => setLogs(['[Abyss] Console cleared.'])}
-                  className="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200"
-                >
-                  Clear
-                </button>
-                <button onClick={() => setConsoleOpen(false)} className="text-slate-400 hover:text-white ml-1">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-            <div className="flex-1 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-0.5 bg-black/50 rounded-lg p-2 break-all">
-              {logs.map((l, idx) => (
-                <div
-                  key={idx}
-                  className={
-                    /\[ERROR\]|Error occurred|Initial heap size|exited with code [1-9]/i.test(l)
-                      ? 'text-rose-400 font-semibold'
-                      : /_JAVA_OPTIONS|JAVA_TOOL_OPTIONS|Bypassed conflicting/i.test(l)
-                      ? 'text-amber-300 font-semibold'
-                      : l.includes('[Abyss]')
-                      ? 'text-orange-300'
-                      : ''
-                  }
-                >
-                  {l}
+          {/* Collapsible Live Console Drawer */}
+          {consoleOpen && (
+            <div className="mx-4 mb-3 bg-[#0C080B]/95 backdrop-blur-xl rounded-xl p-3 h-44 flex flex-col shrink-0 border border-[#A051A2]/35 shadow-[0_-8px_32px_rgba(0,0,0,0.65)] page-enter">
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#E09EE2]">
+                  <Terminal className="w-3.5 h-3.5" />
+                  Live Console & Installer Log
+                  {fpsProgress && (
+                    <span className="text-[10px] font-semibold text-[#38B56A]">
+                      • {fpsProgress.status} ({fpsProgress.current}/{fpsProgress.total})
+                    </span>
+                  )}
                 </div>
-              ))}
-              <div ref={logEndRef} />
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => navigator.clipboard?.writeText(logs.join('\n')).catch(() => {})}
+                    className="px-2 py-0.5 rounded-md bg-white/[0.07] hover:bg-white/[0.14] text-[10px] font-semibold text-[#D2D2D2] transition"
+                  >
+                    Copy
+                  </button>
+                  <button
+                    onClick={() => setLogs(['[Abyss] Console cleared.'])}
+                    className="px-2 py-0.5 rounded-md bg-white/[0.07] hover:bg-white/[0.14] text-[10px] font-semibold text-[#D2D2D2] transition"
+                  >
+                    Clear
+                  </button>
+                  <button onClick={() => setConsoleOpen(false)} className="text-[#8C868E] hover:text-white ml-1 transition">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+              <div className="flex-1 overflow-y-auto font-mono text-[11px] text-[#C8C3CA] space-y-0.5 bg-[#060305] border border-white/[0.06] rounded-lg p-2 break-all">
+                {logs.map((l, idx) => (
+                  <div
+                    key={idx}
+                    className={
+                      /\[ERROR\]|Error occurred|Initial heap size|exited with code [1-9]/i.test(l)
+                        ? 'text-[#F87171] font-semibold'
+                        : /_JAVA_OPTIONS|JAVA_TOOL_OPTIONS|Bypassed conflicting/i.test(l)
+                        ? 'text-[#F2B84B] font-semibold'
+                        : l.includes('[Abyss]')
+                        ? 'text-[#D78AD9]'
+                        : ''
+                    }
+                  >
+                    {l}
+                  </div>
+                ))}
+                <div ref={logEndRef} />
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Modals */}

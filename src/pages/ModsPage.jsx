@@ -250,7 +250,7 @@ export default function ModsPage({
               onClick={() => setTab(id)}
               className={`pb-2 -mb-[9px] text-sm font-bold border-b-2 transition whitespace-nowrap ${
                 tab === id
-                  ? 'text-white border-orange-500 shadow-[0_6px_14px_-6px_rgba(249,115,22,0.8)]'
+                  ? 'text-white border-[#A051A2] shadow-[0_6px_14px_-6px_rgba(160,81,162,0.8)]'
                   : 'text-slate-400 border-transparent hover:text-white'
               }`}
             >
@@ -271,7 +271,7 @@ export default function ModsPage({
             <Stethoscope className="w-3.5 h-3.5 text-rose-400" /> Crash Fix
           </button>
           <button onClick={openAutoTune} className="magma-pill px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-slate-200 flex items-center gap-1">
-            <Cpu className="w-3.5 h-3.5 text-orange-400" /> Auto-Tune
+            <Cpu className="w-3.5 h-3.5 text-[#D78AD9]" /> Auto-Tune
           </button>
           <button onClick={openUpdates} className="magma-pill px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-slate-200 flex items-center gap-1">
             <RefreshCw className="w-3.5 h-3.5 text-emerald-400" /> Updates
@@ -294,31 +294,31 @@ export default function ModsPage({
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && search()}
                 placeholder={`Search ${tab === 'shaders' ? 'shaders' : tab === 'resourcepacks' ? 'resource packs' : 'mods'} on Modrinth...`}
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#181213]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-orange-400"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#110C10]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-[#C474C6]"
               />
             </div>
-            <button onClick={() => search()} className="magma-pill px-3.5 py-2 rounded-xl text-xs font-bold text-orange-200">
+            <button onClick={() => search()} className="magma-pill px-3.5 py-2 rounded-xl text-xs font-bold text-[#ECD0ED]">
               Search
             </button>
             <button
               onClick={() => handleDirectUpload(currentFolder)}
-              className="magma-pill px-3.5 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 hover:border-orange-400/70"
+              className="magma-pill px-3.5 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 hover:border-[#C474C6]/70"
             >
-              <Upload className="w-3.5 h-3.5 text-orange-400" />
+              <Upload className="w-3.5 h-3.5 text-[#D78AD9]" />
               Upload {tab === 'mods' ? '.jar' : '.zip'}
             </button>
-            <span className="hidden lg:flex px-3 py-2 rounded-xl bg-[#181213]/90 border border-white/12 text-[11px] font-bold text-emerald-300 items-center gap-1.5">
+            <span className="hidden lg:flex px-3 py-2 rounded-xl bg-[#110C10]/90 border border-white/12 text-[11px] font-bold text-emerald-300 items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" /> Modrinth
             </span>
             <div className="flex-1" />
-            <span className="px-3 py-2 rounded-xl bg-[#181213]/90 border border-white/12 text-xs text-slate-300">
+            <span className="px-3 py-2 rounded-xl bg-[#110C10]/90 border border-white/12 text-xs text-slate-300">
               MC <strong className="text-white">{activeInstance?.mcVersion || '1.21.4'}</strong>
-              {tab === 'mods' && <span className="ml-1.5 capitalize text-orange-300">• {activeInstance?.loader || 'fabric'}</span>}
+              {tab === 'mods' && <span className="ml-1.5 capitalize text-[#E2A3E4]">• {activeInstance?.loader || 'fabric'}</span>}
             </span>
             <button
               onClick={() => activeInstance && window.abyssAPI?.openFolder?.(`instances/${activeInstance.id}/${currentFolder}`)}
               title={`Open ${currentFolder} folder`}
-              className="magma-pill p-2 rounded-xl text-slate-400 hover:text-orange-200"
+              className="magma-pill p-2 rounded-xl text-slate-400 hover:text-[#ECD0ED]"
             >
               <FolderOpen className="w-4 h-4" />
             </button>
@@ -333,7 +333,7 @@ export default function ModsPage({
                   key={id}
                   onClick={() => { setQuery(id === 'complementary' ? 'complementary' : id === 'faithless' ? 'faithful' : id); setSelectedCats([id]); search(id === 'complementary' ? 'complementary' : id === 'faithless' ? 'faithful' : id) }}
                   className={`flex items-center gap-2 text-left text-xs font-semibold px-2.5 py-1.5 rounded-lg transition ${
-                    selectedCats[0] === id ? 'bg-orange-500/20 text-orange-200 border border-orange-400/40' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                    selectedCats[0] === id ? 'bg-[#A051A2]/20 text-[#ECD0ED] border border-[#C474C6]/40' : 'text-slate-300 hover:bg-white/5 hover:text-white'
                   }`}
                 >
                   {label}
@@ -378,8 +378,8 @@ export default function ModsPage({
                     {hit.icon_url ? (
                       <img src={hit.icon_url} alt="" className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0 bg-black/40" />
                     ) : (
-                      <div className="w-12 h-12 rounded-xl bg-orange-500/15 border border-orange-400/30 flex items-center justify-center shrink-0">
-                        <Package className="w-6 h-6 text-orange-300" />
+                      <div className="w-12 h-12 rounded-xl bg-[#A051A2]/15 border border-[#C474C6]/30 flex items-center justify-center shrink-0">
+                        <Package className="w-6 h-6 text-[#E2A3E4]" />
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
@@ -413,7 +413,7 @@ export default function ModsPage({
       {/* OVERVIEW — Installed Mods + Shaders + Resource Packs */}
       {tab === 'overview' && (
         <div className="flex-1 overflow-y-auto space-y-4 pr-1">
-          <div className="magma-card rounded-2xl p-4 border border-orange-500/30 flex flex-wrap items-center justify-between gap-3">
+          <div className="magma-card rounded-2xl p-4 border border-[#A051A2]/30 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <h3 className="text-sm font-black text-white">Abyss Core Pack — 15 FPS Mods + Abyss Wardrobe v1.2.1</h3>
               <p className="text-[11px] text-slate-400 truncate max-w-[660px] mt-0.5">{ABYSS_CORE_MODS.join(' • ')}</p>
@@ -435,8 +435,8 @@ export default function ModsPage({
           ].map(({ title, folder, items }) => (
             <div key={folder} className="space-y-2">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-black uppercase tracking-wider text-orange-300">{title}</h4>
-                <button onClick={() => handleDirectUpload(folder)} className="text-[11px] font-bold text-slate-300 hover:text-orange-200 flex items-center gap-1">
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#E2A3E4]">{title}</h4>
+                <button onClick={() => handleDirectUpload(folder)} className="text-[11px] font-bold text-slate-300 hover:text-[#ECD0ED] flex items-center gap-1">
                   <Upload className="w-3 h-3" /> Upload
                 </button>
               </div>
@@ -481,9 +481,9 @@ export default function ModsPage({
           {/* Header Identity Card */}
           <div className="magma-card-active rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 via-red-600 to-rose-900 border border-orange-300/40 flex flex-col items-center justify-center shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#A051A2] via-red-600 to-rose-900 border border-[#D78AD9]/40 flex flex-col items-center justify-center shrink-0">
                 <span className="text-lg font-black text-white">{activeInstance.loader === 'fabric' ? 'FB' : 'MC'}</span>
-                <span className="text-[8px] font-bold text-orange-100 uppercase">{activeInstance.mcVersion}</span>
+                <span className="text-[8px] font-bold text-[#F7E8F8] uppercase">{activeInstance.mcVersion}</span>
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -499,9 +499,9 @@ export default function ModsPage({
                           }
                         }}
                         autoFocus
-                        className="px-2.5 py-1 rounded-lg bg-black/60 border border-orange-400 text-sm font-bold text-white"
+                        className="px-2.5 py-1 rounded-lg bg-black/60 border border-[#C474C6] text-sm font-bold text-white"
                       />
-                      <button onClick={() => { if (renameDraft.trim()) onUpdateInstance?.(activeInstance.id, { name: renameDraft.trim() }); setRenaming(false) }} className="p-1.5 rounded-lg bg-orange-500 text-white"><Check className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => { if (renameDraft.trim()) onUpdateInstance?.(activeInstance.id, { name: renameDraft.trim() }); setRenaming(false) }} className="p-1.5 rounded-lg bg-[#A051A2] text-white"><Check className="w-3.5 h-3.5" /></button>
                     </div>
                   ) : (
                     <>
@@ -536,7 +536,7 @@ export default function ModsPage({
           {/* Live Stats Row */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {[
-              { label: 'Mods', value: stats?.mods ?? installedMods.length, targetTab: 'overview', icon: Package, color: 'text-orange-300' },
+              { label: 'Mods', value: stats?.mods ?? installedMods.length, targetTab: 'overview', icon: Package, color: 'text-[#E2A3E4]' },
               { label: 'Shaders', value: stats?.shaders ?? installedShaders.length, targetTab: 'shaders', icon: Sparkles, color: 'text-amber-300' },
               { label: 'Packs', value: stats?.resourcepacks ?? installedPacks.length, targetTab: 'resourcepacks', icon: Cpu, color: 'text-violet-300' },
               { label: 'Worlds', value: stats?.worlds ?? 0, sub: 'saves', icon: Globe, color: 'text-emerald-300' },
@@ -557,13 +557,13 @@ export default function ModsPage({
           {/* FPS Profile Picker */}
           <div className="magma-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-black uppercase tracking-wider text-orange-300">FPS Profile</span>
+              <span className="text-xs font-black uppercase tracking-wider text-[#E2A3E4]">FPS Profile</span>
               <button
                 disabled={tuningBusy}
                 onClick={applyInlineAutoTune}
-                className="magma-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-orange-200 flex items-center gap-1.5"
+                className="magma-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#ECD0ED] flex items-center gap-1.5"
               >
-                <Cpu className="w-3.5 h-3.5 text-orange-400" /> {tuningBusy ? 'Tuning...' : 'Auto-Tune RAM & GC'}
+                <Cpu className="w-3.5 h-3.5 text-[#D78AD9]" /> {tuningBusy ? 'Tuning...' : 'Auto-Tune RAM & GC'}
               </button>
             </div>
             <div className="grid sm:grid-cols-3 gap-3">
@@ -577,9 +577,9 @@ export default function ModsPage({
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black text-white">{p.label}</span>
-                      {active && <Check className="w-4 h-4 text-orange-300" />}
+                      {active && <Check className="w-4 h-4 text-[#E2A3E4]" />}
                     </div>
-                    <p className="text-[10.5px] font-bold text-orange-200/80 mt-0.5">{p.badge}</p>
+                    <p className="text-[10.5px] font-bold text-[#ECD0ED]/80 mt-0.5">{p.badge}</p>
                     <p className="text-[11px] text-slate-400 mt-1.5">{p.desc}</p>
                   </button>
                 )
@@ -592,7 +592,7 @@ export default function ModsPage({
             <div className="magma-panel rounded-2xl p-5 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-200">Memory (RAM Allocation)</span>
-                <span className="text-sm font-black text-orange-300">{activeInstance.ramMb} MB</span>
+                <span className="text-sm font-black text-[#E2A3E4]">{activeInstance.ramMb} MB</span>
               </div>
               <input
                 type="range"
@@ -601,7 +601,7 @@ export default function ModsPage({
                 step={256}
                 value={Math.min(activeInstance.ramMb, Math.min(12288, systemRamMb))}
                 onChange={(e) => onUpdateInstance?.(activeInstance.id, { ramMb: Number(e.target.value) })}
-                className="w-full accent-orange-500"
+                className="w-full accent-[#A051A2]"
               />
               <p className="text-[10.5px] text-slate-400">System total: {systemRamMb} MB (safe cap prevents GC stutter)</p>
             </div>
@@ -612,7 +612,7 @@ export default function ModsPage({
                 <button
                   onClick={() => onUpdateInstance?.(activeInstance.id, { fullscreen: !activeInstance.fullscreen })}
                   className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold flex items-center gap-1 border ${
-                    activeInstance.fullscreen ? 'bg-orange-500/25 border-orange-400 text-orange-100' : 'bg-white/5 border-white/10 text-slate-400'
+                    activeInstance.fullscreen ? 'bg-[#A051A2]/25 border-[#C474C6] text-[#F7E8F8]' : 'bg-white/5 border-white/10 text-slate-400'
                   }`}
                 >
                   <Maximize2 className="w-3 h-3" /> Fullscreen
@@ -644,7 +644,7 @@ export default function ModsPage({
               type="text"
               value={activeInstance.jvmArgs}
               onChange={(e) => onUpdateInstance?.(activeInstance.id, { jvmArgs: e.target.value })}
-              className="w-full px-3.5 py-2 rounded-xl bg-black/55 border border-white/15 text-xs font-mono text-orange-200"
+              className="w-full px-3.5 py-2 rounded-xl bg-black/55 border border-white/15 text-xs font-mono text-[#ECD0ED]"
             />
           </div>
 
@@ -654,7 +654,7 @@ export default function ModsPage({
                 <Copy className="w-3.5 h-3.5" /> Duplicate Instance
               </button>
               <button onClick={() => window.abyssAPI?.openFolder?.(`instances/${activeInstance.id}`)} className="magma-pill px-4 py-2 rounded-xl text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                <FolderOpen className="w-3.5 h-3.5 text-orange-300" /> Open Folder
+                <FolderOpen className="w-3.5 h-3.5 text-[#E2A3E4]" /> Open Folder
               </button>
             </div>
             {instances.length > 1 && (
@@ -672,13 +672,13 @@ export default function ModsPage({
       {/* Bottom Floating Magma Download Progress Bar */}
       {fpsProgress && (
         <div className="magma-card-active rounded-2xl px-4 py-3 flex items-center gap-3.5 shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-orange-500/25 flex items-center justify-center shrink-0">
-            <Sparkles className="w-4 h-4 text-orange-300 animate-pulse" />
+          <div className="w-8 h-8 rounded-xl bg-[#A051A2]/25 flex items-center justify-center shrink-0">
+            <Sparkles className="w-4 h-4 text-[#E2A3E4] animate-pulse" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between text-xs font-bold text-white mb-1">
               <span className="truncate">{fpsProgress.status || `Installing ${fpsProgress.label}...`}</span>
-              <span className="text-orange-300 shrink-0 ml-2">{Math.round((fpsProgress.current / Math.max(1, fpsProgress.total)) * 100)}%</span>
+              <span className="text-[#E2A3E4] shrink-0 ml-2">{Math.round((fpsProgress.current / Math.max(1, fpsProgress.total)) * 100)}%</span>
             </div>
             <div className="h-2 rounded-full bg-black/55 overflow-hidden">
               <div
@@ -693,7 +693,7 @@ export default function ModsPage({
       {/* Toolkit Modals (Crash Doctor / Auto-Tune / Updates) */}
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={() => setModal(null)}>
-          <div className="magma-panel rounded-3xl w-full max-w-[540px] p-5 border border-orange-500/35 space-y-3 page-enter max-h-[82vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="magma-panel rounded-3xl w-full max-w-[540px] p-5 border border-[#A051A2]/35 space-y-3 page-enter max-h-[82vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-black text-white">
                 {modal === 'crash' ? 'Abyss Crash Doctor' : modal === 'tune' ? 'Auto-Tune RAM & G1GC' : 'Mod Update Checker'}
@@ -727,8 +727,8 @@ export default function ModsPage({
               </div>
             ) : modal === 'tune' ? (
               <div className="space-y-3">
-                <p className="text-xs text-slate-300">Recommended RAM: <strong className="text-orange-300">{tuneData?.ramMb} MB</strong></p>
-                <p className="text-[10.5px] font-mono bg-black/50 p-2.5 rounded-xl text-orange-200 break-all">{(tuneData?.flags || []).join(' ')}</p>
+                <p className="text-xs text-slate-300">Recommended RAM: <strong className="text-[#E2A3E4]">{tuneData?.ramMb} MB</strong></p>
+                <p className="text-[10.5px] font-mono bg-black/50 p-2.5 rounded-xl text-[#ECD0ED] break-all">{(tuneData?.flags || []).join(' ')}</p>
                 <button
                   onClick={async () => {
                     await window.abyssAPI?.applyAutoTune?.({ instanceId: activeInstance.id, ramMb: tuneData.ramMb, flags: tuneData.flags })

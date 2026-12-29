@@ -229,18 +229,21 @@ export default function WardrobePage({
         onChange={(e) => { handleFileInputFallback('cape', e.target.files?.[0]); e.target.value = '' }}
       />
 
-      {/* Top Action Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 shrink-0 pt-1">
-        {eco?.user ? (
-          <div className="flex items-center gap-2 text-xs">
-            <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 font-black">
-              ✦ {eco.user.coins ?? 0} ABYSS COINS
-            </span>
-            <span className="text-[11px] text-slate-400 hidden sm:inline">
-              Equipped slots: <strong className="text-orange-200">{Object.keys(eco.user.equipped || {}).length}</strong>
-            </span>
-          </div>
-        ) : <div />}
+      {/* Noctra LOCKER Header + Top Action Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 shrink-0 pt-3">
+        <div className="flex items-center gap-3">
+          <h1 className="noctra-heading text-[18px]">Locker</h1>
+          {eco?.user && (
+            <div className="flex items-center gap-2 text-xs">
+              <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 font-black">
+                ✦ {eco.user.coins ?? 0} ABYSS COINS
+              </span>
+              <span className="text-[11px] text-[#9A959B] hidden sm:inline">
+                Equipped slots: <strong className="text-[#ECD0ED]">{Object.keys(eco.user.equipped || {}).length}</strong>
+              </span>
+            </div>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -254,11 +257,11 @@ export default function WardrobePage({
             className="magma-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 flex items-center gap-1.5"
             title="Open saved skin/cape library folder"
           >
-            <FolderOpen className="w-3.5 h-3.5 text-orange-300" />
+            <FolderOpen className="w-3.5 h-3.5 text-[#E2A3E4]" />
           </button>
           <button
             onClick={handleUploadCape}
-            className="magma-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-orange-200 flex items-center gap-1.5"
+            className="magma-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#ECD0ED] flex items-center gap-1.5"
           >
             <Upload className="w-3.5 h-3.5" /> Upload cape
           </button>
@@ -274,7 +277,7 @@ export default function WardrobePage({
       {/* Main Split: Left 3D Lava Showcase + Right Icon-Tab Grid */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4 min-h-0 overflow-hidden">
         {/* Left: Fiery 3D Showcase Stage */}
-        <div className="relative overflow-hidden rounded-3xl border border-orange-500/35 bg-[#120909] flex flex-col items-center justify-end p-4 shadow-[0_18px_46px_rgba(0,0,0,0.65)]">
+        <div className="relative overflow-hidden rounded-3xl border border-[#A051A2]/35 bg-[#120909] flex flex-col items-center justify-end p-4 shadow-[0_18px_46px_rgba(0,0,0,0.65)]">
           <div className="absolute inset-0 bg-cover bg-center opacity-55" style={{ backgroundImage: 'url(./assets/abyss_magma.jpg)' }} />
           <div className="absolute inset-0 magma-rays opacity-85" />
           <div className="relative z-10 flex flex-col items-center">
@@ -299,7 +302,7 @@ export default function WardrobePage({
                 const it = (eco?.catalog || []).find((x) => x.id === cid)
                 const isPrev = Boolean(previewEquipped[slot])
                 return (
-                  <span key={slot} className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${isPrev ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'bg-black/60 border-orange-500/40 text-orange-200'}`}>
+                  <span key={slot} className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${isPrev ? 'bg-amber-500/25 border-amber-400 text-amber-100' : 'bg-black/60 border-[#A051A2]/40 text-[#ECD0ED]'}`}>
                     {isPrev ? '👁 ' : ''}{it ? it.name.split(' ').slice(0, 2).join(' ') : slot}
                   </span>
                 )
@@ -324,7 +327,7 @@ export default function WardrobePage({
                 key={k}
                 onClick={() => onUpdateSettings({ [k]: !settings[k] })}
                 className={`flex-1 py-1.5 rounded-xl text-[10px] font-extrabold border transition ${
-                  settings[k] ? 'bg-orange-500/25 border-orange-400 text-orange-100' : 'bg-black/50 border-white/10 text-slate-400'
+                  settings[k] ? 'bg-[#A051A2]/25 border-[#C474C6] text-[#F7E8F8]' : 'bg-black/50 border-white/10 text-slate-400'
                 }`}
               >
                 {label}
@@ -344,11 +347,11 @@ export default function WardrobePage({
                   onClick={() => setTab(id)}
                   className={`min-w-[68px] h-[62px] rounded-2xl border flex flex-col items-center justify-center gap-1 transition shrink-0 ${
                     active
-                      ? 'bg-gradient-to-b from-orange-500/25 to-red-900/25 border-orange-400 text-white shadow-[0_0_20px_rgba(249,115,22,0.3)]'
-                      : 'bg-[#1a1314]/90 border-white/10 text-slate-400 hover:text-white hover:border-orange-500/35'
+                      ? 'bg-gradient-to-b from-[#A051A2]/25 to-red-900/25 border-[#C474C6] text-white shadow-[0_0_20px_rgba(160,81,162,0.3)]'
+                      : 'bg-[#1a1314]/90 border-white/10 text-slate-400 hover:text-white hover:border-[#A051A2]/35'
                   }`}
                 >
-                  <Icon className={`w-5 h-5 ${active ? 'text-orange-400' : ''}`} />
+                  <Icon className={`w-5 h-5 ${active ? 'text-[#D78AD9]' : ''}`} />
                   <span className="text-[10.5px] font-bold">{label}</span>
                 </button>
               )
@@ -362,16 +365,16 @@ export default function WardrobePage({
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
                 placeholder="Search skins, capes, wings, pets..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#181213]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-orange-400"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#110C10]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-[#C474C6]"
               />
             </div>
             {tab === 'skins' && (
-              <div className="flex gap-1 p-1 rounded-xl bg-[#181213]/90 border border-white/12">
+              <div className="flex gap-1 p-1 rounded-xl bg-[#110C10]/90 border border-white/12">
                 {[['auto-detect', 'Auto'], ['default', 'Steve'], ['slim', 'Alex']].map(([m, label]) => (
                   <button
                     key={m}
                     onClick={() => onUpdateSettings({ skinModel: m })}
-                    className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold ${skinModel === m ? 'bg-orange-500/25 text-orange-100 border border-orange-400/50' : 'text-slate-400'}`}
+                    className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold ${skinModel === m ? 'bg-[#A051A2]/25 text-[#F7E8F8] border border-[#C474C6]/50' : 'text-slate-400'}`}
                   >
                     {label}
                   </button>
@@ -388,7 +391,7 @@ export default function WardrobePage({
                   onClick={() => setShopCat(id)}
                   className={`px-3 py-1 rounded-lg text-[11px] font-bold border shrink-0 transition ${
                     shopCat === id
-                      ? 'bg-orange-500/25 border-orange-400 text-orange-100'
+                      ? 'bg-[#A051A2]/25 border-[#C474C6] text-[#F7E8F8]'
                       : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -419,10 +422,10 @@ export default function WardrobePage({
                     className={`rounded-2xl p-3 cursor-pointer flex flex-col items-center gap-2 text-center ${!settings.customSkinData ? 'magma-card-active' : 'magma-card'}`}
                   >
                     <div className="w-16 h-16 rounded-xl bg-black/45 border border-white/10 flex items-center justify-center">
-                      <RotateCcw className="w-6 h-6 text-orange-300" />
+                      <RotateCcw className="w-6 h-6 text-[#E2A3E4]" />
                     </div>
                     <p className="text-xs font-bold text-white truncate w-full">Default Abyss</p>
-                    {!settings.customSkinData && <span className="text-[9px] font-black px-2 py-0.5 rounded bg-orange-500/25 text-orange-200">Equipped</span>}
+                    {!settings.customSkinData && <span className="text-[9px] font-black px-2 py-0.5 rounded bg-[#A051A2]/25 text-[#ECD0ED]">Equipped</span>}
                   </div>
 
                   {filteredSkins.map((item) => {
@@ -430,7 +433,7 @@ export default function WardrobePage({
                     const isRenaming = renamingKey === `skin:${item.id}`
                     return (
                       <div key={item.id} className={`rounded-2xl p-3 flex flex-col items-center gap-2 text-center ${active ? 'magma-card-active' : 'magma-card'}`}>
-                        <SkinAvatar dataUrl={item.dataUrl} size={64} className="rounded-xl border border-orange-500/25 cursor-pointer" />
+                        <SkinAvatar dataUrl={item.dataUrl} size={64} className="rounded-xl border border-[#A051A2]/25 cursor-pointer" />
                         {isRenaming ? (
                           <input
                             value={renameDraft}
@@ -438,14 +441,14 @@ export default function WardrobePage({
                             onBlur={() => saveRename('skin', item.id)}
                             onKeyDown={(e) => e.key === 'Enter' && saveRename('skin', item.id)}
                             autoFocus
-                            className="w-full px-1.5 py-0.5 rounded bg-black/60 border border-orange-400 text-[11px] text-white text-center"
+                            className="w-full px-1.5 py-0.5 rounded bg-black/60 border border-[#C474C6] text-[11px] text-white text-center"
                           />
                         ) : (
                           <p className="text-xs font-bold text-white truncate w-full" title={item.name}>{item.name}</p>
                         )}
                         <p className="text-[9.5px] text-slate-400 -mt-1">{formatShortDate(item.lastUsedAt || item.createdAt)}</p>
                         <div className="flex gap-1 w-full">
-                          <button onClick={() => equipSavedSkin(item)} className={`flex-1 py-1 rounded-lg text-[10px] font-extrabold ${active ? 'bg-orange-500/25 text-orange-200' : 'magma-play-btn'}`}>
+                          <button onClick={() => equipSavedSkin(item)} className={`flex-1 py-1 rounded-lg text-[10px] font-extrabold ${active ? 'bg-[#A051A2]/25 text-[#ECD0ED]' : 'magma-play-btn'}`}>
                             {active ? 'Equipped' : 'Equip'}
                           </button>
                           <button onClick={() => { setRenamingKey(`skin:${item.id}`); setRenameDraft(item.name) }} className="p-1 rounded-lg bg-white/10 text-slate-300"><Pencil className="w-3 h-3" /></button>
@@ -457,10 +460,10 @@ export default function WardrobePage({
 
                   <button
                     onClick={handleUploadSkin}
-                    className="rounded-2xl p-3 border-2 border-dashed border-orange-500/35 hover:border-orange-400 bg-[#1a1111]/70 flex flex-col items-center justify-center gap-2 min-h-[156px] transition group"
+                    className="rounded-2xl p-3 border-2 border-dashed border-[#A051A2]/35 hover:border-[#C474C6] bg-[#1a1111]/70 flex flex-col items-center justify-center gap-2 min-h-[156px] transition group"
                   >
-                    <div className="w-12 h-12 rounded-xl border border-orange-500/40 bg-orange-500/10 flex items-center justify-center group-hover:scale-105 transition">
-                      <Upload className="w-5 h-5 text-orange-400" />
+                    <div className="w-12 h-12 rounded-xl border border-[#A051A2]/40 bg-[#A051A2]/10 flex items-center justify-center group-hover:scale-105 transition">
+                      <Upload className="w-5 h-5 text-[#D78AD9]" />
                     </div>
                     <p className="text-xs font-extrabold text-white">Upload skin</p>
                     <span className="text-[10px] text-slate-400">PNG (saved forever)</span>
@@ -480,7 +483,7 @@ export default function WardrobePage({
                         <CapeThumb url={item.dataUrl} width={38} height={60} />
                         <p className="text-xs font-bold text-white truncate w-full">{item.name}</p>
                         <div className="flex gap-1 w-full">
-                          <button onClick={() => equipSavedCape(item)} className={`flex-1 py-1 rounded-lg text-[10px] font-extrabold ${active ? 'bg-orange-500/25 text-orange-200' : 'magma-play-btn'}`}>
+                          <button onClick={() => equipSavedCape(item)} className={`flex-1 py-1 rounded-lg text-[10px] font-extrabold ${active ? 'bg-[#A051A2]/25 text-[#ECD0ED]' : 'magma-play-btn'}`}>
                             {active ? 'Equipped' : 'Equip'}
                           </button>
                           <button onClick={() => deleteSavedAsset('cape', item)} className="p-1 rounded-lg bg-rose-500/15 text-rose-300"><Trash2 className="w-3 h-3" /></button>
@@ -498,7 +501,7 @@ export default function WardrobePage({
                       >
                         <CapeThumb url={cape.url} width={38} height={60} fallbackColor={cape.url ? cape.color : '#1e1b1b'} />
                         <p className="text-xs font-bold text-white truncate w-full">{cape.label}</p>
-                        <span className={`text-[9px] font-black px-2 py-0.5 rounded ${active ? 'bg-orange-500/25 text-orange-200' : 'bg-white/5 text-slate-400'}`}>
+                        <span className={`text-[9px] font-black px-2 py-0.5 rounded ${active ? 'bg-[#A051A2]/25 text-[#ECD0ED]' : 'bg-white/5 text-slate-400'}`}>
                           {active ? 'Equipped' : 'Preset'}
                         </span>
                       </button>
@@ -506,9 +509,9 @@ export default function WardrobePage({
                   })}
                   <button
                     onClick={handleUploadCape}
-                    className="rounded-2xl p-3 border-2 border-dashed border-orange-500/35 hover:border-orange-400 bg-[#1a1111]/70 flex flex-col items-center justify-center gap-2 min-h-[140px]"
+                    className="rounded-2xl p-3 border-2 border-dashed border-[#A051A2]/35 hover:border-[#C474C6] bg-[#1a1111]/70 flex flex-col items-center justify-center gap-2 min-h-[140px]"
                   >
-                    <Upload className="w-5 h-5 text-orange-400" />
+                    <Upload className="w-5 h-5 text-[#D78AD9]" />
                     <p className="text-xs font-extrabold text-white">Upload cape</p>
                   </button>
                 </div>
@@ -528,7 +531,7 @@ export default function WardrobePage({
                     <div
                       key={item.id}
                       className={`rounded-2xl p-3.5 flex flex-col gap-2.5 border transition bg-gradient-to-b ${r.bg} ${
-                        equipped ? 'border-orange-400 shadow-[0_0_24px_rgba(255,107,43,0.34)]' : r.border
+                        equipped ? 'border-[#C474C6] shadow-[0_0_24px_rgba(255,107,43,0.34)]' : r.border
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1">
@@ -560,7 +563,7 @@ export default function WardrobePage({
                           className={`flex-1 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${
                             previewEquipped[item.slot] === item.id
                               ? 'bg-amber-500/25 border-amber-400 text-amber-100'
-                              : 'bg-black/45 border-white/15 text-slate-200 hover:border-orange-400/50'
+                              : 'bg-black/45 border-white/15 text-slate-200 hover:border-[#C474C6]/50'
                           }`}
                         >
                           {previewEquipped[item.slot] === item.id ? 'Previewing' : 'Preview'}
@@ -571,7 +574,7 @@ export default function WardrobePage({
                               setPreviewEquipped((prev) => { const n = { ...prev }; delete n[item.slot]; return n })
                               eco.equipCosmetic(item.slot, equipped ? null : item.id).then(() => flash(equipped ? `Unequipped ${item.name}` : `Equipped ${item.name} (synced to game!)`)).catch((e) => fail(e.message))
                             }}
-                            className={`flex-1 py-1.5 rounded-xl text-[11px] font-extrabold ${equipped ? 'bg-orange-500/25 border border-orange-400 text-orange-100' : 'magma-play-btn'}`}
+                            className={`flex-1 py-1.5 rounded-xl text-[11px] font-extrabold ${equipped ? 'bg-[#A051A2]/25 border border-[#C474C6] text-[#F7E8F8]' : 'magma-play-btn'}`}
                           >
                             {equipped ? 'Equipped ✓' : 'Equip'}
                           </button>
@@ -595,7 +598,7 @@ export default function WardrobePage({
                 {eco?.user ? (
                   <div className="magma-card rounded-2xl p-4 flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-black text-white">{eco.user.username} <span className="text-[10px] font-mono text-orange-300 ml-1">{eco.user.abyssId}</span></p>
+                      <p className="text-sm font-black text-white">{eco.user.username} <span className="text-[10px] font-mono text-[#E2A3E4] ml-1">{eco.user.abyssId}</span></p>
                       <p className="text-xs text-slate-400">✦ {eco.user.coins ?? 0} ABYSS COINS • Mode: {(eco.user.mode || 'local').toUpperCase()}</p>
                     </div>
                     <button onClick={() => eco.logout()} className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200 text-xs font-bold flex items-center gap-1">
@@ -623,10 +626,10 @@ export default function WardrobePage({
                   </div>
                   <div className="space-y-1.5">
                     {accounts.map((acc) => (
-                      <div key={acc.id} onClick={() => onSelectAccount(acc.id)} className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between ${acc.id === activeAccountId ? 'bg-orange-500/15 border-orange-400/60' : 'bg-white/5 border-white/10'}`}>
+                      <div key={acc.id} onClick={() => onSelectAccount(acc.id)} className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between ${acc.id === activeAccountId ? 'bg-[#A051A2]/15 border-[#C474C6]/60' : 'bg-white/5 border-white/10'}`}>
                         <span className="text-xs font-bold text-white">{acc.username} <small className="text-slate-400 font-normal">({acc.type})</small></span>
                         <div className="flex items-center gap-2">
-                          {acc.id === activeAccountId && <Check className="w-4 h-4 text-orange-300" />}
+                          {acc.id === activeAccountId && <Check className="w-4 h-4 text-[#E2A3E4]" />}
                           {accounts.length > 1 && <button onClick={(e) => { e.stopPropagation(); onDeleteAccount(acc.id) }} className="text-rose-300"><Trash2 className="w-3.5 h-3.5" /></button>}
                         </div>
                       </div>

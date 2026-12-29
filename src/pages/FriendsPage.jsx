@@ -53,8 +53,8 @@ export default function FriendsPage({ eco }) {
   return (
     <div className="flex-1 flex flex-col px-5 pb-5 gap-4 overflow-hidden page-enter">
       {/* Header Title + Search */}
-      <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <h1 className="text-2xl font-black text-white tracking-tight">Friends</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3 shrink-0 pt-3">
+        <h1 className="noctra-heading text-[18px]">Relay &amp; Friends</h1>
         <div className="relative w-full max-w-[260px]">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -62,7 +62,7 @@ export default function FriendsPage({ eco }) {
             onChange={(e) => setSearchQ(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && runSearch()}
             placeholder="Friend's nickname"
-            className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-[#181213]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-orange-400"
+            className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-[#110C10]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-[#C474C6]"
           />
         </div>
       </div>
@@ -81,11 +81,11 @@ export default function FriendsPage({ eco }) {
               onClick={() => setSubTab(id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
                 subTab === id
-                  ? 'bg-orange-500/20 border-orange-400 text-orange-100 shadow-[0_0_16px_rgba(249,115,22,0.22)]'
+                  ? 'bg-[#A051A2]/20 border-[#C474C6] text-[#F7E8F8] shadow-[0_0_16px_rgba(160,81,162,0.22)]'
                   : 'magma-pill text-slate-300 hover:text-white'
               }`}
             >
-              <Icon className="w-3.5 h-3.5 text-orange-400" />
+              <Icon className="w-3.5 h-3.5 text-[#D78AD9]" />
               {label}
             </button>
           ))}
@@ -97,10 +97,10 @@ export default function FriendsPage({ eco }) {
           <button
             onClick={() => setSubTab('messages')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition ${
-              subTab === 'messages' ? 'bg-orange-500/20 border-orange-400 text-orange-100' : 'magma-pill text-slate-200'
+              subTab === 'messages' ? 'bg-[#A051A2]/20 border-[#C474C6] text-[#F7E8F8]' : 'magma-pill text-slate-200'
             }`}
           >
-            <MessageSquare className="w-3.5 h-3.5 text-orange-400" />
+            <MessageSquare className="w-3.5 h-3.5 text-[#D78AD9]" />
             Messages{totalUnread ? ` (${totalUnread})` : ''}
           </button>
           {eco.user && (
@@ -112,7 +112,7 @@ export default function FriendsPage({ eco }) {
       </div>
 
       {/* Play With Friends Hero Banner (exact match to Image 3) */}
-      <div className="relative overflow-hidden rounded-2xl border border-orange-500/35 bg-gradient-to-r from-[#2c1512] via-[#1c1010] to-[#3a160c] px-5 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
+      <div className="relative overflow-hidden rounded-2xl border border-[#A051A2]/35 bg-gradient-to-r from-[#221125] via-[#140D14] to-[#1D0E21] px-5 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div className="space-y-2">
           <h2 className="text-base font-black text-white">Play with friends</h2>
           <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export default function FriendsPage({ eco }) {
         {eco.user && (
           <div className="text-right">
             <p className="text-xs font-extrabold text-white">{eco.user.username}</p>
-            <p className="text-[11px] font-mono text-orange-300">{eco.user.abyssId}</p>
+            <p className="text-[11px] font-mono text-[#E2A3E4]">{eco.user.abyssId}</p>
           </div>
         )}
       </div>
@@ -160,7 +160,7 @@ export default function FriendsPage({ eco }) {
               alt="Abyss Flame Mascot"
               className="w-32 h-auto mascot-float drop-shadow-[0_12px_28px_rgba(255,95,20,0.45)]"
             />
-            <div className="mt-2 magma-card rounded-2xl px-8 py-5 border border-orange-500/50 text-center space-y-3 shadow-[0_0_32px_rgba(255,80,25,0.2)]">
+            <div className="mt-2 magma-card rounded-2xl px-8 py-5 border border-[#A051A2]/50 text-center space-y-3 shadow-[0_0_32px_rgba(160,81,162,0.2)]">
               <h3 className="text-base font-black text-white">Invite a friend?</h3>
               <div className="flex items-center justify-center gap-2">
                 <button
@@ -172,7 +172,7 @@ export default function FriendsPage({ eco }) {
                 {!eco.user && (
                   <button
                     onClick={() => setShowAuthModal(true)}
-                    className="magma-pill px-4 py-2 rounded-xl text-xs font-bold text-orange-200"
+                    className="magma-pill px-4 py-2 rounded-xl text-xs font-bold text-[#ECD0ED]"
                   >
                     Sign In
                   </button>
@@ -193,7 +193,7 @@ export default function FriendsPage({ eco }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-black text-white flex items-center gap-1.5">
-                    <span className={`w-2 h-2 rounded-full ${f.inGame ? 'bg-cyan-400' : f.online ? 'bg-emerald-400' : 'bg-slate-500'}`} />
+                    <span className={`w-2 h-2 rounded-full ${f.inGame ? 'bg-[#3CC2B8]' : f.online ? 'bg-emerald-400' : 'bg-slate-500'}`} />
                     <span className="truncate">{f.username}</span>
                   </p>
                   <p className="text-[11px] text-slate-400 truncate mt-0.5">
@@ -217,10 +217,10 @@ export default function FriendsPage({ eco }) {
         {subTab === 'requests' && (
           <div className="grid md:grid-cols-2 gap-4">
             <div className="magma-card rounded-2xl p-4 space-y-2.5">
-              <h3 className="text-sm font-extrabold text-orange-300">Incoming Requests ({eco.incoming.length})</h3>
+              <h3 className="text-sm font-extrabold text-[#E2A3E4]">Incoming Requests ({eco.incoming.length})</h3>
               {eco.incoming.length === 0 ? <p className="text-xs text-slate-500 py-6 text-center">No incoming requests.</p> : eco.incoming.map((r) => (
                 <div key={r.id} className="p-3 rounded-xl bg-white/5 flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">{r.fromUsername || r.from?.username} <small className="text-orange-300">{r.fromAbyssId || r.from?.abyssId}</small></span>
+                  <span className="text-xs font-bold text-white">{r.fromUsername || r.from?.username} <small className="text-[#E2A3E4]">{r.fromAbyssId || r.from?.abyssId}</small></span>
                   <div className="flex gap-1.5">
                     <button onClick={() => eco.acceptRequest(r.id).then(() => flash('Friend added!')).catch(fail)} className="p-1.5 rounded-lg bg-emerald-500/25 text-emerald-200"><Check className="w-3.5 h-3.5" /></button>
                     <button onClick={() => eco.rejectRequest(r.id).catch(fail)} className="p-1.5 rounded-lg bg-rose-500/20 text-rose-200"><X className="w-3.5 h-3.5" /></button>
@@ -234,7 +234,7 @@ export default function FriendsPage({ eco }) {
                 <div key={u.id} className="p-3 rounded-xl bg-white/5 flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold text-white">{u.username}</p>
-                    <p className="text-[10px] text-orange-300">{u.abyssId}</p>
+                    <p className="text-[10px] text-[#E2A3E4]">{u.abyssId}</p>
                   </div>
                   <button onClick={() => eco.sendRequest(u.abyssId).then(() => flash(`Request sent to ${u.username}!`)).catch(fail)} className="magma-play-btn px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1">
                     <UserPlus className="w-3 h-3" /> Add
@@ -246,7 +246,7 @@ export default function FriendsPage({ eco }) {
         )}
 
         {(subTab === 'invite' || subTab === 'top') && (
-          <div className="magma-panel rounded-3xl p-8 text-center max-w-md mx-auto space-y-3 my-auto border border-orange-500/30">
+          <div className="magma-panel rounded-3xl p-8 text-center max-w-md mx-auto space-y-3 my-auto border border-[#A051A2]/30">
             <img src="./assets/abyss_flame_mascot.png" alt="" className="w-20 h-auto mx-auto mascot-float" />
             <h3 className="text-lg font-black text-white">{subTab === 'invite' ? 'Share Your Abyss ID' : 'Abyss Live Portal'}</h3>
             <p className="text-xs text-slate-400">
@@ -267,10 +267,10 @@ export default function FriendsPage({ eco }) {
                 <button
                   key={f.id}
                   onClick={() => openChatWith(f.id)}
-                  className={`w-full p-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between ${activePeerId === f.id ? 'bg-orange-500/20 border border-orange-400/50 text-white' : 'text-slate-300 hover:bg-white/5'}`}
+                  className={`w-full p-2.5 rounded-xl text-left text-xs font-bold flex items-center justify-between ${activePeerId === f.id ? 'bg-[#A051A2]/20 border border-[#C474C6]/50 text-white' : 'text-slate-300 hover:bg-white/5'}`}
                 >
                   <span className="truncate">{f.username}</span>
-                  {f.unreadCount > 0 && <span className="px-1.5 py-0.5 rounded-full bg-orange-500 text-[9px] text-white">{f.unreadCount}</span>}
+                  {f.unreadCount > 0 && <span className="px-1.5 py-0.5 rounded-full bg-[#A051A2] text-[9px] text-white">{f.unreadCount}</span>}
                 </button>
               ))}
             </div>
@@ -285,7 +285,7 @@ export default function FriendsPage({ eco }) {
                   <div className="flex-1 overflow-y-auto space-y-2 pb-2">
                     {msgs.map((m) => (
                       <div key={m.id} className={`flex ${m.fromId === eco.user?.id ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`px-3 py-1.5 rounded-xl text-xs max-w-[75%] ${m.fromId === eco.user?.id ? 'bg-orange-500/30 border border-orange-400/40 text-white' : 'bg-white/10 text-slate-100'}`}>
+                        <div className={`px-3 py-1.5 rounded-xl text-xs max-w-[75%] ${m.fromId === eco.user?.id ? 'bg-[#A051A2]/30 border border-[#C474C6]/40 text-white' : 'bg-white/10 text-slate-100'}`}>
                           {m.body}
                         </div>
                       </div>

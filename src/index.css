@@ -9,130 +9,162 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background: #0d0808;
-    color: #f8fafc;
-    font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #060305;
+    color: #D2D2D2;
+    font-family: 'Figtree', Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
 .drag-region { -webkit-app-region: drag; }
 .no-drag { -webkit-app-region: no-drag; }
 
-/* Molten Obsidian / Magma Design System (matching Abyss reference mockups) */
-.magma-panel {
-  background: linear-gradient(180deg, rgba(24, 17, 18, 0.90) 0%, rgba(16, 11, 12, 0.93) 100%);
+/* ─── Noctra Design System — Beyond Black (#060305) + Purple Freedom (#A051A2) ─── */
+.noctra-panel,
+.magma-panel,
+.glass-panel {
+  background: linear-gradient(180deg, rgba(16, 11, 15, 0.90) 0%, rgba(10, 7, 10, 0.95) 100%);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
+.noctra-card,
 .magma-card {
   position: relative;
-  background: linear-gradient(160deg, rgba(28, 20, 21, 0.92) 0%, rgba(17, 12, 13, 0.94) 100%);
-  border: 1px solid rgba(255, 115, 55, 0.18);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: linear-gradient(165deg, rgba(20, 14, 19, 0.92) 0%, rgba(11, 8, 11, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.035);
   transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
+.noctra-card:hover,
 .magma-card:hover {
-  border-color: rgba(255, 102, 41, 0.52);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62), 0 0 24px rgba(255, 77, 28, 0.16);
+  border-color: rgba(160, 81, 162, 0.55);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), 0 0 22px rgba(160, 81, 162, 0.18);
+  transform: translateY(-1px);
 }
 
+.noctra-card-active,
 .magma-card-active {
-  background: linear-gradient(160deg, rgba(42, 22, 18, 0.94) 0%, rgba(20, 11, 12, 0.96) 100%);
-  border: 1.5px solid #ff6b2b;
-  box-shadow: 0 0 28px rgba(255, 77, 28, 0.34), inset 0 0 26px rgba(255, 77, 28, 0.10);
+  background: linear-gradient(165deg, rgba(32, 18, 33, 0.94) 0%, rgba(14, 9, 14, 0.96) 100%);
+  border: 1px solid rgba(160, 81, 162, 0.78);
+  box-shadow: 0 0 26px rgba(160, 81, 162, 0.28), inset 0 0 22px rgba(160, 81, 162, 0.08);
 }
 
-/* Keep legacy class aliases harmonized with magma theme so every modal/component matches seamlessly */
 .glass-rail {
-  background: rgba(16, 11, 12, 0.88);
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 102, 41, 0.2);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
-}
-
-.glass-panel {
-  background: linear-gradient(180deg, rgba(24, 17, 18, 0.90) 0%, rgba(15, 10, 11, 0.94) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: #070406;
+  border-right: 1px solid rgba(255, 255, 255, 0.065);
 }
 
 .glass-dock {
-  background: linear-gradient(180deg, rgba(25, 18, 19, 0.92) 0%, rgba(14, 10, 11, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(16, 11, 15, 0.94) 0%, rgba(8, 5, 8, 0.98) 100%);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 120, 60, 0.24);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(160, 81, 162, 0.28);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
 }
 
-.magma-play-btn, .cyan-play-btn {
-  background: linear-gradient(95deg, #f93b30 0%, #c91e2e 55%, #ef4444 100%);
+/* Signature Noctra Cyan-to-Teal LAUNCH Button */
+.noctra-launch-btn,
+.magma-play-btn,
+.cyan-play-btn {
+  background: linear-gradient(95deg, #3CC2B8 0%, #249A9A 52%, #197B7D 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 166, 122, 0.55);
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.48), inset 0 1px 0 rgba(255, 220, 195, 0.45);
+  border: 1px solid rgba(132, 232, 224, 0.42);
+  box-shadow: 0 0 28px rgba(60, 194, 184, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32);
   transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
-.magma-play-btn:hover:not(:disabled), .cyan-play-btn:hover:not(:disabled) {
+.noctra-launch-btn:hover:not(:disabled),
+.magma-play-btn:hover:not(:disabled),
+.cyan-play-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 0 34px rgba(255, 86, 48, 0.72), inset 0 1px 0 rgba(255, 235, 215, 0.6);
-  filter: brightness(1.08);
+  box-shadow: 0 0 36px rgba(60, 194, 184, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  filter: brightness(1.07);
 }
 
-.magma-play-btn:active:not(:disabled), .cyan-play-btn:active:not(:disabled) {
-  transform: translateY(0px) scale(0.98);
+.noctra-launch-btn:active:not(:disabled),
+.magma-play-btn:active:not(:disabled),
+.cyan-play-btn:active:not(:disabled) {
+  transform: translateY(0px) scale(0.985);
 }
 
+/* Downloading Emerald State */
+.noctra-downloading-btn {
+  background: linear-gradient(95deg, #38B56A 0%, #248F4E 100%);
+  color: #ffffff;
+  border: 1px solid rgba(122, 228, 165, 0.45);
+  box-shadow: 0 0 28px rgba(56, 181, 106, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Purple Accent Pill / Back Button */
 .magma-back-btn {
-  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-  color: #fff;
-  border: 1px solid rgba(255, 168, 128, 0.55);
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.42), inset 0 1px 0 rgba(255, 220, 200, 0.4);
-  transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.16s ease;
+  background: rgba(160, 81, 162, 0.18);
+  color: #F2D8F3;
+  border: 1px solid rgba(160, 81, 162, 0.55);
+  box-shadow: 0 0 18px rgba(160, 81, 162, 0.20);
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 .magma-back-btn:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 0 26px rgba(255, 90, 48, 0.65);
+  background: rgba(160, 81, 162, 0.32);
+  border-color: #C774C9;
 }
 
+.noctra-pill,
 .magma-pill {
-  background: rgba(24, 18, 19, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  background: rgba(20, 14, 19, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 
+.noctra-pill:hover,
 .magma-pill:hover {
-  border-color: rgba(255, 110, 50, 0.45);
-  background: rgba(36, 24, 24, 0.92);
+  border-color: rgba(160, 81, 162, 0.48);
+  background: rgba(29, 20, 28, 0.94);
 }
 
+/* Ambient Purple Lantern Glow (replaces red magma rays) */
+.noctra-ambient,
 .magma-rays {
-  background: radial-gradient(circle at 50% 48%, rgba(255, 88, 28, 0.42) 0%, rgba(190, 32, 22, 0.22) 32%, rgba(12, 8, 9, 0) 68%),
-    repeating-conic-gradient(from 0deg at 50% 52%, rgba(255, 84, 30, 0.12) 0deg 8deg, transparent 8deg 22deg);
+  background:
+    radial-gradient(ellipse 60% 55% at 22% 18%, rgba(160, 81, 162, 0.32) 0%, rgba(92, 30, 96, 0.12) 40%, transparent 72%),
+    radial-gradient(ellipse 50% 50% at 72% 35%, rgba(138, 56, 152, 0.22) 0%, rgba(56, 20, 62, 0.08) 45%, transparent 76%),
+    radial-gradient(ellipse 40% 40% at 50% 85%, rgba(60, 194, 184, 0.08) 0%, transparent 70%);
 }
 
-.magma-corner-glow {
-  background-image:
-    radial-gradient(ellipse at 0% 100%, rgba(255, 78, 20, 0.22), transparent 36%),
-    radial-gradient(ellipse at 100% 0%, rgba(255, 90, 30, 0.18), transparent 34%),
-    radial-gradient(ellipse at 100% 100%, rgba(220, 38, 38, 0.18), transparent 34%);
+.noctra-heading {
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #E7E3E8;
 }
 
+/* Purple outgoing / Dark incoming Relay chat bubbles */
+.bubble-in {
+  background: #171216;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #D2D2D2;
+}
+.bubble-out {
+  background: #A051A2;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(160, 81, 162, 0.25);
+}
+
+/* Remap Tailwind orange/amber highlights cleanly into Noctra Purple inside legacy sub-components */
 @keyframes pageFade {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.page-enter { animation: pageFade 0.2s ease-out; }
+.page-enter { animation: pageFade 0.18s ease-out; }
 
 @keyframes pedestalPulse {
-  0%, 100% { opacity: 0.82; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.03); }
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.025); }
 }
 .pedestal-glow { animation: pedestalPulse 3.2s ease-in-out infinite; }
 
@@ -142,85 +174,86 @@
 }
 .mascot-float { animation: floatMascot 3s ease-in-out infinite; }
 
+/* Custom Scrollbars — subtle lavender-gray */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 110, 50, 0.34); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 96, 36, 0.68); }
+::-webkit-scrollbar-thumb { background: rgba(160, 81, 162, 0.28); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(160, 81, 162, 0.58); }
 
-/* Cosmetic tiles: rarity sets the light, rim and gem */
+/* Cosmetic Tiles — rarity lit with Noctra dark obsidian floor */
 .cos-frame {
   --r: 148, 163, 184;
   position: relative; display: flex; align-items: center; justify-content: center;
-  overflow: hidden; border-radius: 14px;
-  border: 1px solid rgba(var(--r), 0.45);
+  overflow: hidden; border-radius: 12px;
+  border: 1px solid rgba(var(--r), 0.42);
   background:
-    radial-gradient(circle at 50% 38%, rgba(var(--r), 0.30), transparent 62%),
-    linear-gradient(180deg, #1d1215, #0c0809);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -18px 24px rgba(0,0,0,0.45), 0 6px 16px rgba(0,0,0,0.4);
+    radial-gradient(circle at 50% 38%, rgba(var(--r), 0.26), transparent 62%),
+    linear-gradient(180deg, #171018, #0A060A);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -16px 22px rgba(0,0,0,0.48), 0 6px 16px rgba(0,0,0,0.45);
 }
-.cos-rare { --r: 56, 189, 248; }
-.cos-epic { --r: 167, 139, 250; }
-.cos-legendary { --r: 251, 191, 36; }
-.cos-mythic { --r: 255, 107, 43; }
+.cos-rare { --r: 60, 194, 184; }
+.cos-epic { --r: 160, 81, 162; }
+.cos-legendary { --r: 242, 184, 75; }
+.cos-mythic { --r: 215, 110, 224; }
 .cos-art {
   position: relative; width: 86%; height: 86%; object-fit: contain; image-rendering: pixelated;
-  filter: drop-shadow(0 5px 3px rgba(0,0,0,0.6)) drop-shadow(0 0 7px rgba(var(--r), 0.45));
+  filter: drop-shadow(0 5px 3px rgba(0,0,0,0.6)) drop-shadow(0 0 8px rgba(var(--r), 0.42));
   transition: transform 0.18s ease;
 }
 .cos-floor {
   position: absolute; bottom: 7%; width: 62%; height: 10%; border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(var(--r), 0.55), transparent 70%);
+  background: radial-gradient(ellipse, rgba(var(--r), 0.5), transparent 70%);
 }
 .cos-gem {
-  position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; transform: rotate(45deg);
+  position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; transform: rotate(45deg);
   background: rgb(var(--r)); box-shadow: 0 0 8px rgb(var(--r));
 }
 .cos-frame:hover .cos-art { transform: translateY(-3px) scale(1.07); }
 .cos-mythic::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(115deg, transparent 40%, rgba(255,220,180,0.22) 50%, transparent 60%);
+  background: linear-gradient(115deg, transparent 40%, rgba(235, 190, 240, 0.20) 50%, transparent 60%);
   transform: translateX(-120%); transition: transform 0.6s ease;
 }
 .cos-mythic:hover::after { transform: translateX(120%); }
 
-/* General UI polish */
-.magma-card:hover { transform: translateY(-2px); }
-button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 2px solid #ffb37a; outline-offset: 2px;
+/* Focus & Accessibility */
+button:focus-visible, select:focus-visible {
+  outline: 1.5px solid #A051A2; outline-offset: 2px;
 }
-button:disabled { cursor: not-allowed; opacity: 0.55; }
-::selection { background: rgba(255, 107, 43, 0.45); }
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: rgba(255, 120, 60, 0.35); border-radius: 8px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 120, 60, 0.6); }
+input:focus-visible { outline: none; }
+button:disabled { cursor: not-allowed; }
+::selection { background: rgba(160, 81, 162, 0.45); color: #fff; }
+
+/* Instances loader stripe */
+.loader-stripe { border-left: 3px solid #38B56A; }
+.loader-stripe[data-loader='fabric'] { border-left-color: #A051A2; }
+
+/* RAM Preset Chips */
+.ram-chip {
+  padding: 3px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; color: #A6A0A8;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
+  transition: all 0.14s ease;
+}
+.ram-chip:hover { border-color: rgba(160, 81, 162, 0.6); color: #fff; }
+.ram-chip[aria-pressed='true'] {
+  color: #fff; background: rgba(160, 81, 162, 0.28); border-color: #A051A2;
+}
+input[type='range'] { cursor: pointer; accent-color: #A051A2; }
+
+/* Friends avatar status ring */
+.friend-avatar {
+  width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px;
+  font-weight: 800; color: #fff; background: linear-gradient(160deg, #271a29, #100b10); border: 1.5px solid #4d4750;
+}
+.friend-avatar.is-online { border-color: #38B56A; }
+.friend-avatar.is-game { border-color: #3CC2B8; box-shadow: 0 0 12px rgba(60, 194, 184, 0.35); }
+
+/* Progress bar */
+.steps-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.steps-bar span { display: block; height: 100%; background: linear-gradient(90deg, #A051A2, #3CC2B8); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cos-art, .cos-mythic::after, .magma-card { transition: none; }
-  .cos-frame:hover .cos-art, .magma-card:hover { transform: none; }
+  .cos-art, .cos-mythic::after, .magma-card, .noctra-card { transition: none; }
+  .cos-frame:hover .cos-art, .magma-card:hover, .noctra-card:hover { transform: none; }
   .cos-mythic:hover::after { display: none; }
 }
-
-/* Instances: stripe colour shows the loader */
-.loader-stripe { border-left: 3px solid #4ade80; }
-.loader-stripe[data-loader='fabric'] { border-left-color: #e8c28a; }
-
-/* Instance settings: RAM presets and slider */
-.ram-chip {
-  padding: 3px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #cbd5e1;
-  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
-}
-.ram-chip:hover { border-color: rgba(255,140,80,0.6); }
-.ram-chip[aria-pressed='true'] { color: #fff; background: rgba(255,107,43,0.3); border-color: #ff8a4c; }
-input[type='range'] { cursor: pointer; }
-
-/* Friends: initial avatar with status ring */
-.friend-avatar {
-  width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px;
-  font-weight: 900; color: #fff; background: linear-gradient(160deg, #3a201c, #160d0e); border: 2px solid #64748b;
-}
-.friend-avatar.is-online { border-color: #34d399; }
-.friend-avatar.is-game { border-color: #22d3ee; box-shadow: 0 0 12px rgba(34,211,238,0.45); }
-
-/* Home: first steps progress */
-.steps-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
-.steps-bar span { display: block; height: 100%; background: linear-gradient(90deg, #f93b30, #fbbf24); }

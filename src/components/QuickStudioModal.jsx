@@ -16,9 +16,9 @@ export default function QuickStudioModal({
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-orange-400" />
+            <Sparkles className="w-4 h-4 text-[#D78AD9]" />
             <h2 className="text-base font-bold text-white">Abyss Quick Studio</h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/30">PC v2.3</span>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#A051A2]/20 text-[#E2A3E4] border border-[#A051A2]/30">PC v2.3</span>
           </div>
           <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
             <X className="w-4 h-4" />
@@ -36,14 +36,14 @@ export default function QuickStudioModal({
                     key={wp.id}
                     onClick={() => onUpdateSettings({ wallpaper: wp.id, customWallpaperData: null })}
                     className={`rounded-xl p-1 border transition ${
-                      active ? 'border-cyan-400 bg-cyan-400/15' : 'border-white/10 hover:border-white/30'
+                      active ? 'border-[#3CC2B8] bg-[#3CC2B8]/15' : 'border-white/10 hover:border-white/30'
                     }`}
                   >
                     <div
                       className="h-8 w-full rounded-lg bg-cover bg-center"
                       style={wp.image ? { backgroundImage: `url(${wp.image})` } : { background: wp.gradient }}
                     />
-                    <span className={`block text-[10px] mt-1 truncate ${active ? 'text-cyan-300 font-bold' : 'text-slate-300'}`}>
+                    <span className={`block text-[10px] mt-1 truncate ${active ? 'text-[#63D6CD] font-bold' : 'text-slate-300'}`}>
                       {wp.label.split(' ')[0]}
                     </span>
                   </button>
@@ -63,7 +63,7 @@ export default function QuickStudioModal({
                     onClick={() => onUpdateSettings({ particleEffect: ef.id })}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
                       active
-                        ? 'bg-cyan-400/25 border-cyan-400 text-cyan-100'
+                        ? 'bg-[#3CC2B8]/25 border-[#3CC2B8] text-[#D9F6F3]'
                         : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
                     }`}
                   >
@@ -85,7 +85,7 @@ export default function QuickStudioModal({
                     onClick={() => onUpdateSettings({ capePreset: cape.id, customCapeData: null, activeCapeId: null, showCape: cape.id !== 'none' })}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 transition ${
                       active
-                        ? 'bg-cyan-400/25 border-cyan-400 text-cyan-100'
+                        ? 'bg-[#3CC2B8]/25 border-[#3CC2B8] text-[#D9F6F3]'
                         : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
                     }`}
                   >
@@ -111,11 +111,11 @@ export default function QuickStudioModal({
                     key={key}
                     onClick={() => onUpdateSettings({ [key]: !on })}
                     className={`px-3 py-2 rounded-xl border flex items-center justify-between text-xs font-medium transition ${
-                      on ? 'bg-cyan-400/15 border-cyan-400/60 text-cyan-100' : 'bg-white/5 border-white/10 text-slate-400'
+                      on ? 'bg-[#3CC2B8]/15 border-[#3CC2B8]/60 text-[#D9F6F3]' : 'bg-white/5 border-white/10 text-slate-400'
                     }`}
                   >
                     <span>{label}</span>
-                    <span className={`w-7 h-4 rounded-full p-0.5 flex items-center transition ${on ? 'bg-cyan-400 justify-end' : 'bg-slate-700 justify-start'}`}>
+                    <span className={`w-7 h-4 rounded-full p-0.5 flex items-center transition ${on ? 'bg-[#3CC2B8] justify-end' : 'bg-slate-700 justify-start'}`}>
                       <span className="w-3 h-3 rounded-full bg-[#06111e]" />
                     </span>
                   </button>
@@ -127,14 +127,14 @@ export default function QuickStudioModal({
           <div className="flex items-center justify-between pt-2 border-t border-white/10">
             <button
               onClick={() => { onInstallFpsPack(); onClose() }}
-              className="px-3.5 py-2 rounded-xl bg-cyan-400/20 border border-cyan-400/50 text-cyan-100 text-xs font-semibold flex items-center gap-2 hover:bg-cyan-400/30 transition"
+              className="px-3.5 py-2 rounded-xl bg-[#3CC2B8]/20 border border-[#3CC2B8]/50 text-[#D9F6F3] text-xs font-semibold flex items-center gap-2 hover:bg-[#3CC2B8]/30 transition"
             >
-              <Download className="w-3.5 h-3.5 text-cyan-300" />
+              <Download className="w-3.5 h-3.5 text-[#63D6CD]" />
               Install 15 FPS Mods to Active Instance
             </button>
             <button
               onClick={() => { onClose(); onOpenFullSettings() }}
-              className="text-xs font-semibold text-cyan-300 hover:text-cyan-200"
+              className="text-xs font-semibold text-[#63D6CD] hover:text-[#A7ECE6]"
             >
               Full Settings →
             </button>

@@ -16,7 +16,8 @@ const SHARED_ROOT = path.join(DATA_ROOT, 'shared')
 const RUNTIMES_ROOT = path.join(DATA_ROOT, 'runtimes')
 const SKINS_DIR = path.join(DATA_ROOT, 'skins')
 const CONFIG_FILE = path.join(DATA_ROOT, 'config.json')
-const USER_AGENT = 'AbyssLauncherPC/2.3.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
+const SHARED_SESSION_FILE = path.join(DATA_ROOT, 'session.json')
+const USER_AGENT = 'AbyssLauncherPC/3.0.0 (https://github.com/Abhayni/AbyssLauncher-PC)'
 
 const CORE_FPS_SLUGS = [
   ['fabric-api', 'Fabric API'],
@@ -1057,8 +1058,48 @@ ipcMain.handle('game:stop', async () => {
   return { ok: false }
 })
 
+function writeEssentialsSession(instRoot, portalSession) {
+  try {
+    const rawUrl = String(portalSession?.portalUrl || '').trim().replace(/\/+$/, '')
+    const rawTok = String(portalSession?.token || '').trim()
+    if (!rawUrl || !rawUrl.startsWith('https://') || !rawTok || rawTok.length > 8192) return false
+    const payload = JSON.stringify({ portalUrl: rawUrl, token: rawTok }, null, 2)
+    // Shared launcher session across all instances (~/.abysslauncher/session.json)
+    fs.mkdirSync(DATA_ROOT, { recursive: true })
+    fs.writeFileSync(SHARED_SESSION_FILE, payload, { mode: 0o600 })
+    try { fs.chmodSync(SHARED_SESSION_FILE, 0o600) } catch {}
+    // Instance-local session (<instance>/abyss_essentials/session.json)
+    if (instRoot) {
+      const instEssDir = path.join(instRoot, 'abyss_essentials')
+      const instSessFile = path.join(instEssDir, 'session.json')
+      fs.mkdirSync(instEssDir, { recursive: true })
+      fs.writeFileSync(instSessFile, payload, { mode: 0o600 })
+      try { fs.chmodSync(instSessFile, 0o600) } catch {}
+    }
+    return true
+  } catch (err) {
+    sendEvent('launch:log', `[Abyss] Session handoff warning: ${err.message}`)
+    return false
+  }
+}
+
+ipcMain.handle('session:clear', async () => {
+  try {
+    if (fs.existsSync(SHARED_SESSION_FILE)) fs.unlinkSync(SHARED_SESSION_FILE)
+    if (fs.existsSync(INSTANCES_DIR)) {
+      for (const id of fs.readdirSync(INSTANCES_DIR)) {
+        const f = path.join(INSTANCES_DIR, id, 'abyss_essentials', 'session.json')
+        try { if (fs.existsSync(f)) fs.unlinkSync(f) } catch {}
+      }
+    }
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+})
+
 // Launch Minecraft Java (Vanilla & Fabric) with real Java auto-detection, JAR verification & shared cache
-ipcMain.handle('game:launch', async (_e, { instance, account, settings, cosmeticsManifest }) => {
+ipcMain.handle('game:launch', async (_e, { instance, account, settings, cosmeticsManifest, portalSession }) => {
   try {
     if (!instance || !instance.mcVersion) {
       throw new Error('No Minecraft instance selected')
@@ -1089,6 +1130,12 @@ ipcMain.handle('game:launch', async (_e, { instance, account, settings, cosmetic
 
     // 2. Sync active Skin, Abyss Cape PNG & 3D cosmetics manifest cleanly
     await syncWardrobeAndMod(instance, settings || {}, false, cosmeticsManifest || null)
+
+    // 2b. Hand off launcher portal session (URL + token ONLY, never password) to AbyssEssentials
+    if (portalSession?.token) {
+      const ok = writeEssentialsSession(instRoot, portalSession)
+      if (ok) sendEvent('launch:log', '[Abyss] Synced launcher login session to Abyss Essentials (single-login handoff).')
+    }
 
     // 3. Resolve Fabric profile JSON (if Fabric)
     let versionObj = { number: instance.mcVersion, type: 'release' }

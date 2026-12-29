@@ -34,7 +34,7 @@ function InstanceArtTile({ inst }) {
     badge = 'MC'
   }
   return (
-    <div className={`w-[74px] h-[74px] rounded-2xl bg-gradient-to-br ${grad} border border-orange-400/35 shadow-[0_8px_20px_rgba(0,0,0,0.55)] flex flex-col items-center justify-center shrink-0`}>
+    <div className={`w-[74px] h-[74px] rounded-2xl bg-gradient-to-br ${grad} border border-[#C474C6]/35 shadow-[0_8px_20px_rgba(0,0,0,0.55)] flex flex-col items-center justify-center shrink-0`}>
       <span className="text-2xl text-white drop-shadow leading-none">{glyph}</span>
       <span className="text-[9px] font-black uppercase tracking-wider text-white/85 mt-1">{badge}</span>
     </div>
@@ -175,11 +175,11 @@ export default function InstancesPage({
 
   return (
     <div className="flex-1 flex flex-col px-5 pb-5 gap-4 overflow-hidden page-enter">
-      {/* Toolbar Row (exact match to Image 1) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
+      {/* Toolbar Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3 shrink-0 pt-3">
         <div className="flex items-center gap-2.5">
-          <h1 className="text-2xl font-black text-white tracking-tight">Instances</h1>
-          <span className="px-2 py-0.5 rounded-lg bg-white/10 border border-white/10 text-xs font-bold text-slate-300">
+          <h1 className="noctra-heading text-[18px]">Change Version</h1>
+          <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.09] text-[11px] font-bold text-[#A6A0A8]">
             {instances.length}
           </span>
         </div>
@@ -192,18 +192,18 @@ export default function InstancesPage({
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
               placeholder="Search instances..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#181213]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-orange-400"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#110C10]/90 border border-white/12 text-xs text-white focus:outline-none focus:border-[#C474C6]"
             />
           </div>
 
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#181213]/90 border border-white/12">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#110C10]/90 border border-white/12">
             {[['all', 'All'], ['fabric', 'Fabric'], ['vanilla', 'Vanilla']].map(([id, label]) => (
               <button
                 key={id}
                 onClick={() => setLoaderFilter(id)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
                   loaderFilter === id
-                    ? 'bg-orange-500/20 border border-orange-400/70 text-orange-200'
+                    ? 'bg-[#A051A2]/20 border border-[#C474C6]/70 text-[#ECD0ED]'
                     : 'text-slate-400 hover:text-white border border-transparent'
                 }`}
               >
@@ -284,7 +284,7 @@ export default function InstancesPage({
                   <button
                     onClick={(e) => { e.stopPropagation(); onSelectActive(inst.id); onOpenMods?.('settings', inst.id) }}
                     title="Open Instance Hub (Mods, Shaders, Packs & Settings)"
-                    className="w-10 h-10 rounded-xl bg-white/[0.08] hover:bg-orange-500/25 border border-white/10 hover:border-orange-400/50 flex items-center justify-center text-slate-200 shrink-0 transition"
+                    className="w-10 h-10 rounded-xl bg-white/[0.08] hover:bg-[#A051A2]/25 border border-white/10 hover:border-[#C474C6]/50 flex items-center justify-center text-slate-200 shrink-0 transition"
                   >
                     <Settings className="w-4 h-4" />
                   </button>
@@ -296,9 +296,9 @@ export default function InstancesPage({
           {/* Dashed "+ New Instance" Slot Card */}
           <button
             onClick={() => setShowCreate(true)}
-            className="rounded-2xl min-h-[172px] border-2 border-dashed border-orange-500/25 hover:border-orange-400/70 bg-[#140e0f]/70 hover:bg-[#1e1212]/80 flex flex-col items-center justify-center gap-2 transition group"
+            className="rounded-2xl min-h-[172px] border-2 border-dashed border-[#A051A2]/25 hover:border-[#C474C6]/70 bg-[#0E0A0D]/70 hover:bg-[#1e1212]/80 flex flex-col items-center justify-center gap-2 transition group"
           >
-            <Plus className="w-10 h-10 text-orange-400/90 group-hover:scale-110 transition" strokeWidth={2.5} />
+            <Plus className="w-10 h-10 text-[#D78AD9]/90 group-hover:scale-110 transition" strokeWidth={2.5} />
             <span className="text-sm font-extrabold text-white">New Instance</span>
           </button>
         </div>
@@ -307,7 +307,7 @@ export default function InstancesPage({
       {/* Instance Settings Modal (keeps ALL rich power features cleanly!) */}
       {editingInst && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={() => setSettingsId(null)}>
-          <div className="magma-panel rounded-3xl w-full max-w-[740px] max-h-[86vh] overflow-y-auto p-5 border border-orange-500/35 space-y-4 page-enter" onClick={(e) => e.stopPropagation()}>
+          <div className="magma-panel rounded-3xl w-full max-w-[740px] max-h-[86vh] overflow-y-auto p-5 border border-[#A051A2]/35 space-y-4 page-enter" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <InstanceArtTile inst={editingInst} />
@@ -324,7 +324,7 @@ export default function InstancesPage({
                               setRenaming(false)
                             }
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-black/60 border border-orange-400 text-sm font-bold text-white"
+                          className="px-2.5 py-1 rounded-lg bg-black/60 border border-[#C474C6] text-sm font-bold text-white"
                           autoFocus
                         />
                         <button
@@ -369,7 +369,7 @@ export default function InstancesPage({
             {/* Live Stats + Quick Subfolders */}
             <div className="grid grid-cols-5 gap-2">
               {[
-                { label: 'Mods', value: stats?.mods ?? '—', sub: 'mods', icon: Package, color: 'text-orange-300' },
+                { label: 'Mods', value: stats?.mods ?? '—', sub: 'mods', icon: Package, color: 'text-[#E2A3E4]' },
                 { label: 'Shaders', value: stats?.shaders ?? '—', sub: 'shaderpacks', icon: Sparkles, color: 'text-amber-300' },
                 { label: 'Packs', value: stats?.resourcepacks ?? '—', sub: 'resourcepacks', icon: Cpu, color: 'text-violet-300' },
                 { label: 'Worlds', value: stats?.worlds ?? '—', sub: 'saves', icon: Globe, color: 'text-emerald-300' },
@@ -390,13 +390,13 @@ export default function InstancesPage({
             {/* FPS Profiles */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-orange-300 flex items-center gap-1.5">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#E2A3E4] flex items-center gap-1.5">
                   <Zap className="w-3.5 h-3.5" /> FPS Profile
                 </span>
                 <button
                   disabled={tuningBusy}
                   onClick={() => runAutoTune(editingInst)}
-                  className="px-3 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/45 text-[11px] font-bold text-orange-100 flex items-center gap-1 disabled:opacity-50"
+                  className="px-3 py-1 rounded-lg bg-[#A051A2]/20 hover:bg-[#A051A2]/35 border border-[#C474C6]/45 text-[11px] font-bold text-[#F7E8F8] flex items-center gap-1 disabled:opacity-50"
                 >
                   <Cpu className="w-3 h-3" /> {tuningBusy ? 'Tuning...' : 'Auto-Tune RAM & GC'}
                 </button>
@@ -409,14 +409,14 @@ export default function InstancesPage({
                       key={p.id}
                       onClick={() => applyProfile(editingInst, p)}
                       className={`p-3 rounded-xl border text-left transition ${
-                        selected ? 'bg-orange-500/20 border-orange-400' : 'bg-white/5 border-white/10 hover:bg-white/10'
+                        selected ? 'bg-[#A051A2]/20 border-[#C474C6]' : 'bg-white/5 border-white/10 hover:bg-white/10'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-extrabold text-white">{p.label}</span>
-                        {selected && <Check className="w-3.5 h-3.5 text-orange-300" />}
+                        {selected && <Check className="w-3.5 h-3.5 text-[#E2A3E4]" />}
                       </div>
-                      <p className="text-[10px] text-orange-200/80 mt-0.5">{p.badge}</p>
+                      <p className="text-[10px] text-[#ECD0ED]/80 mt-0.5">{p.badge}</p>
                       <p className="text-[10px] text-slate-400 mt-1">{p.desc}</p>
                     </button>
                   )
@@ -429,7 +429,7 @@ export default function InstancesPage({
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-xs font-bold text-slate-200">Memory (RAM)</span>
-                  <span className="text-xs font-black text-orange-300">{editingInst.ramMb} MB</span>
+                  <span className="text-xs font-black text-[#E2A3E4]">{editingInst.ramMb} MB</span>
                 </div>
                 <input
                   type="range"
@@ -438,7 +438,7 @@ export default function InstancesPage({
                   step={256}
                   value={Math.min(editingInst.ramMb, Math.min(12288, systemRamMb))}
                   onChange={(e) => onUpdateInstance(editingInst.id, { ramMb: Number(e.target.value) })}
-                  className="w-full accent-orange-500"
+                  className="w-full accent-[#A051A2]"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {[2, 3, 4, 6, 8].filter((gb) => gb * 1024 <= systemRamMb * 0.75).map((gb) => (
@@ -461,7 +461,7 @@ export default function InstancesPage({
                   <button
                     onClick={() => onUpdateInstance(editingInst.id, { fullscreen: !editingInst.fullscreen })}
                     className={`px-2 py-0.5 rounded-md text-[10px] font-bold flex items-center gap-1 border ${
-                      editingInst.fullscreen ? 'bg-orange-500/25 border-orange-400/50 text-orange-100' : 'bg-white/5 border-white/10 text-slate-400'
+                      editingInst.fullscreen ? 'bg-[#A051A2]/25 border-[#C474C6]/50 text-[#F7E8F8]' : 'bg-white/5 border-white/10 text-slate-400'
                     }`}
                   >
                     <Maximize2 className="w-3 h-3" /> Fullscreen
@@ -507,7 +507,7 @@ export default function InstancesPage({
                 type="text"
                 value={editingInst.jvmArgs}
                 onChange={(e) => onUpdateInstance(editingInst.id, { jvmArgs: e.target.value })}
-                className="w-full px-3 py-1.5 rounded-lg bg-black/55 border border-white/15 text-[11px] font-mono text-orange-200"
+                className="w-full px-3 py-1.5 rounded-lg bg-black/55 border border-white/15 text-[11px] font-mono text-[#ECD0ED]"
               />
             </div>
 
@@ -516,7 +516,7 @@ export default function InstancesPage({
                 {editingInst.loader === 'fabric' && (
                   <button
                     onClick={() => onInstallFpsMods(editingInst)}
-                    className="px-3.5 py-2 rounded-xl bg-orange-500/20 border border-orange-400/45 text-orange-100 text-xs font-bold flex items-center gap-1.5 hover:bg-orange-500/35"
+                    className="px-3.5 py-2 rounded-xl bg-[#A051A2]/20 border border-[#C474C6]/45 text-[#F7E8F8] text-xs font-bold flex items-center gap-1.5 hover:bg-[#A051A2]/35"
                   >
                     <Download className="w-3.5 h-3.5" /> Install Abyss Core (15 Mods)
                   </button>
@@ -556,7 +556,7 @@ export default function InstancesPage({
       {/* Create Instance Modal */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4" onClick={() => setShowCreate(false)}>
-          <div className="magma-panel rounded-3xl w-full max-w-[460px] p-5 border border-orange-500/35 space-y-4 page-enter" onClick={(e) => e.stopPropagation()}>
+          <div className="magma-panel rounded-3xl w-full max-w-[460px] p-5 border border-[#A051A2]/35 space-y-4 page-enter" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-black text-white">Create New Instance</h3>
               <button onClick={() => setShowCreate(false)} className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-white/10">
@@ -571,7 +571,7 @@ export default function InstancesPage({
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/55 border border-white/15 text-sm text-white focus:outline-none focus:border-orange-400"
+                  className="w-full px-3 py-2 rounded-xl bg-black/55 border border-white/15 text-sm text-white focus:outline-none focus:border-[#C474C6]"
                 />
               </div>
 
@@ -579,15 +579,15 @@ export default function InstancesPage({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-[11px] font-bold text-slate-400">Version</label>
-                    <label className="text-[10px] text-orange-300 flex items-center gap-1 cursor-pointer">
-                      <input type="checkbox" checked={includeSnapshots} onChange={(e) => setIncludeSnapshots(e.target.checked)} className="accent-orange-500" />
+                    <label className="text-[10px] text-[#E2A3E4] flex items-center gap-1 cursor-pointer">
+                      <input type="checkbox" checked={includeSnapshots} onChange={(e) => setIncludeSnapshots(e.target.checked)} className="accent-[#A051A2]" />
                       Snapshots
                     </label>
                   </div>
                   <select
                     value={form.mcVersion}
                     onChange={(e) => setForm({ ...form, mcVersion: e.target.value, name: `Minecraft ${e.target.value}` })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#120d0e] border border-white/15 text-sm text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0D090C] border border-white/15 text-sm text-white"
                   >
                     {mcVersions.map((v) => <option key={v} value={v}>{v}</option>)}
                   </select>
@@ -597,7 +597,7 @@ export default function InstancesPage({
                   <select
                     value={form.loader}
                     onChange={(e) => setForm({ ...form, loader: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#120d0e] border border-white/15 text-sm text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0D090C] border border-white/15 text-sm text-white"
                   >
                     <option value="fabric">Fabric (Recommended FPS)</option>
                     <option value="vanilla">Vanilla</option>
@@ -613,7 +613,7 @@ export default function InstancesPage({
                       key={p.id}
                       onClick={() => setForm({ ...form, fpsProfile: p.id })}
                       className={`py-2 rounded-xl border text-xs font-extrabold transition ${
-                        form.fpsProfile === p.id ? 'bg-orange-500/20 border-orange-400 text-orange-100' : 'bg-white/5 border-white/10 text-slate-300'
+                        form.fpsProfile === p.id ? 'bg-[#A051A2]/20 border-[#C474C6] text-[#F7E8F8]' : 'bg-white/5 border-white/10 text-slate-300'
                       }`}
                     >
                       {p.label}

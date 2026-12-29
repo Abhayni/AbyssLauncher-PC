@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld('abyssAPI', {
   touchWardrobeAsset: (payload) => ipcRenderer.invoke('wardrobe:touchAsset', payload),
   deleteWardrobeAsset: (payload) => ipcRenderer.invoke('wardrobe:deleteAsset', payload),
   syncCosmetics: (payload) => ipcRenderer.invoke('wardrobe:syncCosmetics', payload),
+  clearPortalSession: () => ipcRenderer.invoke('session:clear'),
 
   isMaximized: () => ipcRenderer.invoke('win:isMaximized'),
   onMaximizedChange: (cb) => {

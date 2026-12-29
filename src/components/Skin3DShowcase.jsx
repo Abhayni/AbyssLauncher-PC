@@ -886,7 +886,7 @@ export default function Skin3DShowcase({
       )}
       {webglError ? (
         <div className="flex flex-col items-center justify-center h-full text-center text-slate-400 text-xs">
-          <div className="w-24 h-24 rounded-2xl border border-orange-500/40 bg-[#1a1011] flex items-center justify-center text-orange-300 font-bold mb-2">
+          <div className="w-24 h-24 rounded-2xl border border-[#A051A2]/45 bg-[#120A13] flex items-center justify-center text-[#E2A3E4] font-bold mb-2">
             3D Skin
           </div>
           <span>Drag preview requires WebGL</span>

@@ -19,7 +19,7 @@ export default function InstanceSwitcherModal({
         <div className="flex items-center justify-between mb-3.5">
           <div className="flex items-center gap-2">
             <h2 className="text-base font-bold text-white">Instances</h2>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-cyan-400/20 text-cyan-300">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#3CC2B8]/20 text-[#63D6CD]">
               {instances.length} installed
             </span>
           </div>
@@ -37,11 +37,11 @@ export default function InstanceSwitcherModal({
                 onClick={() => { onSelect(inst.id); onClose() }}
                 className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
                   active
-                    ? 'bg-cyan-400/15 border-cyan-400/70'
+                    ? 'bg-[#3CC2B8]/15 border-[#3CC2B8]/70'
                     : 'bg-white/5 border-white/10 hover:bg-white/10'
                 }`}
               >
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400/30 to-violet-500/30 border border-white/15 flex items-center justify-center text-xs font-bold text-cyan-200 shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#3CC2B8]/30 to-violet-500/30 border border-white/15 flex items-center justify-center text-xs font-bold text-[#A7ECE6] shrink-0">
                   {inst.loader === 'fabric' ? 'FB' : 'MC'}
                 </div>
                 <div className="flex-1 min-w-0">

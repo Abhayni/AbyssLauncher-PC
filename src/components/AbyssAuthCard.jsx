@@ -39,11 +39,11 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
   }
 
   return (
-    <div className={`magma-panel rounded-3xl ${compact ? 'p-4' : 'p-6'} w-full max-w-md border border-orange-500/40 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.65)]`}>
+    <div className={`magma-panel rounded-3xl ${compact ? 'p-4' : 'p-6'} w-full max-w-md border border-[#A051A2]/40 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.65)]`}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500/30 to-red-600/30 border border-orange-400/45 flex items-center justify-center">
-            <KeyRound className="w-4 h-4 text-orange-300" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#A051A2]/30 to-[#3CC2B8]/30 border border-[#C474C6]/45 flex items-center justify-center">
+            <KeyRound className="w-4 h-4 text-[#E2A3E4]" />
           </div>
           <div>
             <h2 className="text-base font-black text-white">Sign In — Abyss Account</h2>
@@ -52,7 +52,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
         </div>
         <button
           onClick={openWebsite}
-          className="px-2.5 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/30 border border-orange-400/35 text-[10px] font-extrabold text-orange-200 flex items-center gap-1 shrink-0"
+          className="px-2.5 py-1.5 rounded-lg bg-[#A051A2]/15 hover:bg-[#A051A2]/30 border border-[#C474C6]/35 text-[10px] font-extrabold text-[#ECD0ED] flex items-center gap-1 shrink-0"
         >
           Website <ExternalLink className="w-3 h-3" />
         </button>
@@ -70,7 +70,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
             onClick={() => { setTab(id); setErr(null); setMsg(null) }}
             className={`py-2 px-1.5 rounded-lg text-[10px] font-extrabold flex items-center justify-center gap-1 transition ${
               tab === id
-                ? 'bg-orange-500/25 border border-orange-400/60 text-orange-100'
+                ? 'bg-[#A051A2]/25 border border-[#C474C6]/60 text-[#F7E8F8]'
                 : 'text-slate-400 hover:text-white border border-transparent'
             }`}
           >
@@ -92,7 +92,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
           }}
           className="space-y-3"
         >
-          <div className="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/25 text-[11px] text-orange-100/90 leading-relaxed">
+          <div className="p-2.5 rounded-xl bg-[#A051A2]/10 border border-[#A051A2]/25 text-[11px] text-[#F7E8F8]/90 leading-relaxed">
             Set your password on <strong>abyss-launcher.cloud.run</strong> → <strong>Settings → Launcher Login ID & Password</strong>, then sign in here for live friends, chat, coins & cosmetics!
           </div>
           <div>
@@ -102,7 +102,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="e.g. ABY-XXXX-XXXX or AbhayOG"
-              className="w-full mt-1 px-3 py-2.5 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-orange-400"
+              className="w-full mt-1 px-3 py-2.5 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-[#C474C6]"
               autoFocus
             />
           </div>
@@ -114,7 +114,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password set in Website Settings"
-                className="w-full pl-3 pr-9 py-2.5 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-orange-400"
+                className="w-full pl-3 pr-9 py-2.5 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-[#C474C6]"
               />
               <button
                 type="button"
@@ -135,7 +135,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
           <button
             type="button"
             onClick={openWebsite}
-            className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] font-bold text-orange-200 flex items-center justify-center gap-1.5"
+            className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] font-bold text-[#ECD0ED] flex items-center justify-center gap-1.5"
           >
             <Sparkles className="w-3.5 h-3.5" /> Create Account / Reset Password on Website
           </button>
@@ -155,7 +155,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="e.g. Abhay"
-              className="w-full mt-1 px-3 py-2 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-orange-400"
+              className="w-full mt-1 px-3 py-2 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-[#C474C6]"
             />
           </div>
           <div>
@@ -165,7 +165,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@gmail.com"
-              className="w-full mt-1 px-3 py-2 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-orange-400"
+              className="w-full mt-1 px-3 py-2 rounded-xl bg-black/55 border border-white/15 text-xs text-white focus:outline-none focus:border-[#C474C6]"
             />
           </div>
           <button
@@ -185,7 +185,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
       {tab === 'server' && (
         <div className="space-y-2.5">
           <p className="text-[11px] text-slate-400">
-            Advanced: connect to a self-hosted <span className="text-orange-300 font-semibold">AbyssBackend</span> server.
+            Advanced: connect to a self-hosted <span className="text-[#E2A3E4] font-semibold">AbyssBackend</span> server.
           </p>
           <input
             type="text"
@@ -244,7 +244,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
       )}
 
       <div className="flex items-start gap-2 pt-2 border-t border-white/10 text-[10px] text-slate-400 leading-relaxed">
-        <ShieldCheck className="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5" />
+        <ShieldCheck className="w-3.5 h-3.5 text-[#D78AD9] shrink-0 mt-0.5" />
         <span>
           <strong>Note:</strong> Abyss Account powers live Wardrobe, Capes, Coins & Friends. Official Mojang online-mode servers still require a licensed Microsoft Account.
         </span>

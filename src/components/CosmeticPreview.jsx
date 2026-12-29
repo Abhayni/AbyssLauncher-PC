@@ -7,7 +7,7 @@ export const RARITY_STYLE = {
   rare: { label: 'Rare', border: 'border-sky-400/50', bg: 'from-sky-950/80 to-slate-950/90', text: 'text-sky-300', glow: 'shadow-[0_0_18px_rgba(56,189,248,0.18)]' },
   epic: { label: 'Epic', border: 'border-violet-400/55', bg: 'from-violet-950/80 to-slate-950/90', text: 'text-violet-300', glow: 'shadow-[0_0_20px_rgba(167,139,250,0.22)]' },
   legendary: { label: 'Legendary', border: 'border-amber-400/65', bg: 'from-amber-950/80 to-stone-950/90', text: 'text-amber-300', glow: 'shadow-[0_0_24px_rgba(251,191,36,0.26)]' },
-  mythic: { label: 'Mythic', border: 'border-orange-500/75', bg: 'from-[#3b120e] via-[#1c0c0f] to-[#0f0708]', text: 'text-orange-300', glow: 'shadow-[0_0_28px_rgba(255,107,43,0.34)]' },
+  mythic: { label: 'Mythic', border: 'border-[#C474C6]/75', bg: 'from-[#2E1130] via-[#170A18] to-[#0B060C]', text: 'text-[#E5A7E8]', glow: 'shadow-[0_0_28px_rgba(160,81,162,0.40)]' },
 }
 
 const COSMETIC_PNG_MAP = {

@@ -33,13 +33,13 @@ export const RARITY_TIERS = {
   },
   mythic: {
     id: 'mythic', label: 'MYTHIC', order: 6,
-    color: '#ff5722', border: 'border-orange-500/75', text: 'text-orange-300',
-    glow: 'shadow-[0_0_30px_rgba(255,87,34,0.38)]', badgeBg: 'bg-orange-500/20',
+    color: '#A051A2', border: 'border-[#C474C6]/75', text: 'text-[#E5A7E8]',
+    glow: 'shadow-[0_0_30px_rgba(160,81,162,0.42)]', badgeBg: 'bg-[#A051A2]/20',
   },
   abyss_exclusive: {
     id: 'abyss_exclusive', label: 'ABYSS EXCLUSIVE', order: 7,
-    color: '#f43f5e', border: 'border-rose-500/80', text: 'text-rose-200',
-    glow: 'shadow-[0_0_34px_rgba(244,63,94,0.45)]', badgeBg: 'bg-gradient-to-r from-orange-500/25 via-rose-500/25 to-purple-500/25',
+    color: '#3CC2B8', border: 'border-[#3CC2B8]/80', text: 'text-[#9DF0EA]',
+    glow: 'shadow-[0_0_34px_rgba(60,194,184,0.40)]', badgeBg: 'bg-gradient-to-r from-[#A051A2]/30 via-[#D78AD9]/20 to-[#3CC2B8]/25',
   },
 }
 

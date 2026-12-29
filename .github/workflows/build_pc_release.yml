@@ -55,34 +55,33 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.6.0-pc
-          name: "Abyss Launcher PC v2.6.0 — UI Upgrade v2 + 72 FREE 3D Cosmetics + Mod v1.8.0"
+          tag_name: v3.0.0-pc
+          name: "Abyss Launcher PC v3.0.0 — Noctra UI Redesign + Auto Session Handoff"
           body: |
-            ## Abyss Launcher PC v2.6.0
+            ## Abyss Launcher PC v3.0.0
             Created by **Abhay (@Abhayni)** — **100% FREE forever!**
 
-            ### New in v2.6.0
-            - **UI Upgrade v2 (`ui-upgrade-v2.patch`):**
-              - Rarity-lit **`.cos-frame`** cosmetic tiles with glowing pedestal floor, corner gem diamond, pixel-art hover zoom & sweeping **Mythic** shimmer!
-              - **Friends Page:** Online & in-game friends auto-sorted to top + initial avatars with emerald/cyan status rings!
-              - **Instances Page:** Colored **loader stripes** (`fabric` vs vanilla) + quick **`2 GB / 3 GB / 4 GB / 6 GB / 8 GB`** RAM preset chips!
-              - **Home Page:** Fiery magma **First Steps** progress bar!
-              - Accessible `focus-visible` outlines, crisp custom scrollbars & `prefers-reduced-motion` support.
-            - **72 FREE 3D Cosmetics** (17 wings, 12 capes, War Scythe, Inferno Jetpack, Dragon Backpack, Wizard Hat, Neko Ears, Oni/Kitsune Masks, Cyber Visor, 10 Pets, Auras, Trails & Particles)
-            - **Auto-Install Mod Updated → [`AbyssWardrobeMod v1.8.0`](https://github.com/Abhayni/AbyssWardrobeMod/releases/tag/v1.8.0)** (all 14 Fabric MC versions `1.20.4–1.21.11` with Obsidian+Magma UI overhaul!)
+            ### New in v3.0.0 — Noctra-Inspired UI Redesign
+            - **Beyond Black + Purple Freedom Design System:** Complete UI overhaul with **Figtree** geometric typography, `#060305` obsidian canvas, `#A051A2` Purple Freedom active glows, `#3CC2B8 → #197B7D` Teal **LAUNCH** button, and `#38B56A` Emerald active/downloading states.
+            - **Slim Top Utility Bar + Left Icon Rail:** Frameless `36px` top bar (`Abyss Client | Build 3.0.0 | • Online`) and grouped `60px` vertical icon rail (`Home`, `Locker`, `Notifications` | `Relay/Friends`, `Change Version`, `Mods`, `Files` | `Settings`).
+            - **3-Column Home Dashboard:** Personalized greeting with skin avatar & playtime stats, 3-widget hero row (`LAUNCH` / `CHANGE VERSION`, `LATEST PROFILES`, `QUICK TOOLS` 4×2 grid), `NEWS FEED` bento grid, and right-side `Friends | Requests` drawer with floating **Active Chat Overlay** (`#A051A2` outgoing bubbles).
+            - **50/50 Split Login Gate:** Clean Abyss ID / Password login for `https://abyss-launcher.cloud.run` on the left with purple-lit glowing emblem showcase on the right.
+            - **Unified Theme Across All Pages:** `Change Version`, `Locker` (3D skin & cosmetics showcase), `Relay & Friends`, `Mods & Performance`, `Settings` (with segmented memory allocation bar), and Live Console drawer.
+
+            ### Single-Login Session Handoff (`AbyssEssentials`)
+            - Automatically writes `<instance>/abyss_essentials/session.json` and `~/.abysslauncher/session.json` (`0600` owner-only permissions) on game launch so your Abyss Launcher login carries straight into Minecraft.
+            - **Never stores passwords** — stores only `{ portalUrl, token }`, and deletes both files on explicit logout.
 
             ### Downloads
-            - **`AbyssLauncher-PC-2.6.0-Setup-x64.exe`** — Windows installer (preserves app data!)
-            - **`AbyssLauncher-PC-2.6.0-Portable-x64.exe`** — Standalone portable build
-            - **`AbyssLauncher-PC-2.6.0-x86_64.AppImage`** — Linux AppImage
+            - **`AbyssLauncher-PC-3.0.0-Setup-x64.exe`** — Windows installer (preserves app data!)
+            - **`AbyssLauncher-PC-3.0.0-Portable-x64.exe`** — Standalone portable build
+            - **`AbyssLauncher-PC-3.0.0-x86_64.AppImage`** — Linux AppImage
             - **Create ID & Password on Website:** https://abyss-launcher.cloud.run
 
-            ### Fixed in v2.4.1 (Multiplayer Network Fix)
-            - **Forced IPv4 networking (`-Djava.net.preferIPv4Stack=true -Djava.net.preferIPv6Addresses=false -Djava.net.useSystemProxies=false`)** — fixes `Network is unreachable` / server ping timeouts on dual-stack IPv6 ISPs (like Jio/Airtel) and broken system proxies!
-            - **Fixed Offline Auth & UUID:** Replaced MCLC's broken `Authenticator.getAuth()` (which cached a DNS UUID & sent fake `mojang` session tokens) with proper Mojang-spec `OfflinePlayer:<username>` MD5 UUID and clean `legacy` offline auth (`access_token: 0`, `demo: false`).
-            - **Stripped accidental `--disableMultiplayer`, `--disableChat`, and `--demo` flags** from custom JVM args.
-            - **Note:** Offline/Abyss accounts join **LAN worlds** and **`online-mode=false` (cracked)** multiplayer servers; official **`online-mode=true`** servers (like Hypixel) require a genuine Microsoft Minecraft Java license.
-            - Includes everything from **v2.4.0**: Real Three.js 3D animated wings, rotating magma halo, obsidian shadow horns, orbiting Ember Phoenix pet, twin katanas, Abyss Vortex cape, and live sync to `AbyssWardrobeMod v1.3.0`!
+            ### Preserved Features
+            - **72 FREE 3D Cosmetics** (17 wings, 12 capes, War Scythe, Inferno Jetpack, Dragon Backpack, Wizard Hat, Neko Ears, Oni/Kitsune Masks, Cyber Visor, 10 Pets, Auras, Trails & Particles)
+            - **Auto-Install Mod (`AbyssWardrobeMod v1.8.0`)**
+            - **Forced IPv4 networking**, Mojang-spec offline UUID, Modrinth/CurseForge installer, Adoptium Java auto-installer, and Crash Doctor.
           files: |
             artifacts/**/*.exe
             artifacts/**/*.AppImage

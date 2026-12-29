@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import {
-  Minus, Square, X, KeyRound, Eye, EyeOff, ExternalLink, AlertCircle, ShieldCheck,
-  Sparkles, Loader2,
+  Minus, Square, X, Eye, EyeOff, ExternalLink, AlertCircle,
+  Loader2, Github, Globe, ShieldCheck,
 } from 'lucide-react'
 import { AbyssVortexIcon } from '../components/TitleBar'
-import ParticleCanvas from '../components/ParticleCanvas'
 import { ABYSS_PORTAL_URL } from '../lib/localAbyssCatalog'
 
 export default function LoginGatePage({ checking = false, onLoginPortal }) {
@@ -15,9 +14,9 @@ export default function LoginGatePage({ checking = false, onLoginPortal }) {
   const [err, setErr] = useState(null)
 
   const api = window.abyssAPI
-  const openWebsite = () => {
-    if (api?.openExternal) api.openExternal(ABYSS_PORTAL_URL)
-    else window.open(ABYSS_PORTAL_URL, '_blank', 'noopener,noreferrer')
+  const openUrl = (url) => {
+    if (api?.openExternal) api.openExternal(url)
+    else window.open(url, '_blank', 'noopener,noreferrer')
   }
 
   const handleSubmit = async (e) => {
@@ -35,174 +34,199 @@ export default function LoginGatePage({ checking = false, onLoginPortal }) {
   }
 
   return (
-    <div
-      className="relative h-screen w-screen overflow-hidden flex flex-col text-slate-100 select-none"
-      style={{
-        backgroundImage: 'url(./assets/abyss_magma.jpg)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
-      {/* Warm volcanic obsidian vignette */}
-      <div
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          background:
-            'radial-gradient(ellipse at 50% 45%, rgba(255,90,30,0.12) 0%, rgba(12,6,7,0.58) 65%, rgba(6,3,4,0.88) 100%)',
-        }}
-      />
-      <div className="absolute inset-0 magma-rays opacity-70 pointer-events-none z-0" />
-      <ParticleCanvas effect="ABYSS_EMBERS" />
-
-      {/* Native Window Chrome Bar */}
+    <div className="relative h-screen w-screen overflow-hidden flex flex-col bg-[#060305] text-[#D2D2D2] select-none">
+      {/* Minimal frameless window chrome bar */}
       <header
         onDoubleClick={() => api?.maximize?.()}
-        className="drag-region relative z-30 flex items-center justify-between h-9 px-3 bg-[#120d0e]/92 border-b border-white/[0.06] shrink-0"
+        className="drag-region relative z-30 flex items-center justify-between h-9 px-3.5 bg-[#060305] border-b border-white/[0.06] shrink-0"
       >
-        <div className="w-24" />
-        <div className="flex items-center gap-2 pointer-events-none">
-          <AbyssVortexIcon className="w-4 h-4" />
-          <span className="text-[12px] font-black tracking-[0.14em] text-white">ABYSS LAUNCHER</span>
+        <div className="flex items-center gap-2 pointer-events-none text-[11px] font-semibold text-[#7E7980]">
+          <AbyssVortexIcon className="w-3.5 h-3.5" />
+          <span className="text-white font-bold">Abyss Client</span>
+          <span className="h-3 w-px bg-white/10" />
+          <span>Build 3.0.0</span>
         </div>
-        <div className="no-drag flex items-center gap-0.5 w-24 justify-end">
-          <button onClick={() => api?.minimize?.()} title="Minimize" className="w-7 h-7 rounded-md flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
+        <div className="no-drag flex items-center gap-1">
+          <button
+            onClick={() => api?.minimize?.()}
+            title="Minimize"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-[#9A959B] hover:text-white hover:bg-white/[0.08]"
+          >
             <Minus className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => api?.maximize?.()} title="Maximize" className="w-7 h-7 rounded-md flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
+          <button
+            onClick={() => api?.maximize?.()}
+            title="Maximize"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-[#9A959B] hover:text-white hover:bg-white/[0.08]"
+          >
             <Square className="w-3 h-3" />
           </button>
-          <button onClick={() => api?.close?.()} title="Close" className="w-7 h-7 rounded-md flex items-center justify-center text-slate-400 hover:text-white hover:bg-rose-600/90">
+          <button
+            onClick={() => api?.close?.()}
+            title="Close"
+            className="w-7 h-7 rounded-md flex items-center justify-center text-[#9A959B] hover:text-white hover:bg-[#E03E3E]"
+          >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       </header>
 
-      {/* Centered Magma Login Gate */}
-      <main className="relative z-20 flex-1 flex items-center justify-center p-5">
-        {checking ? (
-          <div className="magma-panel rounded-3xl px-10 py-8 border border-orange-500/35 flex flex-col items-center gap-3 text-center">
-            <AbyssVortexIcon className="w-12 h-12 animate-pulse" />
-            <div className="flex items-center gap-2 text-sm font-black text-white">
-              <Loader2 className="w-4 h-4 text-orange-400 animate-spin" />
-              Signing in to Abyss...
-            </div>
-            <p className="text-xs text-slate-400">Syncing your account, friends & cosmetics</p>
-          </div>
-        ) : (
-          <div className="w-full max-w-[820px] grid md:grid-cols-[0.9fr_1.1fr] rounded-3xl overflow-hidden border border-orange-500/40 bg-[#140c0d]/88 backdrop-blur-xl shadow-[0_28px_80px_rgba(0,0,0,0.78),0_0_48px_rgba(255,95,30,0.16)] page-enter">
-            {/* Left Showcase Panel */}
-            <div className="relative hidden md:flex flex-col items-center justify-center p-7 border-r border-orange-500/20 bg-gradient-to-b from-[#2a120f]/75 via-[#180d0e]/80 to-[#0e0708]/95 overflow-hidden text-center">
-              <img
-                src="./assets/abyss_flame_mascot.png"
-                alt="Abyss Flame Mascot"
-                className="w-36 h-auto mascot-float drop-shadow-[0_14px_32px_rgba(255,100,25,0.55)]"
-              />
-              <h1 className="text-2xl font-black text-white tracking-tight mt-3">ABYSS LAUNCHER</h1>
-              <p className="text-xs text-orange-200/85 font-semibold mt-1">Magma Edition v2.3</p>
-              <p className="text-[11px] text-slate-400 mt-3 leading-relaxed max-w-[230px]">
-                High-FPS Minecraft Java launcher with 28 cosmetics, live Friends, Chat & Modrinth Shaders.
-              </p>
-              <button
-                type="button"
-                onClick={openWebsite}
-                className="mt-5 px-4 py-2 rounded-xl bg-white/10 hover:bg-orange-500/25 border border-orange-400/35 text-[11px] font-bold text-orange-100 flex items-center gap-1.5 transition"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                abyss-launcher.cloud.run
-                <ExternalLink className="w-3 h-3" />
-              </button>
-            </div>
+      {/* Exact 50/50 Split Noctra Login Layout */}
+      <main className="flex-1 grid md:grid-cols-2 min-h-0">
+        {/* Left Half — Solid Beyond Black (#060305) */}
+        <section className="relative flex flex-col items-center justify-between px-8 py-10 bg-[#060305] overflow-y-auto">
+          <div className="h-2" />
 
-            {/* Right Clean ID + Password Form */}
-            <form onSubmit={handleSubmit} className="p-7 sm:p-8 flex flex-col justify-center gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500/30 to-red-600/30 border border-orange-400/50 flex items-center justify-center shrink-0">
-                    <KeyRound className="w-4 h-4 text-orange-300" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-black text-white leading-tight">Sign In</h2>
-                    <p className="text-[11.5px] text-slate-400">Enter your Abyss ID / Username & Password</p>
-                  </div>
-                </div>
+          {checking ? (
+            <div className="flex flex-col items-center gap-4 text-center">
+              <AbyssVortexIcon className="w-12 h-12 animate-pulse" />
+              <div className="flex items-center gap-2 text-sm font-bold text-white">
+                <Loader2 className="w-4 h-4 text-[#A051A2] animate-spin" />
+                Restoring Abyss session...
+              </div>
+              <p className="text-xs text-[#7E7980]">Syncing profile, friends & locker cosmetics</p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="w-full max-w-[330px] flex flex-col items-center page-enter">
+              {/* Brand Mark & Wordmark */}
+              <div className="flex flex-col items-center mb-7">
+                <AbyssVortexIcon className="w-11 h-11 mb-3" />
+                <h1 className="text-[28px] font-light tracking-tight text-[#E8E5E9]">
+                  Abyss <span className="font-extrabold text-white">Client</span>
+                </h1>
+                <p className="text-[12px] text-[#7E7980] mt-1">
+                  One account across Website, Launcher & In-Game
+                </p>
               </div>
 
-              <div className="space-y-3 pt-1">
-                <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-orange-200/85">
-                    Abyss ID or Username
-                  </label>
+              {/* Clean ID + Password Inputs */}
+              <div className="w-full space-y-2.5">
+                <input
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="Abyss ID (ABY-XXXX-XXXX) or username"
+                  autoFocus
+                  autoComplete="username"
+                  className="w-full h-11 px-3.5 rounded-[10px] bg-[#0F0A0E] border border-white/[0.09] text-[13px] text-white placeholder:text-[#666068] focus:outline-none focus:border-[#A051A2] focus:shadow-[0_0_16px_rgba(160,81,162,0.22)] transition"
+                />
+                <div className="relative">
                   <input
-                    type="text"
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="ABY-XXXX-XXXX or username"
-                    autoFocus
-                    autoComplete="username"
-                    className="mt-1.5 w-full px-3.5 py-3 rounded-xl bg-black/60 border border-white/15 text-sm font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-orange-400 focus:shadow-[0_0_18px_rgba(255,107,43,0.22)] transition"
+                    type={showPass ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Launcher password"
+                    autoComplete="current-password"
+                    className="w-full h-11 pl-3.5 pr-10 rounded-[10px] bg-[#0F0A0E] border border-white/[0.09] text-[13px] text-white placeholder:text-[#666068] focus:outline-none focus:border-[#A051A2] focus:shadow-[0_0_16px_rgba(160,81,162,0.22)] transition"
                   />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-orange-200/85">
-                    Launcher Password
-                  </label>
-                  <div className="relative mt-1.5">
-                    <input
-                      type={showPass ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Password set on Website Settings"
-                      autoComplete="current-password"
-                      className="w-full pl-3.5 pr-10 py-3 rounded-xl bg-black/60 border border-white/15 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-orange-400 focus:shadow-[0_0_18px_rgba(255,107,43,0.22)] transition"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPass((v) => !v)}
-                      title={showPass ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                    >
-                      {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPass((v) => !v)}
+                    title={showPass ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7E7980] hover:text-white"
+                  >
+                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 
               {err && (
-                <div className="flex items-start gap-2 text-xs text-rose-200 bg-rose-500/15 border border-rose-400/40 rounded-xl px-3.5 py-2.5">
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <div className="w-full mt-3 flex items-start gap-2 text-[11.5px] text-rose-200 bg-[#E03E3E]/15 border border-[#E03E3E]/40 rounded-[10px] px-3 py-2.5">
+                  <AlertCircle className="w-4 h-4 text-[#E03E3E] shrink-0 mt-0.5" />
                   <span>{err}</span>
                 </div>
               )}
 
+              {/* Signature Noctra White Primary Pill CTA */}
               <button
                 type="submit"
                 disabled={busy || !identifier.trim() || !password}
-                className="magma-play-btn w-full h-12 rounded-2xl text-sm font-black flex items-center justify-center gap-2 disabled:opacity-50 mt-1"
+                className="mt-4 w-full h-11 rounded-[10px] bg-[#ECEAEC] hover:bg-white text-[#0B070A] text-[13px] font-bold flex items-center justify-center gap-2 shadow-[0_6px_24px_rgba(255,255,255,0.10)] transition disabled:opacity-70"
               >
-                {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing In...</> : 'Sign In & Open Launcher'}
+                {busy ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Signing in...</>
+                ) : (
+                  <>
+                    Log in with <span className="font-black text-[#A051A2]">Abyss</span>
+                  </>
+                )}
               </button>
 
-              <div className="pt-3 border-t border-white/10 space-y-2.5">
+              {/* Secondary Noctra Dark Outlined Buttons */}
+              <div className="w-full grid grid-cols-2 gap-2.5 mt-2.5">
                 <button
                   type="button"
-                  onClick={openWebsite}
-                  className="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-orange-500/20 border border-white/12 hover:border-orange-400/45 text-xs font-bold text-orange-200 flex items-center justify-center gap-2 transition"
+                  onClick={() => openUrl('https://github.com/Abhayni/AbyssLauncher-PC')}
+                  className="h-10 rounded-[10px] bg-[#0D090C] hover:bg-[#161015] border border-white/[0.09] hover:border-[#A051A2]/50 text-[12px] font-semibold text-[#D2D2D2] flex items-center justify-center gap-1.5 transition"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  Create Account / Set Password on Website
+                  <Github className="w-3.5 h-3.5" />
+                  GitHub
                 </button>
-                <p className="text-[10px] text-slate-400 flex items-start gap-1.5 leading-relaxed">
-                  <ShieldCheck className="w-3.5 h-3.5 text-orange-400 shrink-0 mt-0.5" />
-                  <span>
-                    Login with the ID & password from <strong>abyss-launcher.cloud.run → Settings</strong>.
-                    Official Mojang online-mode servers still require a licensed Microsoft account.
-                  </span>
-                </p>
+                <button
+                  type="button"
+                  onClick={() => openUrl(ABYSS_PORTAL_URL)}
+                  className="h-10 rounded-[10px] bg-[#0D090C] hover:bg-[#161015] border border-white/[0.09] hover:border-[#A051A2]/50 text-[12px] font-semibold text-[#D2D2D2] flex items-center justify-center gap-1.5 transition"
+                >
+                  <Globe className="w-3.5 h-3.5 text-[#D78AD9]" />
+                  Website
+                </button>
               </div>
+
+              <p className="mt-5 text-[10.5px] text-[#6F6971] text-center flex items-start justify-center gap-1.5 leading-relaxed max-w-[300px]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#A051A2] shrink-0 mt-0.5" />
+                <span>
+                  Set your password at <strong className="text-[#B8B2BA]">abyss-launcher.cloud.run</strong>. Session auto-syncs into Minecraft on launch.
+                </span>
+              </p>
             </form>
+          )}
+
+          {/* Footer Links */}
+          <div className="flex items-center gap-3 text-[11px] text-[#5F5961]">
+            <button onClick={() => openUrl(ABYSS_PORTAL_URL)} className="hover:text-[#D2D2D2] transition">Portal</button>
+            <span>•</span>
+            <button onClick={() => openUrl('https://github.com/Abhayni/AbyssLauncher-PC/releases')} className="hover:text-[#D2D2D2] transition">Releases</button>
+            <span>•</span>
+            <button onClick={() => openUrl('https://github.com/Abhayni/AbyssEssentials')} className="hover:text-[#D2D2D2] transition">100% Free</button>
+            <ExternalLink className="w-3 h-3 opacity-60" />
           </div>
-        )}
+        </section>
+
+        {/* Right Half — Atmospheric Purple-Lit Obsidian Voxel Showcase */}
+        <section
+          className="relative hidden md:flex items-center justify-center overflow-hidden border-l border-white/[0.06]"
+          style={{
+            backgroundImage: 'url(./assets/abyss_space.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        >
+          {/* Deep purple-obsidian lantern atmospheric grading */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 28% 58%, rgba(188, 72, 198, 0.55) 0%, rgba(120, 42, 130, 0.25) 28%, transparent 55%),' +
+                'radial-gradient(circle at 76% 42%, rgba(160, 81, 162, 0.48) 0%, transparent 48%),' +
+                'linear-gradient(135deg, rgba(6, 3, 5, 0.78) 0%, rgba(28, 10, 32, 0.58) 50%, rgba(6, 3, 5, 0.86) 100%)',
+            }}
+          />
+
+          {/* Floating Minimal Glowing Geometric Emblem Cube */}
+          <div className="relative z-10 flex flex-col items-center">
+            <div className="relative w-32 h-32 rounded-3xl bg-[#0B060B]/70 border border-[#D78AD9]/40 backdrop-blur-md flex items-center justify-center shadow-[0_0_90px_rgba(160,81,162,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] mascot-float">
+              <AbyssVortexIcon className="w-16 h-16 drop-shadow-[0_0_24px_rgba(255,255,255,0.55)]" />
+            </div>
+            {/* Decorative lantern glow orbs */}
+            <div className="mt-8 flex items-center gap-6">
+              <span className="w-3 h-4 rounded-sm bg-[#E88AEB] shadow-[0_0_28px_8px_rgba(196,82,202,0.65)]" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.26em] text-[#E6CBE8]/80">
+                Obsidian • Fast • Free
+              </span>
+              <span className="w-3 h-4 rounded-sm bg-[#E88AEB] shadow-[0_0_28px_8px_rgba(196,82,202,0.65)]" />
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   )
