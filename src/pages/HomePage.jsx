@@ -430,7 +430,7 @@ export default function HomePage({
               onClick={() => openExternal(ABYSS_PORTAL_URL)}
               className="hover:text-[#D78AD9] transition flex items-center gap-1"
             >
-              abyss-launcher.cloud.run <ExternalLink className="w-3 h-3" />
+              abyss-accounts portal <ExternalLink className="w-3 h-3" />
             </button>
           </div>
         </div>

@@ -857,7 +857,7 @@ ipcMain.handle('curseforge:search', async (_e, params) => {
 })
 
 const WARDROBE_MOD_RELEASE_BASE = 'https://github.com/Abhayni/AbyssWardrobeMod/releases/download/v1.8.0'
-const DEFAULT_PORTAL_URL = 'https://abyss-launcher.cloud.run'
+const DEFAULT_PORTAL_URL = 'https://pxevwfkhrlesfsllsoqm.supabase.co/functions/v1/abyss-api'
 
 function writeDataUrlToFile(dataUrl, dest) {
   if (!dataUrl || typeof dataUrl !== 'string') return false

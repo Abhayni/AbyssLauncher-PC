@@ -175,7 +175,7 @@ export default function LoginGatePage({ checking = false, onLoginPortal }) {
               <p className="mt-5 text-[10.5px] text-[#6F6971] text-center flex items-start justify-center gap-1.5 leading-relaxed max-w-[300px]">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#A051A2] shrink-0 mt-0.5" />
                 <span>
-                  Set your password at <strong className="text-[#B8B2BA]">abyss-launcher.cloud.run</strong>. Session auto-syncs into Minecraft on launch.
+                  Create your account or reset password at <strong className="text-[#B8B2BA]">abhayni.github.io/abyss-accounts</strong>. Session auto-syncs into Minecraft on launch.
                 </span>
               </p>
             </form>

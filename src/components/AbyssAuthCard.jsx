@@ -93,7 +93,7 @@ export default function AbyssAuthCard({ eco, onSuccess, compact = false }) {
           className="space-y-3"
         >
           <div className="p-2.5 rounded-xl bg-[#A051A2]/10 border border-[#A051A2]/25 text-[11px] text-[#F7E8F8]/90 leading-relaxed">
-            Set your password on <strong>abyss-launcher.cloud.run</strong> → <strong>Settings → Launcher Login ID & Password</strong>, then sign in here for live friends, chat, coins & cosmetics!
+            Create your free account at <strong>abhayni.github.io/abyss-accounts</strong>, then sign in here with your email, username, or Abyss ID!
           </div>
           <div>
             <label className="text-[11px] font-bold text-slate-300">Abyss ID or Username</label>

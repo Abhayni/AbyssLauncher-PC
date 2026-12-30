@@ -55,8 +55,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.0.0-pc
-          name: "Abyss Launcher PC v3.0.0 — Noctra UI Redesign + Auto Session Handoff"
+          tag_name: v3.1.0-pc
+          name: "Abyss Launcher PC v3.1.0 — Shifted to Supabase + Abyss Accounts Portal"
           body: |
             ## Abyss Launcher PC v3.0.0
             Created by **Abhay (@Abhayni)** — **100% FREE forever!**

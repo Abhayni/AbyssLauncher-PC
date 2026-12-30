@@ -1,8 +1,8 @@
-// Live client for Abyss Accounts Portal (https://abyss-launcher.cloud.run)
+// Live client for Abyss Accounts Portal (https://pxevwfkhrlesfsllsoqm.supabase.co/functions/v1/abyss-api)
 // Authenticates with the player's Abyss ID (ABY-XXXX-XXXX) or Username + Launcher Password
 // set in Website -> Settings -> Launcher Login ID & Password.
 
-export const DEFAULT_PORTAL_URL = 'https://abyss-launcher.cloud.run'
+export const DEFAULT_PORTAL_URL = 'https://pxevwfkhrlesfsllsoqm.supabase.co/functions/v1/abyss-api'
 const TOKEN_KEY = 'abyss.portalToken.v1'
 
 export function getPortalToken() {

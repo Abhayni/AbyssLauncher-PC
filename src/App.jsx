@@ -283,7 +283,7 @@ export default function App() {
     window.abyssAPI.syncCosmetics({
       abyssId: ecoUser.abyssId || '',
       username: ecoUser.username || '',
-      portalUrl: 'https://abyss-launcher.cloud.run',
+      portalUrl: 'https://pxevwfkhrlesfsllsoqm.supabase.co/functions/v1/abyss-api',
       equipped: ecoUser.equipped || {},
     }).catch(() => {})
   }, [ecoUser?.abyssId, ecoUser?.username, equippedJson])
@@ -628,11 +628,11 @@ export default function App() {
         cosmeticsManifest: ecoUser ? {
           abyssId: ecoUser.abyssId || '',
           username: ecoUser.username || '',
-          portalUrl: 'https://abyss-launcher.cloud.run',
+          portalUrl: 'https://pxevwfkhrlesfsllsoqm.supabase.co/functions/v1/abyss-api',
           equipped: ecoUser.equipped || {},
         } : null,
         portalSession: portalTok ? {
-          portalUrl: 'https://abyss-launcher.cloud.run',
+          portalUrl: 'https://pxevwfkhrlesfsllsoqm.supabase.co/functions/v1/abyss-api',
           token: portalTok,
         } : null,
       })

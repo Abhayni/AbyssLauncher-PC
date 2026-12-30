@@ -1,5 +1,5 @@
 // Shared Abyss Cosmetics Catalog (72 items — Magma, Void, Celestial, Frost, Sakura, Toxic & Cyber themes).
-// Synced with https://abyss-launcher.cloud.run when signed in with Abyss ID + Password.
+// Synced with Supabase (https://pxevwfkhrlesfsllsoqm.supabase.co/functions/v1/abyss-api) when signed in with Abyss ID + Password.
 
 export const LOCAL_COSMETICS_CATALOG = [
   // CAPES
@@ -85,7 +85,8 @@ export const LOCAL_COSMETICS_CATALOG = [
   { id: 'particles_frost_snow', name: 'Winter Frost Snow', category: 'particles', slot: 'particles', rarity: 'common', priceCoins: 0, animated: true, inGameSupported: true, colors: ['#0c2238', '#7dd3fc', '#ffffff'], description: 'Shimmering snowflakes swirling around your player.' },
 ]
 
-export const ABYSS_PORTAL_URL = 'https://abyss-launcher.cloud.run'
+export const ABYSS_PORTAL_URL = 'https://abhayni.github.io/abyss-accounts/'
+export const ABYSS_API_URL = 'https://pxevwfkhrlesfsllsoqm.supabase.co/functions/v1/abyss-api'
 export const LOCAL_PROFILE_KEY = 'abyss.localProfile.v1'
 export const STARTER_OWNED = ['cape_abyss_void', 'emote_cosmic_wave']
 export const STARTER_COINS = 1000
